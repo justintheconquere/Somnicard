@@ -14,7 +14,7 @@ var session_save_error: bool = false
 func save_record() -> void:
 	if saved_hand == host.game.hand_number: return
 	if host.smoke_mode:
-		save_status = "测试模式"
+		save_status = "Test mode"
 		saved_hand = host.game.hand_number
 		return
 	var record = host.game.completed_record()
@@ -27,10 +27,10 @@ func save_record() -> void:
 	record["table_size"] = host.player_count
 	record["saved_at"] = Time.get_datetime_string_from_system().replace("T", " ")
 	if History.save(record, "%s-%04d.json" % [session_id, host.game.hand_number]) != OK:
-		save_status = "保存失败 · 请检查存储空间；返回此页会重试"
+		save_status = "Save failed · Check storage space; returning to this page retries"
 		return
 	saved_hand = host.game.hand_number
-	save_status = "记录已保存"
+	save_status = "Record saved"
 	if host.training.store != null: host.training.store.suggest_hand(record)
 
 func enabled() -> bool:

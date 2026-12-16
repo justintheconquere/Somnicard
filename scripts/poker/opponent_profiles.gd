@@ -1,11 +1,11 @@
 extends RefCounted
 ## Seat 1..8; -1 inherits the global level. Style is independent of skill.
-const LEVELS = ["入门", "标准", "进阶"]
-const STYLES = ["均衡", "偏被动", "偏激进"]
+const LEVELS = ["Beginner", "Standard", "Advanced"]
+const STYLES = ["Balanced", "Passive-leaning", "Aggressive-leaning"]
 const DESCRIPTIONS = [
-	"休闲型：起手范围偏宽，爱跟注；位置与大额下注判断较粗糙。",
-	"基础策略型：重视位置、跟注价格和听牌，多人底池更谨慎。",
-	"策略比较型：进一步比较下注尺寸与被跟注后的价值，控制边缘跟注。"
+	"Casual: plays a wide starting range and loves to call; rough sense of position and big bets.",
+	"Basic strategy: values position, call price and draws; more careful in multiway pots.",
+	"Strategy comparison: compares bet sizes and value when called; limits marginal calls."
 ]
 
 static func normalize(raw: Variant) -> Array:

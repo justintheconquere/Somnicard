@@ -21,7 +21,7 @@ func run() -> void:
 	var store = Store.new("")
 	store.suggest_hand(record)
 	verify(store.suggested_decisions().size() <= 3 and store.suggested_decisions().size() > 0, "finished hand yields a bounded review list")
-	verify(store.suggested_decisions().all(func(d): return not d.scored and d.verdict == "待讨论"), "structural review points are never called mistakes")
+	verify(store.suggested_decisions().all(func(d): return not d.scored and d.verdict == "To discuss"), "structural review points are never called mistakes")
 	verify(Store.valid(store.data), "learning records pass backup validation")
 	# Fine analysis may yield before convergence and resume the same numerical state.
 	var river_view: Dictionary = {}

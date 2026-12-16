@@ -36,7 +36,7 @@ func _run() -> void:
 	ui.smoke_mode = true
 	await settle()
 	verify(ProjectSettings.get_setting("display/window/size/window_width_override") < ProjectSettings.get_setting("display/window/size/window_height_override") and ui.portrait, "desktop configuration starts portrait without flags")
-	verify(ui.screen.menu_sheet.content.get_children().all(func(c): return not c.text.contains("横屏") and not c.text.contains("竖屏")), "menu has no orientation toggle")
+	verify(ui.screen.menu_sheet.content.get_children().all(func(c): return not c.text.contains("Landscape") and not c.text.contains("Portrait")), "menu has no orientation toggle")
 	verify(not ui.settings.controls.sidebar.is_visible_in_tree(), "obsolete sidebar option hidden")
 	for resolution in [Vector2i(360, 640), Vector2i(390, 844), Vector2i(412, 915)]:
 		root.size = resolution
@@ -58,7 +58,7 @@ func _run() -> void:
 		# Long coach explanations must scroll, never push over the board or action dock.
 		ui.coach.expand()
 		while ui.coach.job != null: await process_frame
-		ui.coach.reason.text = "长篇教学解释，用来检查小屏幕仍能查看公共牌并完成操作。".repeat(30)
+		ui.coach.reason.text = "A long teaching explanation to check that small screens can still see the community cards and act.".repeat(30)
 		await settle()
 		fits(ui.coach.panel, "coach constrained to portrait")
 		verify(ui.coach.panel.global_position.y > ui.screen.table_view.board_row.get_global_rect().end.y, "live coach leaves board visible")
@@ -104,7 +104,7 @@ func _run() -> void:
 		fits(ui.screen.menu_sheet.panel, "menu fits")
 		ui.modals.back()
 		ui._seat_details(1)
-		verify(ui.screen.info_sheet.visible and ui.screen.info_text.text.contains("未公开"), "tap seat reveals public data only")
+		verify(ui.screen.info_sheet.visible and ui.screen.info_text.text.contains("Hidden"), "tap seat reveals public data only")
 		ui.modals.back()
 		ui._start_table(6)
 		while ui.game.phase != "complete":

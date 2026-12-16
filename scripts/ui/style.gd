@@ -20,7 +20,7 @@ const SIZE_HEADING = 21
 const SIZE_BODY = 19
 const SIZE_CAPTION = 15
 ## Interface motion (press feedback, page fades). Main turns it off with the
-## "牌局动效" preference and in power-saving mode.
+## "Table animations" preference and in power-saving mode.
 static var motion: bool = true
 
 static func surface(color: Color, radius: int = 12, padding: int = 12, border := Color.TRANSPARENT) -> StyleBoxFlat:
@@ -38,10 +38,11 @@ static func surface(color: Color, radius: int = 12, padding: int = 12, border :=
 static func make_theme(mobile: bool) -> Theme:
 	var font = SystemFont.new()
 	font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "sans-serif"])
-	# On Android the system font resolves to Roboto, and "2.5 BB，" is shaped as one
-	# Latin run: Roboto has no CJK punctuation, so it drew tofu boxes. The bundled
-	# Noto Sans CJK SC subset (tools/prepare_font.py) is the first fallback for any
-	# glyph the system font lacks; line metrics stay those of the system font.
+	# On Android the system font resolves to Roboto, and text that mixes Latin with
+	# CJK punctuation is shaped as one Latin run: Roboto has no CJK punctuation, so
+	# it drew tofu boxes. The bundled Noto Sans CJK SC subset (tools/prepare_font.py)
+	# is the first fallback for any glyph the system font lacks; line metrics stay
+	# those of the system font.
 	font.fallbacks = [load("res://assets/fonts/NotoSansSC-Somnicard.otf")]
 	var result = Theme.new()
 	result.default_font = font
@@ -279,7 +280,7 @@ static func outline(text: String, callback: Callable, height: int = 48) -> Butto
 	node.add_theme_color_override("font_focus_color", TEXT)
 	return node
 
-## Text only, for small inline actions such as "完整分析 ›".
+## Text only, for small inline actions such as "Full analysis ›".
 static func link(text: String, callback: Callable) -> Button:
 	var node = button(text, callback, PANEL, BUTTON_S)
 	for state in ["normal", "hover", "pressed", "disabled"]:

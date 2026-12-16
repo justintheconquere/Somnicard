@@ -23,6 +23,8 @@ func setup(title_text: String, subtitle: String, icon_name: String, vertical: bo
 	UI.press_feedback(self)
 	for color in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
 		add_theme_color_override(color, Color.TRANSPARENT)
+	# The transparent text is for accessibility only; keep it from widening the row.
+	add_theme_font_size_override("font_size", 1)
 	inset = MarginContainer.new()
 	inset.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for edge in ["left", "right", "top", "bottom"]: inset.add_theme_constant_override("margin_" + edge, 14)
@@ -73,7 +75,7 @@ func set_lines(title_text: String, subtitle: String) -> void:
 	subtitle_label.text = subtitle
 	subtitle_label.visible = not subtitle.is_empty()
 	text = title_text + ("\n" + subtitle if not subtitle.is_empty() else "")
-	tooltip_text = text.replace("\n", "：")
+	tooltip_text = text.replace("\n", ": ")
 	_fit.call_deferred()
 
 ## Grow with wrapped text or a progress bar instead of letting them spill out.

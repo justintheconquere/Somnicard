@@ -1,162 +1,162 @@
-# 电脑对手设计与实测
+# Computer opponent design and measurements
 
-## opponent-4：进阶档使用预先求解的翻牌前表（2.2.0）
+## opponent-4: Advanced level uses pre-solved preflop charts (2.2.0)
 
-- 进阶档在短筹码（≤15 BB）全押表和 100 BB 开局表覆盖的局面里按表的频率行动，风格只调整边缘牌；入门、标准档不变。说明见 [策略文档](strategy.md)。
-- 多人底池里被过牌到自己时，诈唬和半诈唬频率按对手人数的平方根缩小（以前按人数线性缩小，导致多人底池里的下注几乎全是价值牌）。同牌对战：新版对旧版 6 人桌 +1.2 [−12.6, +15.1] BB/100（9000 手），强度不变。
+- The Advanced level acts at chart frequencies in spots covered by the short-stack (≤15 BB) all-in chart and the 100 BB opening chart; style only adjusts marginal hands. Beginner and Standard are unchanged. See [strategy doc](strategy.md).
+- When checked to in a multi-player pot, bluff and semi-bluff frequencies shrink by the square root of the number of opponents (previously they shrank linearly with the count, which made almost all bets in multi-player pots value bets). Same-deal comparison: new vs old version at 6-handed tables +1.2 [−12.6, +15.1] BB/100 (9000 hands), strength unchanged.
 
-同牌对比（`tools/benchmarks/duel.gd`，种子 515151，双人桌 100 BB，每组 2 万个牌序块、4 万手）：
+Same-deal comparison (`tools/benchmarks/duel.gd`, seed 515151, heads-up 100 BB, 20,000 deal-order blocks per group, 40,000 hands):
 
-| 对手 | opponent-4 进阶 BB/100 | opponent-3 进阶（参考） |
+| Opponent | opponent-4 Advanced BB/100 | opponent-3 Advanced (reference) |
 |---|---|---|
-| 旧进阶（opponent-3） | +16.1 [+9.6, +22.5] | 0 |
-| 标准 | +41.8 [+33.2, +50.4] | +29.9 [+23.3, +36.6] |
-| 入门 | +143.1 [+131.0, +155.2] | +124.8 [+113.3, +136.4] |
+| Old Advanced (opponent-3) | +16.1 [+9.6, +22.5] | 0 |
+| Standard | +41.8 [+33.2, +50.4] | +29.9 [+23.3, +36.6] |
+| Beginner | +143.1 [+131.0, +155.2] | +124.8 [+113.3, +136.4] |
 
-游戏内“设置 → 电脑对手”的实测已按 opponent-4 重新测量：固定种子 11102601，2 / 4 / 6 人桌 × 50 / 100 / 200 BB，共 14,976 手（[2.2.0 评测记录](benchmarks/arena-2.2.0.json)）。这种分组样本小，进阶减标准的九组配对区间里只有 4 人 / 100 BB 一组高于零（+126.0 [+9.5, +242.6]），其余都包含零；上面的同牌对比更灵敏。
+In-game "Settings → Computer Opponents" measurements were re-run for opponent-4: fixed seed 11102601, 2 / 4 / 6-handed tables × 50 / 100 / 200 BB, 14,976 hands in total ([2.2.0 evaluation record](benchmarks/arena-2.2.0.json)). These grouped samples are small: of the nine paired intervals for Advanced minus Standard, only the 4-handed / 100 BB group is above zero (+126.0 [+9.5, +242.6]), and the rest include zero; the same-deal comparison above is more sensitive.
 
-### 漏洞测试（`tools/benchmarks/probes.gd`）
+### Exploit probes (`tools/benchmarks/probes.gd`)
 
-测试电脑在某一档电脑的基础上只改一种固定打法：
+A probe computer changes only one fixed play pattern on top of a given level:
 
-- 任意两张牌 3-bet；
-- 每条街被过牌时都下注三分之二池；
-- 翻牌后从不弃牌、从不加注；
-- 翻牌后被下注就弃牌；
-- 每次面对下注都最小加注；
-- 第一个入池时，用前 40% 的起手牌直接全押。
+- 3-bet any two cards;
+- bet two-thirds pot every time it is checked to on every street;
+- never fold and never raise postflop;
+- fold to any postflop bet;
+- min-raise every time it faces a bet;
+- open-shove with the top 40% of starting hands when first in.
 
-测试电脑和未改动的版本用同一副牌、同样的座位轮换各打一遍，两者的差值就是这种打法相对正常打法多赚或少赚的 BB/100。差值为正说明对手对这种打法有漏洞。
+The probe and an unmodified version each play the same deals with the same seat rotation; their difference is the BB/100 the pattern wins or loses relative to normal play. A positive difference means opponents have a leak against that pattern.
 
-基准测量（opponent-3，测试电脑以标准档为底，每格 600 个牌序块；“每次最小加注”这一项当时的测试电脑有缺陷，已作废重测）：
+Baseline measurements (opponent-3, probe based on Standard, 600 deal-order blocks per cell; the "min-raise every time" probe had a defect at the time and was discarded and re-measured):
 
-| 固定打法 | 6 人对入门 | 6 人对标准 | 6 人对进阶 |
+| Fixed pattern | 6-handed vs Beginner | 6-handed vs Standard | 6-handed vs Advanced |
 |---|---|---|---|
-| 任意两张 3-bet | +70.7 [−2.0, +143.5] | +21.9 [−38.9, +82.6] | −7.2 [−59.7, +45.4] |
-| 被过牌就下注 | −76.9 [−147.3, −6.5] | −46.5 [−82.5, −10.4] | +17.2 [−12.7, +47.2] |
-| 从不弃牌 | −254.4 [−328.9, −179.8] | −36.1 [−72.3, −0.0] | −19.3 [−47.5, +9.0] |
-| 被下注就弃牌 | −207.7 [−274.1, −141.2] | +9.4 [−30.2, +49.0] | +67.9 [+33.4, +102.4] |
-| 前 40% 直接全押 | −250.6 [−382.9, −118.3] | −57.2 [−115.2, +0.8] | −15.0 [−69.7, +39.8] |
+| 3-bet any two cards | +70.7 [−2.0, +143.5] | +21.9 [−38.9, +82.6] | −7.2 [−59.7, +45.4] |
+| Bet when checked to | −76.9 [−147.3, −6.5] | −46.5 [−82.5, −10.4] | +17.2 [−12.7, +47.2] |
+| Never fold | −254.4 [−328.9, −179.8] | −36.1 [−72.3, −0.0] | −19.3 [−47.5, +9.0] |
+| Fold to any bet | −207.7 [−274.1, −141.2] | +9.4 [−30.2, +49.0] | +67.9 [+33.4, +102.4] |
+| Open-shove top 40% | −250.6 [−382.9, −118.3] | −57.2 [−115.2, +0.8] | −15.0 [−69.7, +39.8] |
 
-- 对入门档，“任意两张 3-bet”接近显著。这是有意保留的休闲玩家弱点：入门档容易被 3-bet 吓退。
-- 对进阶档，“被下注就弃牌”的差值显著为正。把测试电脑换成以进阶档为底再测（opponent-4，500 块），这一项变为 −14.3 [−41.9, +13.3]，不显著。所以原来的正差值主要说明标准档对进阶档的下注跟得太多，不是进阶档的漏洞。
-- 进阶档对“从不弃牌”（−207.2 [−258.3, −156.2]）和“一直下注”（−42.0 [−89.2, +5.3]）的惩罚都保持住了。
-- 双人桌各项都不显著，只有“每次最小加注”明显亏钱。
+- Against Beginner, "3-bet any two cards" is close to significant. This is an intentionally kept casual-player weakness: Beginner is easily scared off by 3-bets.
+- Against Advanced, "fold to any bet" has a significantly positive difference. Re-running with the probe based on Advanced (opponent-4, 500 blocks) turns this into −14.3 [−41.9, +13.3], not significant. So the earlier positive difference mainly showed that Standard calls Advanced's bets too much, not that Advanced has a leak.
+- Advanced still punishes "never fold" (−207.2 [−258.3, −156.2]) and "always bet" (−42.0 [−89.2, +5.3]).
+- Heads-up, nothing is significant except that "min-raise every time" clearly loses money.
 
-这些结论只针对本游戏的电脑，不代表真人。
+These conclusions apply only to this game's computer players, not real people.
 
-## opponent-3：进阶档改进（2026-10-31）
+## opponent-3: Advanced level improvements (2026-10-31)
 
-进阶档做了两处改动，标准和入门不变：
+Advanced has two changes; Standard and Beginner are unchanged:
 
-- 翻牌后权益模拟从 160 次增加到 320 次，范围加权估算更稳定。
-- 双人桌按钮位开局更宽（开局阈值 0.41 → 0.32）。旧范围在双人桌按钮位弃掉了太多可以盈利的牌。
+- Postflop equity simulation increased from 160 to 320 runs, making range-weighted estimates more stable.
+- Heads-up button opens wider (opening threshold 0.41 → 0.32). The old range folded too many profitable hands on the heads-up button.
 
-评测用新的 `tools/benchmarks/duel.gd`：候选版本与对手用同一副牌各打一次并交换座位，双方随机数也按相对座位对齐，使运气和抽样噪声大部分抵消，同样 4 万手的区间比 1.6 版的配对设计窄得多。每组 2 万个牌序块、4 万手，100 BB，无抽水；区间为块级 95% 正态近似。
+Evaluation uses the new `tools/benchmarks/duel.gd`: the candidate and opponent each play the same deals and swap seats, and random numbers are aligned by relative seat so luck and sampling noise largely cancel; with the same 40,000 hands, intervals are much narrower than the 1.6 paired design. Each group is 20,000 deal-order blocks, 40,000 hands, 100 BB, no rake; intervals are block-level 95% normal approximations.
 
-| 进阶档版本 | 对旧进阶 | 对标准 | 对入门 |
+| Advanced version | vs old Advanced | vs Standard | vs Beginner |
 | --- | --- | --- | --- |
-| opponent-2（旧） | 0 | +14.3 [+8.0, +20.7] | +112.3 [+101.3, +123.2] |
-| opponent-3（新） | +14.5 [+9.8, +19.3]；另一组种子 +13.9 [+9.6, +18.2] | +29.9 [+23.3, +36.6] | +124.8 [+113.3, +136.4] |
+| opponent-2 (old) | 0 | +14.3 [+8.0, +20.7] | +112.3 [+101.3, +123.2] |
+| opponent-3 (new) | +14.5 [+9.8, +19.3]; another seed set +13.9 [+9.6, +18.2] | +29.9 [+23.3, +36.6] | +124.8 [+113.3, +136.4] |
 
-同一批实验里没有采用的改动：取消价值下注的随机跳过、模型不下注时回退标准规则、大盲更宽防守、多人底池更紧、降低跟注门槛（-7.4，明显变差）、增加 1/4、1/2 与河牌 1.5 倍下注尺度（-5.2，变差）、翻牌持续下注（无差别）。所有结论只针对这三档电脑，不是真人水平或 GTO 可利用度。
+Changes tried in the same experiments and not adopted: removing random skipping of value bets, falling back to standard rules when the model does not bet, wider big-blind defense, tighter multi-player pots, lowering the calling threshold (-7.4, clearly worse), adding 1/4, 1/2, and river 1.5× bet sizes (-5.2, worse), flop continuation betting (no difference). All conclusions apply only to these three levels of computer players, not human skill or GTO exploitability.
 
-复现：
+Reproduce:
 
 ```powershell
 & $GodotExe --headless --path . --script tools/benchmarks/duel.gd -- --candidate=res://scripts/poker/local_bot.gd --level=2 --vs-level=1 --players=2 --blocks=20000 --seed=515151
 ```
 
-`--candidate` 指向一个与 `local_bot.gd` 接口相同的脚本，对手固定为当前 `local_bot.gd` 的 `--vs-level` 档位；`--players` 可设 2–9，候选依次坐每个座位。
+`--candidate` points to a script with the same interface as `local_bot.gd`; the opponent is fixed to the `--vs-level` of the current `local_bot.gd`; `--players` accepts 2–9, and the candidate sits in each seat in turn.
 
-游戏内“设置 → 电脑对手”的实测数据已按 opponent-3 重新测量（固定种子 11102601，21,312 手，[2.1.2 评测记录](benchmarks/arena-2.1.2.json)），运行 `tools/benchmarks/arena.gd -- --out=res://.local/arena-<版本>.json` 后用 `python tools/benchmarks/summarize_arena.py <版本>` 生成 `data/arena-evidence.json`。这种逐桌型、深度分组的评测样本较小，进阶减标准的九组配对区间中有两组（9 人 / 50 BB、9 人 / 200 BB）高于零，其余包含零；上面的同牌对比更灵敏。
+In-game "Settings → Computer Opponents" evidence was re-measured for opponent-3 (fixed seed 11102601, 21,312 hands, [2.1.2 evaluation record](benchmarks/arena-2.1.2.json)); run `tools/benchmarks/arena.gd -- --out=res://.local/arena-<version>.json` then `python tools/benchmarks/summarize_arena.py <version>` to generate `data/arena-evidence.json`. These per-table-type, per-depth groups have small samples; of the nine paired intervals for Advanced minus Standard, two groups (9-handed / 50 BB, 9-handed / 200 BB) are above zero and the rest include zero; the same-deal comparison above is more sensitive.
 
-## 1.11 补充实测与本地评测工具
+## 1.11 additional measurements and local evaluation tools
 
-本次沿用 `opponent-2` 策略，新增固定种子 11102601 的 21,312 手独立样本。三档均衡风格分别对标准均衡阵容，覆盖 2 / 6 / 9 人、50 / 100 / 200 BB、全部座位轮换；另外测试 9 人 / 100 BB 的偏被动与偏激进风格。原始块收益、近似区间、行为统计及进阶减标准的配对区间保存在 [1.11 评测记录](benchmarks/arena-1.11.0.json)。
+This round keeps the `opponent-2` strategy and adds an independent sample of 21,312 hands with fixed seed 11102601. The three Balanced-style levels each face a Balanced Standard lineup, covering 2 / 6 / 9-handed, 50 / 100 / 200 BB, and all seat rotations; the 9-handed / 100 BB Passive-leaning and Aggressive-leaning styles are also tested. Raw block returns, approximate intervals, behavior stats, and paired Advanced-minus-Standard intervals are saved in the [1.11 evaluation record](benchmarks/arena-1.11.0.json).
 
-本轮没有按最终成绩调参。九组进阶减标准区间有七组包含零，两组浅筹码有正向差异；没有多重检验校正，因此仍不能断言进阶普遍更强。新的固定阵容测试与下文 1.6 的配对 / 混桌设计不同，不直接合并样本。详见 [方法、入口与边界](version-history.md)。
+No tuning was done based on final results this round. Seven of the nine Advanced-minus-Standard intervals include zero, and two short-stack groups show a positive difference; with no multiple-testing correction, we still cannot claim Advanced is generally stronger. The new fixed-lineup test differs from the 1.6 paired / mixed-table design below and samples are not merged directly. See [method, entry points, and boundaries](version-history.md) for details.
 
-游戏内“设置 → 电脑对手”可查看本版内置实测结果；评测流程保留在开发工具 tools/benchmarks/。以下保留 1.6 原始评测。
+In-game "Settings → Computer Opponents" shows this version's built-in measurement results; evaluation scripts stay in development tools under `tools/benchmarks/`. The following keeps the original 1.6 evaluation.
 
-三档表示不同决策逻辑。opponent-3 的同牌对比显示强弱依次为入门、标准、进阶，因此进阶不再标为实验档；下文 1.6 的历史表格仍保留当时的“实验”标注。没有真人对照数据，不能换算成真人段位、现金桌级别、Elo 或职业水平；也不能将这些盈利率外推到真实牌局。
+The three levels represent different decision logic. opponent-3's same-deal comparison shows strength in the order Beginner, Standard, Advanced, so Advanced is no longer labeled experimental; the historical 1.6 tables below still keep the "experimental" mark from that time. There is no human comparison data, so these cannot be converted into human ranks, cash-game levels, Elo, or professional skill; nor can these win rates be extrapolated to real games.
 
-## 三档逻辑
+## The three levels' logic
 
-| 档位 | 翻牌前 | 翻牌后 | 有意保留的局限 |
+| Level | Preflop | Postflop | Intentionally kept limitations |
 | --- | --- | --- | --- |
-| 入门 | 偏宽入池、位置影响很弱，较少主动加注 | 24 次均匀范围模拟，估算噪声、偏宽跟注、较粗的牌型下注 | 模拟休闲玩家常见的爱跟注与位置意识不足；不是随机乱按按钮 |
-| 标准 | 根据位置、跟注价格和加注次数收紧范围，强牌主动加注 | 72 次公开行动范围加权模拟，考虑位置兑现率、听牌与多人底池，使用明确的价值 / 听牌下注规则 | 只作局部经验决策，不搜索未来街道 |
-| 进阶 | 更稳定地执行位置与价格阈值；双人桌按钮位开局更宽；短码调整，少量同花 A 再加注 | 320 次加权模拟（opponent-2 为 160 次）；比较 1/3、2/3、满池尺度的单轮响应近似；分别限制价值下注、半诈唬、纯诈唬频率 | 响应模型未用真人数据校准，未搜索再加注和后续街道；复杂边池回退经验策略 |
+| Beginner | Wide entry, very weak position effect, few voluntary raises | 24 uniform range simulations, estimation noise, loose calls, coarse hand-type betting | Simulates the calling habit and weak position awareness common to casual players; not random button mashing |
+| Standard | Tightens ranges by position, call price, and raise count; raises strong hands | 72 range-weighted simulations from public actions, accounting for position realization, draws, and multi-player pots, with explicit value / draw betting rules | Only local heuristic decisions; no search into future streets |
+| Advanced | Applies position and price thresholds more consistently; wider heads-up button opens; short-stack adjustments, a few suited-ace reraises | 320 weighted simulations (160 for opponent-2); compares 1/3, 2/3, full-pot sizes with a one-round response approximation; separately caps value bet, semi-bluff, and pure bluff frequencies | Response model not calibrated on human data; no search over reraises or later streets; complex side pots fall back to heuristic strategy |
 
-所有档位只看自己的底牌、当前公共牌、公开行动、筹码和合法操作。已知信息相同时更换其他人的真实底牌不改变输出。抽样有效样本不足时向均匀范围收缩；样本更多不等于更强。只有私牌实际参与的听牌才用于自身半诈唬判断。
+All levels see only their own hole cards, current community cards, public actions, chips, and legal actions. With the same known information, changing other players' real hole cards does not change the output. When effective sample size is low, it shrinks toward a uniform range; more samples does not mean stronger. Only draws in which private cards actually participate are used for the level's own semi-bluff judgment.
 
-进阶的加注 EV 使用假设跟注概率、跟注者牌力与预计投入，包含不确定性折扣。跟注概率、未来权益兑现率、预计投入之间的相关性均是近似；即使在单轮也不是精确最优解。无法用它宣称完整 GTO 或可利用度保证。教学使用独立 advisor / CFR 模块，并未被替换为电脑策略。
+Advanced's raise EV uses an assumed call probability, caller hand strength, and expected contribution, with an uncertainty discount. The correlations among call probability, future equity realization, and expected contribution are all approximations; even for a single round it is not an exact optimal solution. It cannot be used to claim full GTO or exploitability guarantees. Teaching uses independent advisor / CFR modules and has not been replaced by computer strategy.
 
-## 行动风格与逐座位设置
+## Action styles and per-seat settings
 
-偏被动 / 均衡 / 偏激进独立于难度：主要控制主动入池、加注、边缘施压和诈唬频率。激进不自动获得更高牌力，偏被动也不代表低难度。不是按风格直接提高所有跟注概率。
+Passive-leaning / Balanced / Aggressive-leaning are independent of difficulty: they mainly control entry, raising, marginal pressure, and bluff frequency. Aggressive does not automatically get stronger hands, and Passive-leaning does not mean low difficulty. Styles do not directly raise all calling probabilities.
 
-开桌页“对手 / 设置”，或对局中点电脑座位 → 配置这位对手。1–8 号电脑可各自设置；跟随默认的座位随全局难度更新，独立指定的座位不受影响。应用后从下一次电脑行动生效，取消与返回丢弃草稿；换人数保留暂时不用的配置。存档保留继承关系，历史保存每次配置变化的事件边界；复盘显示和训练重打使用该时刻的配置，不读取未来修改。旧记录无元数据时训练沿用当前配置。
+On the table setup page "Opponents / Settings", or during a hand tap a computer seat → Configure this opponent. Computer seats 1–8 can each be set; seats following the default update with the global difficulty, while individually assigned seats are unaffected. Changes take effect from the next computer action; Cancel and Back discard the draft; changing the player count keeps temporarily unused configs. Saves keep the inheritance relationship, and history stores the event boundary of each config change; review display and training replay use the configuration at that moment and do not read later changes. When old records have no metadata, training uses the current config.
 
-## 冻结评测设计
+## Frozen evaluation design
 
-- 100 BB 初始有效筹码，盲注 5/10，无前注、无抽水，每手重置筹码；不包括比赛 ICM、持续桌画像或淘汰赛。
-- 三档之间的全部双人配对，以及每档对冻结 1.5.0 标准电脑。每个独立牌序交换双方座位，两次结果形成一个块。每个 HU 配对 2,048 手。
-- 6 人桌各档两位、9 人桌各档三位，均为均衡风格。每个牌序轮换三个档位，使每档均覆盖每个位置；两种桌型各 3,072 手。
-- 共 1,024 个独立牌序块、18,432 手，固定种子 760001。开发调参仅使用种子 11111 的 16 / 512 块，修正了过高的纯诈唬频率；未依据最终测试结果继续调整策略。
-- 另用种子 97000001 做 128 块九人混合风格测试，每种难度 × 风格各一位、轮转九次，共 1,152 手。用于描述风格行为，不为风格做强弱排名。
-- 区间为按独立牌序块计算的近似 Student t 95% 区间，保留同牌序内轮换的相关性。多组结果为描述性比较，未做多重检验校正。净收益单位 BB/100，正数为盈利。行为统计按玩家手数计算，包含仅交盲注的牌局；VPIP 为翻前主动跟注 / 加注，PFR 为翻前加注。
-- 扑克收益方差很大，不能靠少量胜负评定实力。可参见 [AIVAT 原始论文](https://poker.cs.ualberta.ca/publications/aaai18-burch-aivat.pdf)。本项目采用配对轮换与块级区间，**未实现 AIVAT**。
+- 100 BB starting effective stack, blinds 5/10, no ante, no rake, stacks reset every hand; does not include tournament ICM, persistent table profiles, or eliminations.
+- All heads-up pairings among the three levels, plus each level against a frozen 1.5.0 Standard computer. For each independent deal order, both players swap seats; the two results form one block. 2,048 hands per HU pairing.
+- 6-handed tables with two of each level, 9-handed with three of each, all Balanced style. Each deal order rotates through the three levels so each level covers every position; 3,072 hands per table type.
+- 1,024 independent deal-order blocks, 18,432 hands total, fixed seed 760001. Development tuning used only 16 / 512 blocks of seed 11111, fixing an overly high pure-bluff frequency; the strategy was not adjusted further based on final test results.
+- A separate 128-block 9-handed mixed-style test with seed 97000001, one of each difficulty × style, rotated nine times, 1,152 hands total. Used to describe style behavior, not to rank styles by strength.
+- Intervals are approximate Student t 95% intervals computed over independent deal-order blocks, keeping correlation of rotations within the same deal order. Multiple groups are descriptive comparisons without multiple-testing correction. Net return is in BB/100, positive means profit. Behavior stats are per player-hand and include hands where the player only posted blinds; VPIP is voluntary preflop calls / raises, PFR is preflop raises.
+- Poker returns have high variance; a few wins or losses cannot rate skill. See [the original AIVAT paper](https://poker.cs.ualberta.ca/publications/aaai18-burch-aivat.pdf). This project uses paired rotation and block-level intervals and **does not implement AIVAT**.
 
-## 双人完整结果
+## Complete heads-up results
 
-| 对比（前者收益） | BB/100 [95% 区间] |
+| Comparison (former's return) | BB/100 [95% interval] |
 | --- | --- |
-| 标准 对 入门 | +84.1 [+37.5, +130.7] |
-| 进阶 对 入门 | +83.7 [+35.1, +132.4] |
-| 进阶 对 标准 | +7.9 [-20.5, +36.2] |
-| 入门 对 旧版标准 | -52.5 [-83.0, -22.0] |
-| 标准 对 旧版标准 | -6.7 [-33.0, +19.7] |
-| 进阶 对 旧版标准 | +11.5 [-13.9, +36.9] |
+| Standard vs Beginner | +84.1 [+37.5, +130.7] |
+| Advanced vs Beginner | +83.7 [+35.1, +132.4] |
+| Advanced vs Standard | +7.9 [-20.5, +36.2] |
+| Beginner vs old Standard | -52.5 [-83.0, -22.0] |
+| Standard vs old Standard | -6.7 [-33.0, +19.7] |
+| Advanced vs old Standard | +11.5 [-13.9, +36.9] |
 
-标准、进阶对入门均有正向证据；进阶对标准的区间跨 0。新标准 / 进阶对旧版标准的区间也跨 0，不能宣称新版决策收益已稳定超过旧版。
+Standard and Advanced both show positive evidence against Beginner; the Advanced vs Standard interval crosses 0. The new Standard / Advanced vs old Standard intervals also cross 0, so we cannot claim the new version's decision returns stably beat the old version.
 
-## 多人混合桌
+## Multi-player mixed tables
 
-| 桌型 | 档位 | BB/100 [95% 区间] | VPIP | PFR |
+| Table type | Level | BB/100 [95% interval] | VPIP | PFR |
 | --- | --- | --- | --- | --- |
-| 6 人 | 入门 | -177.4 [-221.5, -133.3] | 48.2% | 15.2% |
-| 6 人 | 标准 | +69.1 [+32.5, +105.7] | 20.5% | 14.5% |
-| 6 人 | 进阶（实验） | +108.3 [+71.2, +145.5] | 19.3% | 13.7% |
-| 9 人 | 入门 | -184.7 [-225.3, -144.2] | 48.5% | 15.3% |
-| 9 人 | 标准 | +104.5 [+71.8, +137.2] | 16.1% | 10.5% |
-| 9 人 | 进阶（实验） | +80.2 [+51.2, +109.3] | 16.2% | 11.1% |
+| 6-handed | Beginner | -177.4 [-221.5, -133.3] | 48.2% | 15.2% |
+| 6-handed | Standard | +69.1 [+32.5, +105.7] | 20.5% | 14.5% |
+| 6-handed | Advanced (experimental) | +108.3 [+71.2, +145.5] | 19.3% | 13.7% |
+| 9-handed | Beginner | -184.7 [-225.3, -144.2] | 48.5% | 15.3% |
+| 9-handed | Standard | +104.5 [+71.8, +137.2] | 16.1% | 10.5% |
+| 9-handed | Advanced (experimental) | +80.2 [+51.2, +109.3] | 16.2% | 11.1% |
 
-同块配对的“进阶减标准”差值：
+Same-block paired "Advanced minus Standard" differences:
 
-- 6 人：+39.2，95% 区间 [-19.8, +98.3] BB/100。
-- 9 人：-24.3，95% 区间 [-70.9, +22.4] BB/100。
+- 6-handed: +39.2, 95% interval [-19.8, +98.3] BB/100.
+- 9-handed: -24.3, 95% interval [-70.9, +22.4] BB/100.
 
-两档都能从入门对手的漏洞获利，不等于在真人桌有同样盈利率；不同桌型的均值排序也不一致。
+Both levels can profit from Beginner opponents' leaks, which does not mean the same win rate against real players; the mean order also differs across table types.
 
-## 风格实测（九种配置同桌）
+## Style measurements (nine configurations at one table)
 
-| 档位 | 风格 | 玩家手数 | VPIP | PFR | 翻后主动比例* |
+| Level | Style | Player hands | VPIP | PFR | Postflop aggression share* |
 | --- | --- | --- | --- | --- | --- |
-| 入门 | 偏被动 | 1152 | 43.1% | 6.9% | 26.7% |
-| 入门 | 均衡 | 1152 | 47.9% | 15.4% | 47.3% |
-| 入门 | 偏激进 | 1152 | 51.0% | 20.1% | 65.6% |
-| 标准 | 偏被动 | 1152 | 15.1% | 7.9% | 61.9% |
-| 标准 | 均衡 | 1152 | 15.2% | 10.5% | 75.4% |
-| 标准 | 偏激进 | 1152 | 18.7% | 14.1% | 73.1% |
-| 进阶（实验） | 偏被动 | 1152 | 14.6% | 8.5% | 65.7% |
-| 进阶（实验） | 均衡 | 1152 | 16.8% | 11.1% | 67.2% |
-| 进阶（实验） | 偏激进 | 1152 | 17.1% | 12.8% | 64.6% |
+| Beginner | Passive-leaning | 1152 | 43.1% | 6.9% | 26.7% |
+| Beginner | Balanced | 1152 | 47.9% | 15.4% | 47.3% |
+| Beginner | Aggressive-leaning | 1152 | 51.0% | 20.1% | 65.6% |
+| Standard | Passive-leaning | 1152 | 15.1% | 7.9% | 61.9% |
+| Standard | Balanced | 1152 | 15.2% | 10.5% | 75.4% |
+| Standard | Aggressive-leaning | 1152 | 18.7% | 14.1% | 73.1% |
+| Advanced (experimental) | Passive-leaning | 1152 | 14.6% | 8.5% | 65.7% |
+| Advanced (experimental) | Balanced | 1152 | 16.8% | 11.1% | 67.2% |
+| Advanced (experimental) | Aggressive-leaning | 1152 | 17.1% | 12.8% | 64.6% |
 
-*翻后主动比例 = 下注 / 加注次数 ÷（下注 / 加注次数 + 跟注次数）；不包含过牌和弃牌，不是全动作占比。实际局面随对手动作变化，不能把整局统计视作严格的同局面因果效应。另有同一 KQo 开局、400 个共同随机种子 × 三档 × 三种风格的匹配决策测试，三档均验证偏被动 < 均衡 < 偏激进的加注频率。
+*Postflop aggression share = bets / raises ÷ (bets / raises + calls); excludes checks and folds, so it is not a share of all actions. Actual spots change with opponent actions, so whole-session stats cannot be treated as a strict causal effect on identical spots. There is also a matched-decision test on the same KQo open, 400 common random seeds × three levels × three styles, verifying raise frequency Passive-leaning < Balanced < Aggressive-leaning for all three levels.
 
-## 复现与下一步
+## Reproduce and next steps
 
 ```powershell
 & $GodotExe --headless --path . --script tools/benchmarks/opponents.gd -- --blocks=1024 --seed=760001 --out=res://.local/opponents-holdout.json
@@ -164,8 +164,8 @@
 python tools/benchmarks/report.py
 ```
 
-`$GodotExe` 为本机 Godot 4.7.2 console 路径。原始块结果与代码摘要保存在 [强度结果](benchmarks/opponents-1.6.0.json) 和 [风格结果](benchmarks/styles-1.6.0.json)。固定策略、同一 Godot 版本、种子及机器架构可复现实验；运行耗时不保证一致。
+`$GodotExe` is the local Godot 4.7.2 console path. Raw block results and code digests are saved in [strength results](benchmarks/opponents-1.6.0.json) and [style results](benchmarks/styles-1.6.0.json). Fixed strategy, same Godot version, seed, and machine architecture reproduce the experiment; runtime is not guaranteed to match.
 
-自动测试覆盖 2–9 人、不等筹码、短码全押、合法下注、筹码守恒、隐藏信息隔离、私牌听牌、设置草稿、继承 / 恢复、历史配置时间边界与训练。桌面行动耗时只用于本机性能观察，不代表安卓耗时；真实触摸和长时间性能仍需设备反馈。
+Automated tests cover 2–9 players, unequal stacks, short-stack all-in, legal bets, chip conservation, hidden-information isolation, private-card draws, settings drafts, inheritance / restore, historical config time boundaries, and training. Desktop action timing is only for local performance observation and does not represent Android timing; real touch and long-run performance still need device feedback.
 
-下一步需要在新的冻结样本、50 / 200 BB、更多固定基线与人工审查局面中继续验证标准和进阶的差异。真人水平校准需要自愿提供的对局数据或受控真人对战，再按位置、深度和人数比较行为及收益；当前没有这类数据。
+Next steps are to keep validating the difference between Standard and Advanced on new frozen samples, 50 / 200 BB, more fixed baselines, and manually reviewed spots. Human skill calibration needs voluntarily provided game data or controlled human matches, then comparisons of behavior and returns by position, depth, and player count; such data does not exist yet.

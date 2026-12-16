@@ -33,8 +33,8 @@ var training_store
 var training_origin: Dictionary = {}
 var training_replay: bool = false
 const Preferences = preload("res://scripts/ui/preferences.gd")
-const PHASES = {"preflop": "翻牌前", "flop": "翻牌", "turn": "转牌", "river": "河牌", "complete": "本手结束"}
-const ACTIONS = {"fold": "弃牌", "check": "过牌", "call": "跟注", "raise": "加注"}
+const PHASES = {"preflop": "Preflop", "flop": "Flop", "turn": "Turn", "river": "River", "complete": "Hand over"}
+const ACTIONS = {"fold": "Fold", "check": "Check", "call": "Call", "raise": "Raise"}
 const SPEEDS = [1.0, 0.65, 0.25]
 var player_count: int = 2
 var starting_bb: int = 100
@@ -74,7 +74,7 @@ func _ready() -> void:
 	add_child(storage)
 	bet.host = self
 	add_child(bet)
-	get_window().title = "Somnicard %s · 德州扑克练习" % ProjectSettings.get_setting("application/config/version")
+	get_window().title = "Somnicard %s · Texas Hold'em Practice" % ProjectSettings.get_setting("application/config/version")
 	smoke_mode = "--smoke-test" in OS.get_cmdline_user_args() or DisplayServer.get_name() == "headless"
 	_clear_retired_data()
 	var first_launch = not smoke_mode and "--capture-test" not in OS.get_cmdline_user_args() and Onboarding.needed(History.DIRECTORY)
@@ -222,12 +222,12 @@ func _open_home() -> void:
 	_refresh()
 
 func _update_home() -> void:
-	var detail = "%d 人桌 · 第 %d 手 · %s" % [player_count, game.hand_number, PHASES.get(game.phase, "准备中")] if game != null else ""
+	var detail = "%d-handed table · Hand %d · %s" % [player_count, game.hand_number, PHASES.get(game.phase, "Getting ready")] if game != null else ""
 	home.update_session(game != null, storage.enabled() and FileAccess.file_exists("user://session.json"), detail)
 	if training_store != null: home.update_learning(training_store.data)
 	home.update_recent(_recent_summary())
 	if not settings_status.is_empty(): home.status.text = settings_status
-	if storage.session_save_error: home.status.text = "当前牌桌保存失败，请检查存储空间。"
+	if storage.session_save_error: home.status.text = "Could not save the current table; check storage space."
 
 ## The last 30 saved hands, training mastery and the run of active days, for the home card.
 func _recent_summary() -> Dictionary:
@@ -267,7 +267,7 @@ func _continue_table() -> void:
 	_schedule_bot()
 
 func _return_text() -> String:
-	return "返回选桌" if screen.lobby.visible else "返回主界面" if home.visible else "返回牌桌"
+	return "Back to table setup" if screen.lobby.visible else "Back to Home" if home.visible else "Back to table"
 
 func _update_table_summary() -> void:
 	var depth = Table.DEPTHS[screen.depth_picker.selected]
@@ -275,15 +275,15 @@ func _update_table_summary() -> void:
 	for id in range(1, selected_count):
 		var level = Profiles.LEVELS[Profiles.resolve(opponent_profiles, id, difficulty).difficulty]
 		levels[level] = levels.get(level, 0) + 1
-	var mix = "、".join(levels.keys().map(func(k): return "%s × %d" % [k, levels[k]]))
-	screen.lobby_note.text = "%d 人桌 · 每人 %d BB · 盲注 5 / 10 · 对手 %s
-%s" % [selected_count, depth, mix, "现有牌桌将被替换，开始前需要确认。" if game != null or (storage.enabled() and FileAccess.file_exists("user://session.json")) else "虚拟筹码 · 无前注 · 无抽水"]
+	var mix = ", ".join(levels.keys().map(func(k): return "%s × %d" % [k, levels[k]]))
+	screen.lobby_note.text = "%d-handed table · %d BB each · Blinds 5 / 10 · Opponents %s
+%s" % [selected_count, depth, mix, "The current table will be replaced; you will confirm before starting." if game != null or (storage.enabled() and FileAccess.file_exists("user://session.json")) else "Virtual chips · No ante · No rake"]
 
 func _select_count(count: int) -> void:
 	selected_count = clampi(count, 2, Table.MAX_SEATS)
 	screen.count_picker.select(selected_count - 2)
 	screen.update_lobby_opponents(selected_count)
-	screen.start_button.text = ("开始 %d 人桌" if game == null else "重开 %d 人桌") % selected_count
+	screen.start_button.text = ("Start %d-handed table" if game == null else "Restart %d-handed table") % selected_count
 	_update_table_summary()
 
 func _open_lobby() -> void:
@@ -292,7 +292,7 @@ func _open_lobby() -> void:
 	modals.restore_background()
 	screen.lobby.show()
 	modals.block_background(self)
-	screen.cancel_button.text = "‹ 主界面" if home.visible else "‹ 返回牌桌"
+	screen.cancel_button.text = "‹ Home" if home.visible else "‹ Back to table"
 	screen.lobby_scroll.reset_scroll()
 	if game != null:
 		selected_count = player_count
@@ -315,7 +315,7 @@ func _commit_table() -> void:
 	var count = selected_count
 	var depth = Table.DEPTHS[screen.depth_picker.selected]
 	if game != null or (storage.enabled() and FileAccess.file_exists("user://session.json")):
-		_request_confirmation("重开 %d 人练习桌？" % count, "所有座位将重置为 %d BB。当前牌桌的进度会被替换，已完成的历史牌局会保留。" % depth, "重置并入座", _apply_new_table.bind(count, depth))
+		_request_confirmation("Restart the %d-player practice table?" % count, "All seats reset to %d BB. Current table progress will be replaced; completed hands are kept." % depth, "Reset and deal me in", _apply_new_table.bind(count, depth))
 	else: _apply_new_table(count, depth)
 
 func _apply_new_table(count: int, depth: int) -> void:
@@ -353,7 +353,7 @@ func _start_table(count: int) -> void:
 func _next_hand() -> void:
 	if game == null or paused or modals.is_open(): return
 	if game.phase == "complete" and (game.seats[0].stack == 0 or game.seats.filter(func(s): return s.stack > 0).size() < 2):
-		_request_confirmation("补码重开本桌？", "所有座位将恢复为 %d BB，重新开始 %d 人练习桌。已完成的历史牌局会保留。" % [starting_bb, player_count], "补码并重开", _apply_new_table.bind(player_count, starting_bb))
+		_request_confirmation("Reload chips and restart this table?", "All seats return to %d BB and a new %d-player practice table starts. Completed hands are kept." % [starting_bb, player_count], "Reload and restart", _apply_new_table.bind(player_count, starting_bb))
 		return
 	var err = game.start_hand()
 	if not err.is_empty():
@@ -372,7 +372,7 @@ func _human_action(action: String, amount: int = 0, confirmed: bool = false) -> 
 	var commits_stack = action == "all_in" or (action == "raise" and amount == seat.street_bet + seat.stack) or (action == "call" and game.legal_actions(0).call_amount == seat.stack)
 	if prefs.confirm_all_in and commits_stack and not confirmed:
 		var stamp = _action_stamp()
-		_request_confirmation("投入全部剩余筹码？", "本次将投入 %s，本轮总额为 %s。确认后不能撤回；可在设置中关闭全押确认。" % [_money(seat.stack), _money(seat.street_bet + seat.stack)], "确认全押", func():
+		_request_confirmation("Commit all remaining chips?", "This commits %s, bringing your total this round to %s. It cannot be undone. You can turn off all-in confirmation in Settings." % [_money(seat.stack), _money(seat.street_bet + seat.stack)], "Confirm all-in", func():
 			if stamp == _action_stamp(): _human_action(action, amount, true))
 		return
 	var decision_before = game.view_for(0)
@@ -383,8 +383,8 @@ func _human_action(action: String, amount: int = 0, confirmed: bool = false) -> 
 	_refresh()
 	if prefs.coach_after and prefs.live_teaching:
 		review.open_live(decision_before, prefs.use_bb)
-		review.title.text = "刚才的决策 · 行动后讲解"
-		review.close_button.text = "继续对局"
+		review.title.text = "Your last decision · Review after acting"
+		review.close_button.text = "Continue playing"
 		modals.sync_focus()
 		_refresh()
 	else: _schedule_bot()
@@ -404,7 +404,7 @@ func _bot_step() -> void:
 	var decision = bots.get(game.actor, bot).choose(game.view_for(game.actor))
 	var err = game.act(game.actor, decision.action, decision.get("amount", 0))
 	if not err.is_empty():
-		screen.turn_label.text = "电脑操作失败：" + err
+		screen.turn_label.text = "Computer action failed: " + err
 		return
 	_refresh()
 	_schedule_bot()
@@ -422,7 +422,7 @@ func _speed_changed(index: int) -> void:
 	_schedule_bot()
 
 func _toggle_sidebar() -> void:
-	_open_info("本手行动记录", screen.explanation.text + "\n\n" + screen.log_view.text)
+	_open_info("Hand action log", screen.explanation.text + "\n\n" + screen.log_view.text)
 
 func _unit_changed(index: int) -> void:
 	# Commit any typed value in the OLD unit before switching display units.
@@ -439,34 +439,34 @@ func _refresh() -> void:
 	var view = game.view_for(0)
 	var done = view.phase == "complete"
 	if feedback_player != null: feedback_player.sync(game, storage.session_id, paused or modals.is_open() or smoke_mode)
-	screen.header.text = "%d 人桌 · 第 %d 手" % [player_count, view.hand]
+	screen.header.text = "%d-handed table · Hand %d" % [player_count, view.hand]
 	screen.header.tooltip_text = "ID " + History.hand_id(game.record_state())
-	screen.pause_button.text = "继续" if paused else "暂停"
+	screen.pause_button.text = "Resume" if paused else "Pause"
 	screen.pause_button.glyph = "play" if paused else "pause"
 	screen.pause_button.tooltip_text = screen.pause_button.text
 	screen.table_view.update_table(view, prefs.use_bb, paused or modals.is_open())
 	if done:
 		storage.save_record()
 		var hand_name = view.result.ranks[0].name + " · " if view.result.showdown and view.result.ranks.has(0) else ""
-		screen.turn_label.text = "你 · " + hand_name + screen.table_view.Outcome.net_text(view, 0, prefs.use_bb) + " · " + ("摊牌结束" if view.result.showdown else "本手结束")
-		if storage.save_status.contains("失败"): screen.turn_label.text += "\n" + storage.save_status
-	elif paused or modals.is_open(): screen.turn_label.text = "牌局已暂停"
-	elif view.seats[0].folded: screen.turn_label.text = "你已弃牌 · 正在观看其余玩家" + ("（快进）" if screen.fast_fold.button_pressed else "")
-	else: screen.turn_label.text = _last_action_text(view) + "轮到你行动" if view.actor == 0 else "%s 准备行动…" % view.seats[view.actor].name
+		screen.turn_label.text = "You · " + hand_name + screen.table_view.Outcome.net_text(view, 0, prefs.use_bb) + " · " + ("Showdown complete" if view.result.showdown else "Hand complete")
+		if storage.save_status.contains("failed"): screen.turn_label.text += "\n" + storage.save_status
+	elif paused or modals.is_open(): screen.turn_label.text = "Hand paused"
+	elif view.seats[0].folded: screen.turn_label.text = "You folded · Watching the other players" + (" (fast-forward)" if screen.fast_fold.button_pressed else "")
+	else: screen.turn_label.text = _last_action_text(view) + "Your turn to act" if view.actor == 0 else "%s is getting ready…" % view.seats[view.actor].name
 	_update_controls(view)
 	coach.sync(view, prefs.use_bb, prefs.live_teaching and (not prefs.coach_after or done), not paused and not modals.is_open())
 	screen.update_explanation(view)
 	screen.update_log(view)
 	storage.save_session()
-	if storage.session_save_error: screen.turn_label.text += " · 当前进度保存失败，请检查存储空间"
+	if storage.session_save_error: screen.turn_label.text += " · Could not save current progress; check storage space"
 	if settings_status != "": screen.turn_label.text += " · " + settings_status
 
-## "小夏 加注到 3 BB，" — the action you are answering, so the table needs no log.
+## "Xiaoxia raises to 3 BB · " — the action you are answering, so the table needs no log.
 func _last_action_text(view: Dictionary) -> String:
 	for i in range(view.events.size() - 1, -1, -1):
 		var event = view.events[i]
 		if event.kind == "street": return ""
-		if event.kind == "action" and event.seat != 0: return screen._event_text(event) + "，"
+		if event.kind == "action" and event.seat != 0: return screen._event_text(event) + " · "
 	return ""
 
 func _update_controls(view: Dictionary) -> void:
@@ -474,7 +474,7 @@ func _update_controls(view: Dictionary) -> void:
 	var active = not legal.is_empty() and not paused and (not modals.is_open() or modals.top() == screen.bet_sheet)
 	screen.advice_button.disabled = not active or modals.is_open()
 	screen.advice_button.hide()
-	screen.advice_button.tooltip_text = "根据当时信息分析，返回后自己选择行动" if prefs.live_teaching else "打开教学设置"
+	screen.advice_button.tooltip_text = "Advises from the information known then; choose your action when you return" if prefs.live_teaching else "Open teaching settings"
 	var done = view.phase == "complete"
 	screen.fold_button.disabled = not active
 	screen.call_button.disabled = not active
@@ -490,7 +490,7 @@ func _update_controls(view: Dictionary) -> void:
 	screen.review_hand_button.visible = done
 	screen.review_hand_button.disabled = modals.is_open()
 	screen.next_button.disabled = paused or modals.is_open()
-	screen.next_button.text = "补码重开本桌" if game.seats[0].stack == 0 or game.seats.filter(func(s): return s.stack > 0).size() < 2 else "下一手 · 保留筹码"
+	screen.next_button.text = "Reload chips and restart" if game.seats[0].stack == 0 or game.seats.filter(func(s): return s.stack > 0).size() < 2 else "Next hand · Keep chips"
 	for button in [screen.fold_button, screen.call_button, screen.raise_button, screen.all_in_button]: button.visible = not done
 	screen.sizing_row.visible = not done
 	screen.quick_row.visible = not done
@@ -501,19 +501,19 @@ func _update_controls(view: Dictionary) -> void:
 		screen.amount_note.visible = true
 		screen.bet_open_button.visible = not done
 	if not legal.is_empty():
-		screen.call_button.text = "过牌" if legal.check else ("跟注\n" if portrait else "跟注 ") + _money(legal.call_amount)
-		if legal.call and legal.call_amount == view.seats[0].stack: screen.call_button.text = ("跟注全押\n" if portrait else "跟注全押 ") + _money(legal.call_amount)
-		screen.all_in_button.text = "全押 " + _money(view.seats[0].stack)
+		screen.call_button.text = "Check" if legal.check else ("Call\n" if portrait else "Call ") + _money(legal.call_amount)
+		if legal.call and legal.call_amount == view.seats[0].stack: screen.call_button.text = ("Call all-in\n" if portrait else "Call all-in ") + _money(legal.call_amount)
+		screen.all_in_button.text = "All-in " + _money(view.seats[0].stack)
 		# Show the cheapest legal raise so the player knows the price before opening sizing.
-		var verb = "下注" if view.current_bet == 0 else "加注"
+		var verb = "Bet" if view.current_bet == 0 else "Raise"
 		if not legal.get("raise", false): screen.bet_open_button.text = verb
-		elif legal.max_raise_to < legal.min_raise_to: screen.bet_open_button.text = "全押\n" + _money(legal.max_raise_to)
-		else: screen.bet_open_button.text = verb + ("\n最少 " if view.current_bet == 0 else "\n最少到 ") + _money(legal.min_raise_to)
+		elif legal.max_raise_to < legal.min_raise_to: screen.bet_open_button.text = "All-in\n" + _money(legal.max_raise_to)
+		else: screen.bet_open_button.text = verb + ("\nMin " if view.current_bet == 0 else "\nMin to ") + _money(legal.min_raise_to)
 		bet.sync(view)
 		for i in range(screen.quick_buttons.size()):
 			screen.quick_buttons[i].visible = i in [0, 2, 3, 4] if view.board.is_empty() else i >= 5
 	else:
-		screen.amount_note.text = "等待当前玩家行动 · 快捷按钮仅填入金额，点击加注后才提交"
+		screen.amount_note.text = "Waiting for the current player · Quick buttons only fill the amount; press Raise to submit"
 
 func _money(chips: int) -> String:
 	return UI.money(chips, game.big_blind, prefs.use_bb)
@@ -539,7 +539,7 @@ func _save_preferences() -> void:
 	var values = _settings_values()
 	values["players"] = last_table_count
 	values["depth"] = starting_bb
-	settings_status = "" if Preferences.save_values(values) == OK else "设置保存失败，请检查存储空间"
+	settings_status = "" if Preferences.save_values(values) == OK else "Settings save failed; check storage space"
 	if settings_status != "":
 		if home.visible: home.status.text = settings_status
 		elif screen.lobby.visible: screen.lobby_note.text += "\n" + settings_status
@@ -587,7 +587,7 @@ func _open_advice() -> void:
 		return
 	if game.actor != 0: return
 	if prefs.coach_after:
-		screen.turn_label.text = "先行动，再看教练已开启；本次操作后会显示讲解。"
+		screen.turn_label.text = "Act first, then see the coach is on; a review appears after this action."
 		return
 	if not prefs.live_teaching:
 		_open_settings()
@@ -597,7 +597,7 @@ func _open_advice() -> void:
 	bot_timer.stop()
 	modals.restore_background()
 	review.open_live(game.view_for(0), prefs.use_bb)
-	review.close_button.text = "返回牌桌"
+	review.close_button.text = "Back to table"
 	modals.block_background(self)
 	_refresh()
 
@@ -636,7 +636,7 @@ func _review_units_changed(bb: bool) -> void:
 func _resume_session() -> void:
 	var rebuilt = Session.restore()
 	if rebuilt.has("error"):
-		resume_status.text = "无法恢复：" + rebuilt.error + "。仍可新开练习桌或查看已完成的历史。"
+		resume_status.text = "Cannot restore: " + rebuilt.error + ". You can still start a new practice table or view completed history."
 		return
 	bot_timer.stop()
 	modals.restore_background()
@@ -656,7 +656,7 @@ func _resume_session() -> void:
 	screen.depth_picker.select(Table.DEPTHS.find(starting_bb))
 	storage.session_id = rebuilt.record.session_id
 	storage.saved_hand = int(rebuilt.record.saved_hand)
-	storage.save_status = "记录已保存" if storage.saved_hand == game.hand_number else ""
+	storage.save_status = "Record saved" if storage.saved_hand == game.hand_number else ""
 	storage.session_stamp = ""
 	bet.decision_key = ""
 	bots.clear()
@@ -699,7 +699,7 @@ func _open_settings() -> void:
 	modals.restore_background()
 	settings.player_count = selected_count if screen.lobby.visible or game == null else player_count
 	settings.open(_settings_values())
-	settings.context.text = "当前牌桌暂停中 · 保存后返回原来的位置" if game != null else "应用于本机的所有练习桌"
+	settings.context.text = "Current table is paused · Saving returns you to the same spot" if game != null else "Applies to all practice tables on this device"
 	modals.sync_focus()
 	_refresh()
 
@@ -816,7 +816,7 @@ func _resize_ui() -> void:
 func _open_bet() -> void:
 	if game == null or paused or modals.is_open() or not game.legal_actions(0).get("raise", false): return
 	bot_timer.stop()
-	screen.bet_sheet.open("选择下注金额")
+	screen.bet_sheet.open("Choose bet amount")
 	screen.sheet_units.select(1 if prefs.use_bb else 0)
 	modals.sync_focus()
 	_refresh()
@@ -827,7 +827,7 @@ func _submit_all_in() -> void:
 
 func _open_menu() -> void:
 	bot_timer.stop()
-	screen.menu_sheet.open("牌桌菜单")
+	screen.menu_sheet.open("Table menu")
 	modals.sync_focus()
 	_refresh()
 
@@ -845,7 +845,7 @@ func _seat_details(id: int) -> void:
 	if game == null or modals.is_open() or id < 0 or id >= game.seats.size(): return
 	var seat = game.view_for(0).seats[id]
 	var bio = Names.BIOS[id - 1] + "\n\n" if id > 0 else ""
-	_open_info(seat.name + " · 座位详情", bio + screen.table_view.seat_nodes[id].panel.tooltip_text + "\n\n" + screen.table_view.seat_nodes[id].status.text + "\n底牌：" + (_cards_text(seat.hole) if not seat.hole.is_empty() else "未公开"), id)
+	_open_info(seat.name + " · Seat details", bio + screen.table_view.seat_nodes[id].panel.tooltip_text + "\n\n" + screen.table_view.seat_nodes[id].status.text + "\nHole cards: " + (_cards_text(seat.hole) if not seat.hole.is_empty() else "Hidden"), id)
 	screen.info_sheet.preferred_height = 610
 	screen.info_sheet._layout()
 
@@ -894,9 +894,9 @@ func _training_replay_requested(payload: Dictionary) -> void:
 	training.hide()
 	training_replay = true
 	if payload.has("original"):
-		review.analysis_view.open_comparison([{"record": payload.original, "label": "原牌局"}, {"record": record, "label": "重打分支 · " + ("未知牌重采样" if payload.mode == "sampled" else "保留原牌")}], 1, prefs.use_bb)
+		review.analysis_view.open_comparison([{"record": payload.original, "label": "Original hand"}, {"record": record, "label": "Replay branch · " + ("Resampled unknown cards" if payload.mode == "sampled" else "Original cards kept")}], 1, prefs.use_bb)
 	else: review.open_replay(rebuilt, prefs.use_bb)
-	review.close_button.text = "返回训练"
+	review.close_button.text = "Back to training"
 	modals.sync_focus()
 
 func _close_training() -> void:

@@ -7,7 +7,7 @@ var blind: int = 10
 var use_bb: bool = true
 var role: String = "stack"
 var number_size: int = 22
-var caption: String = "总底池"
+var caption: String = "Total pot"
 var text: String = ""
 var value_label: Label
 var unit_label: Label
@@ -52,9 +52,9 @@ func _refresh() -> void:
 	text = UI.money(amount, blind, use_bb)
 	if value_label == null: return
 	value_label.text = grouped_number(amount, blind, use_bb)
-	unit_label.text = "BB" if use_bb else "筹码"
+	unit_label.text = "BB" if use_bb else "Chips"
 	caption_label.text = caption
-	tooltip_text = ("剩余筹码 " if role == "stack" else "本轮投入 " if role == "wager" else caption + " ") + text
+	tooltip_text = ("Chips left " if role == "stack" else "Round bet " if role == "wager" else caption + " ") + text
 	_arrange()
 
 func _place(label: Label, at: Vector2, font_size: int) -> void:

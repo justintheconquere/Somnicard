@@ -164,11 +164,11 @@ func _run() -> void:
 		for id in range(1, count):
 			for card in ui.screen.table_view.seat_nodes[id].cards: verify(card.card_id == -1, "card back never contains opponent card id")
 	ui._open_history()
-	verify(ui.review.close_button.text == "返回牌桌", "history return label matches origin")
+	verify(ui.review.close_button.text == "Back to table", "history return label matches origin")
 	ui.review.close()
 	ui._open_lobby()
 	ui._open_history()
-	verify(ui.review.close_button.text == "返回选桌", "nested history return label matches origin")
+	verify(ui.review.close_button.text == "Back to table setup", "nested history return label matches origin")
 	ui._notification(Control.NOTIFICATION_WM_GO_BACK_REQUEST)
 	verify(ui.screen.lobby.visible and not ui.review.visible, "Android back dismisses top modal only")
 	ui.queue_free()

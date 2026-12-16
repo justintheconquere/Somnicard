@@ -8,7 +8,7 @@ const OpponentEditor = preload("res://scripts/ui/opponent_editor.gd")
 const DataPage = preload("res://scripts/ui/data_settings.gd")
 const Segmented = preload("res://scripts/ui/segmented.gd")
 var evidence_page
-const CATEGORIES = ["牌桌与操作", "外观与声音", "教练与教学", "电脑对手", "数据与备份"]
+const CATEGORIES = ["Table & Controls", "Appearance & Sound", "Coach & Teaching", "Computer Opponents", "Data & Backup"]
 var index_page: VBoxContainer
 var heading: Label
 var context: Label
@@ -44,11 +44,11 @@ func _ready() -> void:
 	var header = HBoxContainer.new()
 	header.add_theme_constant_override("separation", 12)
 	column.add_child(header)
-	back_button = UI.outline("‹ 返回", back_action)
+	back_button = UI.outline("‹ Back", back_action)
 	header.add_child(back_button)
-	heading = UI.label("设置", 28, UI.GOLD)
+	heading = UI.label("Settings", 28, UI.GOLD)
 	header.add_child(heading)
-	context = UI.label("应用于本机的所有练习桌", 17, UI.MUTED)
+	context = UI.label("Applies to all practice tables on this device", 17, UI.MUTED)
 	context.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(context)
 	scroll = TouchScroll.new()
@@ -61,7 +61,7 @@ func _ready() -> void:
 	index_page = VBoxContainer.new()
 	index_page.add_theme_constant_override("separation", 12)
 	body.add_child(index_page)
-	var descriptions = ["行动间隔、弃牌快进、全押确认", "配色、BB 单位、花色、动效、提示音与省电", "悬浮教练、提示时机、复盘教学", "默认难度、每位对手、本地实测", "导入和导出牌局与学习记录"]
+	var descriptions = ["Action timing, fast-fold after folding, all-in confirm", "Theme, BB unit, suits, animations, sounds, and battery saver", "Floating coach, hint timing, and review teaching", "Default difficulty, each opponent, and local benchmarks", "Import and export hands and learning records"]
 	for i in range(CATEGORIES.size()):
 		var tab = UI.entry(CATEGORIES[i], descriptions[i], func():
 			if scroll.can_activate(): _select_page(i), ["settings-table", "settings-look", "settings-coach", "settings-opponents", "settings-data"][i])
@@ -73,34 +73,36 @@ func _ready() -> void:
 		page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		body.add_child(page)
 		pages.append(page)
-	_add_option(0, "speed", "对局节奏", "只调整电脑行动间隔，不改变决策难度。", ["慢速", "标准", "快速"])
-	_add_toggle(0, "fast_fold", "弃牌后快进", "你弃牌后，加快其余电脑的行动。")
-	_add_toggle(0, "sidebar", "显示讲解与行动记录", "从“更多”查看讲解与行动记录。")
+	_add_option(0, "speed", "Pace", "Changes only the delay between computer actions, not decision difficulty.", ["Slow", "Standard", "Fast"])
+	_add_toggle(0, "fast_fold", "Fast-fold after folding", "Speeds up the remaining computer actions after you fold.")
+	_add_toggle(0, "sidebar", "Show commentary and action log", "Open commentary and the action log from 'More'.")
 	# Retain the legacy preference for compatibility, but remove its obsolete switch.
 	controls.sidebar.get_parent().get_parent().hide()
-	pages[0].add_child(UI.label("讲解与行动记录：从牌桌“更多”进入。", 18, UI.MUTED))
-	_add_toggle(0, "confirm_all_in", "全押前确认", "全押按钮、跟注全押与加注到全部筹码都适用。")
-	var note = UI.label("重开牌桌始终需要确认。\n取消换桌不会改变筹码和初始人数；历史记录持续保留。\n\nEsc / 安卓返回键：返回上一层。\n切到后台：暂停牌局，回来后手动继续。", 19, UI.MUTED)
+	var more_note = UI.label("Commentary and action log: open them from 'More' on the table.", 18, UI.MUTED)
+	more_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pages[0].add_child(more_note)
+	_add_toggle(0, "confirm_all_in", "Confirm all-in", "Applies to the all-in button, calling all-in, and raising all-in.")
+	var note = UI.label("Starting a new table always asks for confirmation.\nCancelling a table change keeps your chips and starting player count; hand history is kept.\n\nEsc / Android Back: go back one level.\nSwitch to background: the hand pauses; resume manually when you return.", 19, UI.MUTED)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pages[0].add_child(note)
-	_add_option(1, "text_size", "显示大小", "文字和按钮一起放大或缩小，排版保持不变。", ["小", "标准", "大"])
-	_add_option(1, "felt", "牌桌配色", "牌面和筹码保持清晰的对比。", ["经典墨绿", "午夜蓝"])
-	_add_option(1, "bb", "筹码显示单位", "1 BB = 10 筹码；输入与复盘同步切换。", ["筹码金额", "大盲 BB"])
-	_add_toggle(1, "four_color", "四色花色", "黑桃黑、红桃红、方块蓝、梅花绿。")
-	_add_toggle(1, "motion", "牌局动效", "发牌、筹码与输赢提示动画；关闭后立即显示结果。省电模式下自动关闭。")
-	_add_option(1, "sound", "牌桌提示音", "发牌、筹码、轮到你和结算使用短提示音；不播放背景音乐。", ["静音", "轻声", "标准"])
-	_add_toggle(1, "haptics", "轮到我时轻震", "仅支持震动的手机生效；后台和暂停时不提示。")
-	_add_option(1, "performance", "画面帧率", "省电模式限制为 30 帧；标准模式最多 60 帧。不会改变规则或电脑难度。", ["标准 · 60 帧", "省电 · 30 帧"])
-	_add_toggle(2, "live_teaching", "显示牌桌教练", "显示悬浮头像，点击后在牌桌内查看建议；关闭后隐藏头像。")
-	_add_toggle(2, "coach_after", "先行动，再看教练", "行动后暂停并解释刚才的决策；开启时不提前展示建议。")
-	_add_toggle(2, "coach_auto", "轮到我时自动提示", "关闭时只在点击头像后分析，不主动揭示建议。")
-	_add_option(2, "coach_detail", "提示内容", "简洁模式先给操作与关键理由，详细模式显示完整原因。", ["简洁", "详细"])
-	_add_option(2, "coach_side", "悬浮头像位置", "放在牌桌左下或右下，避开你的手牌和下注按钮。", ["左侧", "右侧"])
-	_add_toggle(2, "review_teaching", "复盘中的教学", "在自己的历史决策点显示分析入口。关闭后仍可回放、查看行动和结算。")
-	var scope_note = UI.label("牌桌教练和复盘教学分开保存，复盘页里也能随时开关。建议怎么算、可靠到什么程度，见“帮助 → 教练与复盘”。", 18, UI.MUTED)
+	_add_option(1, "text_size", "Display size", "Text and buttons scale together; the layout stays the same.", ["Small", "Standard", "Large"])
+	_add_option(1, "felt", "Table theme", "Keeps cards and chips clearly contrasted.", ["Classic green", "Midnight blue"])
+	_add_option(1, "bb", "Chip display unit", "1 BB = 10 chips; input and review switch together.", ["Chips", "Big blinds (BB)"])
+	_add_toggle(1, "four_color", "Four-color suits", "Spades black, hearts red, diamonds blue, clubs green.")
+	_add_toggle(1, "motion", "Table animations", "Dealing, chip, and result animations; when off, results show at once. Off in Battery Saver.")
+	_add_option(1, "sound", "Table sounds", "Short cues for dealing, chips, your turn, and settlement; no background music.", ["Muted", "Soft", "Standard"])
+	_add_toggle(1, "haptics", "Vibrate on my turn", "Only on phones with vibration support; no cue in background or while paused.")
+	_add_option(1, "performance", "Frame rate", "Battery Saver caps at 30 fps; Standard allows up to 60 fps. Rules and computer difficulty do not change.", ["Standard · 60 fps", "Battery Saver · 30 fps"])
+	_add_toggle(2, "live_teaching", "Show table coach", "Shows the floating avatar; tap it to see advice on the table. Turn off to hide the avatar.")
+	_add_toggle(2, "coach_after", "Act first, then coach", "Pauses after your action and explains your decision; advice is not shown in advance.")
+	_add_toggle(2, "coach_auto", "Auto hint on my turn", "When off, analysis runs only after you tap the avatar; advice is not revealed automatically.")
+	_add_option(2, "coach_detail", "Hint detail", "Brief mode gives the action and key reasons first; Detailed shows the full reasoning.", ["Brief", "Detailed"])
+	_add_option(2, "coach_side", "Floating avatar position", "Placed at the lower left or right of the table, away from your cards and bet buttons.", ["Left", "Right"])
+	_add_toggle(2, "review_teaching", "Teaching in review", "Shows analysis entry points at your past decision points. When off, you can still replay and see actions and settlement.")
+	var scope_note = UI.label("Table coach and review teaching are saved separately, and review teaching can be toggled on the review page. How advice is computed and how far to trust it: see 'Help → Coach & Review'.", 18, UI.MUTED)
 	scope_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pages[2].add_child(scope_note)
-	_add_option(3, "difficulty", "默认电脑难度", "跟随默认的座位会一起更新；单独指定难度的座位保持原设置。下方可以逐个配置。", ["入门", "标准", "进阶"])
+	_add_option(3, "difficulty", "Default computer difficulty", "Seats that follow the default update with it; seats with their own difficulty keep their setting. Configure each seat below.", ["Beginner", "Standard", "Advanced"])
 	opponent_editor = OpponentEditor.new()
 	pages[3].add_child(opponent_editor)
 	opponent_editor.changed.connect(_changed)
@@ -114,14 +116,14 @@ func _ready() -> void:
 	var footer = HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 12)
 	column.add_child(footer)
-	reset_button = UI.button("恢复全部默认", func(): _fill(DEFAULTS); _changed())
+	reset_button = UI.button("Restore all defaults", func(): _fill(DEFAULTS); _changed())
 	index_page.add_child(reset_button)
 	var spacer = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(spacer)
-	cancel_button = UI.outline("取消", cancel)
+	cancel_button = UI.outline("Cancel", cancel)
 	footer.add_child(cancel_button)
-	apply_button = UI.button("保存设置", func(): applied.emit(values()), UI.GREEN)
+	apply_button = UI.button("Save settings", func(): applied.emit(values()), UI.GREEN)
 	apply_button.custom_minimum_size.x = 180
 	footer.add_child(apply_button)
 	_select_page(-1)
@@ -171,15 +173,15 @@ func _add_toggle(page: int, key: String, title: String, hint: String) -> void:
 	controls[key] = toggle
 
 func _style_toggle(toggle: Button) -> void:
-	toggle.tooltip_text = "已开启" if toggle.button_pressed else "已关闭"
+	toggle.tooltip_text = "On" if toggle.button_pressed else "Off"
 
 func _select_page(index: int) -> void:
 	current_page = index
 	if scroll != null: scroll.reset_scroll()
 	index_page.visible = index < 0
 	for i in range(pages.size()): pages[i].visible = i == index
-	heading.text = "设置" if index < 0 else CATEGORIES[index]
-	back_button.text = "‹ 返回" if index < 0 else "‹ 分类"
+	heading.text = "Settings" if index < 0 else CATEGORIES[index]
+	back_button.text = "‹ Back" if index < 0 else "‹ Categories"
 	if is_visible_in_tree(): back_button.grab_focus()
 
 func back_action() -> void:
@@ -196,6 +198,7 @@ func open(current: Dictionary) -> void:
 	_select_page(-1)
 	_changed()
 	show()
+	_layout.call_deferred()
 	cancel_button.grab_focus()
 
 func _fill(data: Dictionary) -> void:
@@ -221,9 +224,9 @@ func values() -> Dictionary:
 func _changed() -> void:
 	if apply_button == null: return
 	var dirty = values() != initial
-	summary.text = "有未保存的修改 · 取消会放弃本次修改" if dirty else "没有待保存的修改"
+	summary.text = "Unsaved changes · Cancel discards them" if dirty else "No unsaved changes"
 	apply_button.disabled = not dirty
-	cancel_button.text = "取消修改" if dirty else "返回"
+	cancel_button.text = "Discard changes" if dirty else "Back"
 
 func cancel() -> void:
 	hide()

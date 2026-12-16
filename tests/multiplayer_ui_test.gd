@@ -92,7 +92,7 @@ func _run() -> void:
 	ui.screen.plus_button.pressed.emit()
 	verify(ui.bet.selected_raise == 37, "plus one BB")
 	ui.bet.quick_bb(0.2)
-	verify(ui.bet.selected_raise == 20 and ui.screen.amount_note.text.contains("合法范围"), "preset under minimum is explained")
+	verify(ui.bet.selected_raise == 20 and ui.screen.amount_note.text.contains("Adjusted to a legal amount"), "preset under minimum is explained")
 	ui.bet.quick_bb(999)
 	verify(ui.bet.selected_raise == 1000, "preset over stack clamped")
 	ui.screen.amount_input.get_line_edit().text = "2.5"

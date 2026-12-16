@@ -12,7 +12,7 @@ func run() -> void:
 	game.start_hand(0)
 	var names = []
 	for seat in game.seats:
-		verify(not seat.name.begins_with("电脑") and not seat.name.is_empty() and seat.name not in names, "offline seats start with distinct names")
+		verify(not seat.name.begins_with("CPU") and not seat.name.is_empty() and seat.name not in names, "offline seats start with distinct names")
 		names.append(seat.name)
 	var ui = load("res://scenes/main.tscn").instantiate()
 	root.add_child(ui)
@@ -35,29 +35,29 @@ func run() -> void:
 	verify(ui.settings.panel.get_rect().end.y <= ui.settings.size.y - 280, "settings panel avoids keyboard including footer: %s / %s" % [ui.settings.panel.get_rect(), ui.settings.size])
 	verify(ui.settings.scroll.get_global_rect().grow(1).encloses(editor.name_edit.get_global_rect()), "focused editor scrolls above keyboard")
 	ui.settings._layout(0)
-	editor.name_edit.text = "阿北"
-	editor.name_edit.text_changed.emit("阿北")
+	editor.name_edit.text = "Abei"
+	editor.name_edit.text_changed.emit("Abei")
 	ui.settings.cancel()
-	verify(ui.game.seats[1].name != "阿北", "cancelled local rename stays a draft")
+	verify(ui.game.seats[1].name != "Abei", "cancelled local rename stays a draft")
 	ui._open_settings()
 	ui.settings._select_page(3)
 	editor.select(1)
-	editor.name_edit.text = "阿北"
-	editor.name_edit.text_changed.emit("阿北")
+	editor.name_edit.text = "Abei"
+	editor.name_edit.text_changed.emit("Abei")
 	ui._apply_settings(ui.settings.values())
-	verify(ui.game.seats[1].name == "阿北", "saving rename updates local table without enabling network")
+	verify(ui.game.seats[1].name == "Abei", "saving rename updates local table without enabling network")
 	ui.settings.cancel()
 	while ui.game.phase != "complete": ui.game.act(ui.game.actor, "check" if ui.game.legal_actions(ui.game.actor).check else "call")
 	var replay = History.replay(ui.game.completed_record())
-	verify(not replay.has("error") and replay.game.seats[1].name == "阿北", "replay preserves renamed local identity")
+	verify(not replay.has("error") and replay.game.seats[1].name == "Abei", "replay preserves renamed local identity")
 	ui._next_hand()
 	var Preferences = preload("res://scripts/ui/preferences.gd")
 	var path = "user://names-migration-112.cfg"
 	var legacy = ConfigFile.new()
-	legacy.set_value("ai", "seats", [{"name": "  阿北\n  "}])
+	legacy.set_value("ai", "seats", [{"name": "  Abei\n  "}])
 	legacy.save(path)
 	var migrated = Preferences.load_values(path)
-	verify(migrated.seat_names == ["阿北", "阿岚", "米洛", "青禾", "诺亚", "橙子", "阿澈", "星野"], "legacy seat names migrate with original defaults")
+	verify(migrated.seat_names == ["Abei", "Alan", "Milo", "Qinghe", "Noah", "Chengzi", "Ache", "Xingye"], "legacy seat names migrate with original defaults")
 	DirAccess.remove_absolute(path)
 	ui.queue_free()
 	await process_frame

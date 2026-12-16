@@ -21,7 +21,7 @@ var model
 var ids: Array = []
 var supported: bool = false
 var ready: bool = false
-var reason: String = "仅支持转牌剩两人、仍可合法行动且无边池的受限场景。"
+var reason: String = "Only supports restricted spots with two players left on the turn, legal action remaining, and no side pot."
 var target: int = 600
 var iterations: int = 0
 var half_pot: float = 0.0
@@ -66,12 +66,12 @@ func _init(public_state: Dictionary, iteration_count: int = 600, detail: int = 0
 	state = public_state
 	target = iteration_count
 	if state.board.size() != 4:
-		reason = "转牌求解只在转牌圈运行。"
+		reason = "Turn solving only runs on the turn."
 		return
 	for seat in state.seats:
 		if seat.in_hand and not seat.folded: ids.append(seat.id)
 	if ids.size() != 2 or 0 not in ids:
-		reason = "仍有多名玩家：转牌求解只覆盖剩两人的底池，不将双人频率套用到多人。"
+		reason = "Multiple players remain: turn solving only covers two-player pots and does not apply heads-up frequencies to multiway pots."
 		return
 	ids.erase(0)
 	ids.push_front(0)
@@ -79,11 +79,11 @@ func _init(public_state: Dictionary, iteration_count: int = 600, detail: int = 0
 	var opponent = state.seats[ids[1]]
 	var due = maxi(0, opponent.street_bet - hero.street_bet)
 	if due != state.legal.call_amount or due > hero.stack or opponent.total_bet - hero.total_bet != due:
-		reason = "存在短码跟注或之前的贡献差：当前不求解边池或不同权益资格。"
+		reason = "Short-stack call or an earlier contribution gap: side pots and different eligibility are not solved here."
 		return
 	for seat in state.seats:
 		if seat.total_bet > hero.total_bet and seat.id != opponent.id:
-			reason = "有其他座位的超额贡献：当前不求解这类边池。"
+			reason = "Another seat has excess contribution: this type of side pot is not solved here."
 			return
 	if hero.stack <= 0 or (due == 0 and (opponent.stack <= 0 or not state.legal.get("raise", false))): return
 	stacks = [hero.stack, opponent.stack]
@@ -106,7 +106,7 @@ func _init(public_state: Dictionary, iteration_count: int = 600, detail: int = 0
 	var offset = absi(str(state.board).hash()) % unknown.size()
 	for i in range(river_count): rivers.append(unknown[(offset + i * unknown.size() / river_count) % unknown.size()])
 	supported = true
-	reason = "转牌 %d 档 × 河牌 %d 张代表牌 × %d 档；每方 %d 个范围样本。每条街过牌 / 三分之二池 / 全押，面对下注可底池加注或全押，每条街最多 %d 次进攻；河牌决策同时记得转牌档位。" % [TB, river_count, RB, samples_per_seat, aggression_limit]
+	reason = "Turn %d buckets × %d representative river cards × %d buckets; %d range samples per side. Each street offers check / two-thirds pot / all-in, facing a bet can raise pot or go all-in, with at most %d aggressive actions per street; river decisions also remember the turn bucket." % [TB, river_count, RB, samples_per_seat, aggression_limit]
 
 ## Time-sliced preparation: ranges, samples, river scores, buckets, joint tables, tree.
 func prepare_step() -> void:
@@ -214,7 +214,7 @@ func _bucket_and_join() -> void:
 				sums[key].o += w * signi(scores[0][x][k] - scores[1][y][k])
 	if total == 0:
 		supported = false
-		reason = "抽象范围没有有效的不冲突组合，无法求解。"
+		reason = "The abstract range has no valid non-conflicting combos; cannot solve."
 		return
 	for key in sums:
 		var c = sums[key]
@@ -465,7 +465,7 @@ func result() -> Dictionary:
 	var bucket = hero_bucket(state.hole)
 	var mass = 0.0
 	for b in range(TB): mass += jt[bucket * TB + b]
-	if mass <= 0: return {"supported": false, "reason": "当前手牌所属档位未被范围采样覆盖，无法给出可靠频率。"}
+	if mass <= 0: return {"supported": false, "reason": "The bucket for this hand is not covered by range sampling; cannot give reliable frequencies."}
 	var node = nodes[0]
 	var count: int = node.actions.size()
 	var policy = _policy(0, true)
@@ -477,6 +477,6 @@ func result() -> Dictionary:
 		var values = _walk(node.children[a], reach, _filled(TB, 1.0), 1, 0)
 		frequencies.append({"action": root_actions[a].action, "amount": root_actions[a].amount, "frequency": policy[bucket * count + a], "ev": values[0][bucket] / mass + half_pot})
 	var epsilon = exploitability()
-	return {"supported": true, "kind": "turn", "scope": "转牌抽象 CFR", "reason": reason, "frequencies": frequencies,
+	return {"supported": true, "kind": "turn", "scope": "Turn abstract CFR", "reason": reason, "frequencies": frequencies,
 		"iterations": iterations, "exploitability": epsilon, "converged": epsilon <= state.pot * 0.02,
 		"tolerance": state.pot * 0.02, "bucket": bucket, "range_samples": samples_per_seat, "rivers": river_count, "nodes": nodes.size(), "precision": precision, "aggression_limit": aggression_limit, "version": VERSION, "facing_bet": state.legal.call_amount > 0}

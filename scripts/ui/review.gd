@@ -9,8 +9,8 @@ const History = preload("res://scripts/poker/history.gd")
 const Advisor = preload("res://scripts/poker/advisor.gd")
 const TableView = preload("res://scripts/ui/table_view.gd")
 const Eval = preload("res://scripts/poker/evaluator.gd")
-const PHASES = {"preflop": "翻牌前", "flop": "翻牌", "turn": "转牌", "river": "河牌", "complete": "结算"}
-const ACTIONS = {"fold": "弃牌", "check": "过牌", "call": "跟注", "raise": "加注"}
+const PHASES = {"preflop": "Preflop", "flop": "Flop", "turn": "Turn", "river": "River", "complete": "Settlement"}
+const ACTIONS = {"fold": "Fold", "check": "Check", "call": "Call", "raise": "Raise"}
 var use_bb: bool = true
 var frames: Array = []
 var index: int = 0
@@ -73,9 +73,9 @@ func _ready() -> void:
 	header = HBoxContainer.new()
 	header.add_theme_constant_override("separation", 12)
 	column.add_child(header)
-	back = UI.outline("‹ 历史列表", func(): history_page.show_history())
+	back = UI.outline("‹ Hand history", func(): history_page.show_history())
 	header.add_child(back)
-	title = UI.label("牌局复盘", 26, UI.TEXT)
+	title = UI.label("Hand Review", 26, UI.TEXT)
 	title.clip_text = true
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
@@ -86,7 +86,7 @@ func _ready() -> void:
 	units.custom_minimum_size = Vector2(110, 48)
 	units.item_selected.connect(func(value): set_units(value == 1); units_changed.emit(use_bb))
 	header.add_child(units)
-	close_button = UI.outline("返回练习", close)
+	close_button = UI.outline("Back to practice", close)
 	header.add_child(close_button)
 	history_page = preload("res://scripts/ui/review_history.gd").new()
 	history_page.host = self
@@ -119,14 +119,17 @@ func _ready() -> void:
 	transport.add_theme_constant_override("v_separation", 8)
 	transport.add_theme_constant_override("separation", 8)
 	left.add_child(transport)
-	prev = UI.button("‹ 上一步", func(): seek(index - 1))
-	play = UI.button("播放", _toggle_play)
-	next = UI.button("下一步 ›", func(): seek(index + 1))
-	mine = UI.button("我的下个决策", next_decision, UI.GREEN)
+	prev = UI.button("‹ Previous", func(): seek(index - 1))
+	play = UI.button("Play", _toggle_play)
+	next = UI.button("Next ›", func(): seek(index + 1))
+	mine = UI.button("My next decision", next_decision, UI.GREEN)
 	for button in [prev, play, next, mine]:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		transport.add_child(button)
 	street = OptionButton.new()
+	street.fit_to_longest_item = false
+	street.clip_text = true
+	street.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	street.custom_minimum_size = Vector2(106, 48)
 	for text in PHASES.values(): street.add_item(text)
 	street.item_selected.connect(_jump_street)
@@ -150,8 +153,8 @@ func _ready() -> void:
 	portrait_tabs.add_theme_constant_override("separation", 12)
 	column.add_child(portrait_tabs)
 	column.move_child(portrait_tabs, 1)
-	replay_tab = UI.button("牌桌回放", _select_portrait_tab.bind(false))
-	analysis_tab = UI.button("决策分析", _select_portrait_tab.bind(true))
+	replay_tab = UI.button("Table replay", _select_portrait_tab.bind(false))
+	analysis_tab = UI.button("Decision analysis", _select_portrait_tab.bind(true))
 	for tab in [replay_tab, analysis_tab]:
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		portrait_tabs.add_child(tab)
@@ -168,17 +171,17 @@ func _ready() -> void:
 func _build_practice_tools() -> void:
 	practice_sheet = preload("res://scripts/ui/sheet.gd").new()
 	add_child(practice_sheet)
-	practice_entry = UI.button("工具", func(): practice_sheet.open("收藏、练习与关键决策"))
+	practice_entry = UI.button("Tools", func(): practice_sheet.open("Favorites, practice, and key decisions"))
 	header.add_child(practice_entry)
 	header.move_child(practice_entry, 1)
 	practice_entry.hide()
 	practice_tools = VBoxContainer.new()
 	practice_tools.add_theme_constant_override("separation", 6)
 	practice_sheet.content.add_child(practice_tools)
-	practice_tools.add_child(UI.button("标记", func():
+	practice_tools.add_child(UI.button("Mark", func():
 		practice_sheet.close()
 		if training_store != null: notes.edit(training_store, History.hand_id(current_record))))
-	practice_button = UI.button("练习此处", func():
+	practice_button = UI.button("Practice this spot", func():
 		for p in decision_points:
 			if p.frame == index:
 				_stop_play()
@@ -186,7 +189,7 @@ func _build_practice_tools() -> void:
 				practice_requested.emit(current_record, p.point)
 				return)
 	practice_tools.add_child(practice_button)
-	comparison_button = UI.button("切换原局 / 重打", func():
+	comparison_button = UI.button("Switch original / replay", func():
 		practice_sheet.close()
 		analysis_view.open_comparison(analysis_view.comparisons, 1 - analysis_view.comparison_index, use_bb))
 	practice_tools.add_child(comparison_button)
@@ -225,7 +228,7 @@ func _open_entry(entry: int) -> void:
 		return
 	var rebuilt = History.replay(loaded.record)
 	if rebuilt.has("error"):
-		history_page.history_status.text = "无法打开这手牌：" + rebuilt.error + "。可以选择其他记录继续练习。"
+		history_page.history_status.text = "Cannot open this hand: " + rebuilt.error + ". You can pick another record to keep practicing."
 		return
 	open_replay(rebuilt, use_bb)
 
@@ -239,12 +242,12 @@ func open_replay(rebuilt: Dictionary, bb: bool) -> void:
 		practice_tools.show()
 		practice_entry.show()
 		points_picker.clear()
-		points_picker.add_item("关键决策")
+		points_picker.add_item("Key decisions")
 		for p in decision_points:
 			points_picker.add_item("%s · %s" % [PHASES[p.view.phase], " / ".join(p.tags) if not p.tags.is_empty() else p.topic])
 	if training_store != null: training_store.seen(History.hand_id(current_record))
 	analysis_view.expanded_details = false
-	record_id_label.text = "牌局 ID " + History.hand_id(rebuilt.record)
+	record_id_label.text = "Hand ID " + History.hand_id(rebuilt.record)
 	record_id_label.show()
 	use_bb = bb
 	units.select(1 if bb else 0)
@@ -254,7 +257,7 @@ func open_replay(rebuilt: Dictionary, bb: bool) -> void:
 	history_page.hide()
 	replay_page.show()
 	back.show()
-	title.text = "%d 人桌 · 第 %d 手 · 复盘" % [rebuilt.record.starting_stacks.size(), rebuilt.record.hand]
+	title.text = "%d-handed · Hand %d · Review" % [rebuilt.record.starting_stacks.size(), rebuilt.record.hand]
 	_select_portrait_tab(false)
 	show()
 	seek(0)
@@ -273,7 +276,7 @@ func open_live(view: Dictionary, bb: bool) -> void:
 	history_page.hide()
 	replay_page.show()
 	back.hide()
-	title.text = "当前决策 · 练习提示"
+	title.text = "Current decision · Practice hint"
 	_select_portrait_tab(true)
 	show()
 	seek(0)
@@ -320,7 +323,7 @@ func seek(value: int, stop: bool = true) -> void:
 	analysis_view.analysis = {}
 	if _hero_decision() and analysis_view.teaching_enabled(): analysis_view.analysis = analysis_view.cache.get(Advisor.cache_key(frames[index].view), {})
 	analysis_view.range_box.hide()
-	analysis_view.range_button.text = "展开对手范围 ▾"
+	analysis_view.range_button.text = "Show opponent range ▾"
 	analysis_view._fill_ranges()
 	_render()
 	if analysis_selected and _hero_decision() and analysis_view.teaching_enabled() and analysis_view.analysis.is_empty(): analysis_view._analyze()
@@ -348,12 +351,12 @@ func _toggle_play() -> void:
 	else:
 		if index == frames.size() - 1: seek(0)
 		timer.start()
-		play.text = "暂停" if portrait else "暂停回放"
+		play.text = "Pause" if portrait else "Pause replay"
 
 func _stop_play() -> void:
 	if timer == null: return
 	timer.stop()
-	play.text = "播放"
+	play.text = "Play"
 
 func _render() -> void:
 	if practice_tools != null: practice_button.disabled = not _hero_decision()
@@ -386,7 +389,7 @@ func _render() -> void:
 	analysis_view.event_label.text = _describe(frame.event, view)
 	analysis_view.context_row.visible = _hero_decision()
 	if _hero_decision():
-		analysis_view.event_label.text = "%s · 底池 %s\n你的手牌 / 当时公共牌" % [PHASES.get(view.phase, ""), _money(view.pot)]
+		analysis_view.event_label.text = "%s · Pot %s\nYour hole cards / board at the time" % [PHASES.get(view.phase, ""), _money(view.pot)]
 		for i in range(7):
 			var cards: Array = view.seats[0].hole if i < 2 else view.board
 			var offset = i if i < 2 else i - 2
@@ -398,17 +401,17 @@ func _render() -> void:
 func _describe(event: Dictionary, view: Dictionary) -> String:
 	var name_text: String = view.seats[int(event.seat)].name if event.has("seat") else ""
 	match event.kind:
-		"decision": return name_text + "的决策点\n操作发生前的信息"
-		"start": return "发出两张底牌\n对手底牌保持隐藏"
-		"blind": return name_text + " 下盲注 " + _money(event.amount)
-		"action": return name_text + " " + ACTIONS[event.action] + ("到 " + _money(event.to) if event.action == "raise" else " " + _money(event.paid) if event.action == "call" else "") + (" · 全押" if event.all_in else "")
-		"street": return "发出" + PHASES[view.phase] + "公共牌"
-		"refund": return name_text + " 收回未跟注筹码 " + _money(event.amount)
-		"finish": return "摊牌结算" if event.showdown else "对手弃牌 · 直接结算"
+		"decision": return name_text + "'s decision point\nInformation before the action"
+		"start": return "Two hole cards dealt\nOpponent hole cards stay hidden"
+		"blind": return name_text + " posts blind " + _money(event.amount)
+		"action": return name_text + " " + ACTIONS[event.action] + (" to " + _money(event.to) if event.action == "raise" else " " + _money(event.paid) if event.action == "call" else "") + (" · All-in" if event.all_in else "")
+		"street": return PHASES[view.phase] + " dealt"
+		"refund": return name_text + " takes back uncalled chips " + _money(event.amount)
+		"finish": return "Showdown settlement" if event.showdown else "Opponent folded · pots awarded"
 	return ""
 
 func _precise_money(value: float) -> String:
-	return "%.3f BB" % (value / frames[index].view.big_blind) if use_bb else "%.2f 筹码" % value
+	return "%.3f BB" % (value / frames[index].view.big_blind) if use_bb else "%.2f chips" % value
 
 func _money(value: int) -> String:
 	return UI.money(value, frames[index].view.big_blind, use_bb)
@@ -422,12 +425,12 @@ func set_portrait(value: bool) -> void:
 	for edge in ["left", "right", "top", "bottom"]: margin.add_theme_constant_override("margin_" + edge, 12 if portrait else 20)
 	table_view.set_portrait(value)
 	transport.columns = 5
-	mine.text = "我的决策" if portrait else "我的下个决策"
-	prev.text = "‹" if portrait else "‹ 上一步"
-	next.text = "›" if portrait else "下一步 ›"
-	prev.tooltip_text = "上一步"
-	next.tooltip_text = "下一步"
-	back.text = "‹ 列表" if portrait else "‹ 历史列表"
+	mine.text = "My decision" if portrait else "My next decision"
+	prev.text = "‹ Prev" if portrait else "‹ Previous"
+	next.text = "Next ›" if portrait else "Next step ›"
+	prev.tooltip_text = "Previous step"
+	next.tooltip_text = "Next step"
+	back.text = "‹ List" if portrait else "‹ Hand history"
 	replay_event.hide()
 	analysis_panel.custom_minimum_size.x = 0 if portrait else 326
 	analysis_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL if portrait else Control.SIZE_FILL
@@ -478,5 +481,5 @@ func _show_seat(id: int) -> void:
 	analysis_view.event_label.text = table_view.seat_nodes[id].panel.tooltip_text
 	var cards: Array = []
 	for card in seat.hole: cards.append(Eval.card_text(card))
-	analysis_view.event_label.text += "\n底牌：" + (" ".join(cards) if not cards.is_empty() else "当时未公开")
+	analysis_view.event_label.text += "\nHole cards: " + (" ".join(cards) if not cards.is_empty() else "Hidden at the time")
 	_select_portrait_tab(true)

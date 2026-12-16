@@ -37,7 +37,7 @@ func _ready() -> void:
 		ui._start_table(count)
 		ui.bot_timer.stop()
 		verify(ui.game.seats.size() == count, "table size %d" % count)
-		verify(ui.game.seats.all(func(s): return not s.name.begins_with("电脑")), "named local seats")
+		verify(ui.game.seats.all(func(s): return not s.name.begins_with("CPU")), "named local seats")
 		var total = ui.game.chip_total()
 		var moves = 0
 		while ui.game.phase != "complete" and moves < 150:

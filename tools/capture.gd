@@ -65,7 +65,7 @@ func _capture() -> void:
 			instance.History.save(record, "%d.json" % (1900000000 - i), instance.review.history_page.history_directory)
 		instance._open_history()
 		while instance.review.history_page.scan_cursor >= 0: await process_frame
-		if "--filters" in OS.get_cmdline_user_args(): instance.review.history_page.filter_sheet.open("筛选牌局")
+		if "--filters" in OS.get_cmdline_user_args(): instance.review.history_page.filter_sheet.open("Filter hands")
 	if "--home-recent" in OS.get_cmdline_user_args(): instance.home.update_recent({"hands": 30, "net_bb": 12.5, "vpip": 0.27, "mastery": 0.72, "streak": 4})
 	if "--help" in OS.get_cmdline_user_args(): instance._open_help()
 	if "--onboarding" in OS.get_cmdline_user_args():
@@ -204,12 +204,12 @@ func _capture() -> void:
 		for frame in range(8): await process_frame
 	if "--training-stats" in OS.get_cmdline_user_args(): instance.training.hub.show_records()
 	if "--training-progress" in OS.get_cmdline_user_args():
-		var labels = ["与建议一致", "边缘决策", "不同选择", "参考混合打法", "与建议一致"]
+		var labels = ["Matches advice", "Close decision", "Different choice", "Matches mixed strategy", "Matches advice"]
 		for i in range(14):
 			instance.training.store.data.attempts.append({"id": str(i), "hand": "DEMO%d" % i, "point": i, "topic": instance.TrainingStore.TOPICS[i % 4], "action": "call", "amount": 0, "feedback": labels[(i * 3) % 5], "date": "2026-10-30T10:00:00", "unclear": false})
 		instance.training.hub.refresh()
 	if "--training-summary" in OS.get_cmdline_user_args():
-		instance.training.hub.show_summary([{"topic": "翻前入池", "feedback": "与建议一致"}, {"topic": "面对下注", "feedback": "边缘决策"}, {"topic": "主动下注", "feedback": "参考混合打法"}, {"topic": "河牌判断", "feedback": "不同选择"}, {"topic": "面对下注", "feedback": "与建议一致"}])
+		instance.training.hub.show_summary([{"topic": "Preflop entry", "feedback": "Matches advice"}, {"topic": "Facing a bet", "feedback": "Close decision"}, {"topic": "Taking initiative", "feedback": "Matches mixed strategy"}, {"topic": "River decisions", "feedback": "Different choice"}, {"topic": "Facing a bet", "feedback": "Matches advice"}])
 		instance.training.hub.refresh()
 	if "--data-settings" in OS.get_cmdline_user_args(): instance.settings._select_page(4)
 	if "--arena" in OS.get_cmdline_user_args():

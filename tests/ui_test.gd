@@ -20,7 +20,7 @@ func _run() -> void:
 	ui._start_table(2)
 	ui.screen.unit_picker.select(0)
 	ui._unit_changed(0)
-	verify(not ui.screen.call_button.disabled and ui.screen.call_button.text == "跟注\n5", "initial human controls")
+	verify(not ui.screen.call_button.disabled and ui.screen.call_button.text == "Call\n5", "initial human controls")
 	# A freshly typed value must be committed even without pressing Enter first.
 	ui.screen.amount_input.get_line_edit().text = "60"
 	ui.screen.raise_button.pressed.emit()

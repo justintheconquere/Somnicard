@@ -3,697 +3,697 @@ extends RefCounted
 const LESSONS = [
   {
     "id": "start",
-    "title": "读懂一手牌",
-    "subtitle": "先认识目标，再做决定。",
-    "topic": "翻前入池",
+    "title": "Read a hand",
+    "subtitle": "Know the goal first, then make decisions.",
+    "topic": "Preflop entry",
     "questions": [
       {
-        "prompt": "你有两张底牌，桌面有五张公共牌。最终怎样比较大小？",
+        "prompt": "You have two hole cards and five community cards on the board. How do hands compare at showdown?",
         "choices": [
-          "必须用两张底牌",
-          "从七张中选最强的五张",
-          "比较全部七张"
+          "Both hole cards must be used",
+          "Pick the strongest five of the seven cards",
+          "Compare all seven cards"
         ],
         "correct": 1,
-        "reason": "德州扑克用七张牌组成最强的五张。可以使用两张、一张或零张底牌；剩余两张不参与比较。"
+        "reason": "Texas Hold'em makes the best five-card hand from seven cards. You may use two, one or zero hole cards; the remaining cards do not count."
       },
       {
-        "prompt": "公共牌是 A♠ K♠ Q♠ J♠ 10♠，两位玩家都没有弃牌。谁赢？",
+        "prompt": "The board is A♠ K♠ Q♠ J♠ 10♠ and neither player folded. Who wins?",
         "choices": [
-          "底牌点数更大的人",
-          "庄家",
-          "平分可共同争夺的底池"
+          "The player with higher hole cards",
+          "The dealer",
+          "They split the pot they both can win"
         ],
         "correct": 2,
-        "reason": "公共牌已经组成最大的同花顺，任何底牌都无法改善它。对同一底池有资格的玩家平分；不能用第六张牌决胜。"
+        "reason": "The board already makes the highest straight flush, and no hole card can improve it. Players eligible for the same pot split it; a sixth card cannot break the tie."
       },
       {
-        "prompt": "你本来只有约 30% 的分池份额，但这一手赢了。它说明什么？",
+        "prompt": "You had only about a 30% pot share, but you won this hand. What does that show?",
         "choices": [
-          "刚才一定做对了",
-          "对手一定犯错了",
-          "仅凭结果不能评价决策"
+          "You definitely made the right play",
+          "Your opponent definitely made a mistake",
+          "Results alone cannot judge a decision"
         ],
         "correct": 2,
-        "reason": "单次结果受发牌随机性影响。复盘应回到行动当时，检查价格、范围与可选行动，而不是用最后赢输倒推好坏。"
+        "reason": "A single result depends on the randomness of the deal. Review should return to the moment of the action and check the price, ranges and available actions, not judge the decision by the final win or loss."
       },
       {
-        "prompt": "公共牌 K♠ 9♦ 5♣ 2♥ 2♦，甲持 K♥ Q♣，乙持 K♦ J♥。谁赢？",
+        "prompt": "Board K♠ 9♦ 5♣ 2♥ 2♦: Player A has K♥ Q♣ and Player B has K♦ J♥. Who wins?",
         "choices": [
-          "甲赢，Q 踢脚大于 J",
-          "乙赢，J 与公共牌更接近",
-          "平局，两人都有 K 和 2 两对"
+          "Player A wins: Q kicker beats J",
+          "Player B wins: J is closer to the board",
+          "A tie: both have two pair, kings and twos"
         ],
         "correct": 0,
-        "reason": "两人最强五张都有 K 一对和公共牌的 2 一对，前四张相同。第五张比较踢脚，甲用 Q，乙用 J，因此甲赢；不能只看到两对就判平局。"
+        "reason": "Both best five-card hands have a pair of kings and a pair of twos from the board, so the first four cards are equal. The fifth card compares kickers: Player A uses Q and Player B uses J, so Player A wins. Do not call it a tie just because both have two pair."
       },
       {
-        "prompt": "比较牌型时，同花与顺子哪个更大？",
+        "prompt": "When comparing hand types, which is stronger: a flush or a straight?",
         "choices": [
-          "顺子更大",
-          "同花更大",
-          "只比较最大一张牌"
+          "A straight is stronger",
+          "A flush is stronger",
+          "Only the highest card counts"
         ],
         "correct": 1,
-        "reason": "同花在牌型顺序中高于顺子，不需要比较两手的最大点数。只有牌型相同时，才按该牌型的点数和踢脚规则继续比较；花色之间没有大小。"
+        "reason": "A flush ranks above a straight, so the top ranks of the two hands do not matter. Only when both hands have the same type do rank and kicker rules apply; suits have no ranking."
       }
     ]
   },
   {
     "id": "position",
-    "title": "盲注与位置",
-    "subtitle": "看清谁先行动。",
-    "topic": "翻前入池",
+    "title": "Blinds and position",
+    "subtitle": "See clearly who acts first.",
+    "topic": "Preflop entry",
     "questions": [
       {
-        "prompt": "双人桌中，持有庄家标记 D 的玩家通常要下哪个盲注？",
+        "prompt": "In a heads-up game, which blind does the player with the dealer button (D) usually post?",
         "choices": [
-          "小盲",
-          "大盲",
-          "不用下盲注"
+          "Small blind",
+          "Big blind",
+          "No blind"
         ],
         "correct": 0,
-        "reason": "双人桌庄家兼小盲。翻前小盲先行动，翻后由大盲先行动；与多人桌的排列要区分。"
+        "reason": "Heads-up, the button is also the small blind. Preflop the small blind acts first; postflop the big blind acts first. Do not confuse this with multiway order."
       },
       {
-        "prompt": "双人桌来到翻牌。谁先行动？",
+        "prompt": "A heads-up hand reaches the flop. Who acts first?",
         "choices": [
-          "庄家 / 小盲",
-          "大盲",
-          "上轮最后加注的人"
+          "Button / small blind",
+          "Big blind",
+          "The last raiser on the previous street"
         ],
         "correct": 1,
-        "reason": "翻后由仍在局中的庄家左侧第一位玩家先行动。双人桌就是大盲，庄家拥有最后行动的位置优势。"
+        "reason": "Postflop, the first player still in the hand to the left of the button acts first. Heads-up that is the big blind, so the button has position and acts last."
       },
       {
-        "prompt": "九人桌中，前位拿到一手边缘起手牌时，为什么通常要比后位谨慎？",
+        "prompt": "In a nine-handed game, why should an early-position player usually be more careful with a marginal starting hand than a late-position player?",
         "choices": [
-          "前位的牌天然更小",
-          "后面还未行动的对手更多",
-          "前位每次都必须加注"
+          "Early-position cards are naturally smaller",
+          "More opponents are still to act behind",
+          "Early position must always raise"
         ],
         "correct": 1,
-        "reason": "后方玩家可能加注，翻后也更容易没有位置。入池范围应考虑位置、深度和对手，而不是只看两张牌的绝对点数。"
+        "reason": "Players behind may raise, and you are also more likely to be out of position postflop. Entry ranges should consider position, stack depth and opponents, not just the absolute ranks of your two cards."
       },
       {
-        "prompt": "6 人桌翻牌后，如果庄家（按钮位）仍在牌局中且能行动，谁最后行动？",
+        "prompt": "Six-handed, after the flop: if the dealer (button) is still in the hand and can act, who acts last?",
         "choices": [
-          "大盲",
-          "翻前最后加注的人",
-          "庄家（按钮位）"
+          "Big blind",
+          "The last preflop raiser",
+          "The dealer (button)"
         ],
         "correct": 2,
-        "reason": "翻牌后从庄家左侧仍能行动的第一位玩家开始，按座位顺序轮流行动。庄家仍在牌局中且能行动时，排在最后；翻前谁加注不会改变这个顺序。"
+        "reason": "Postflop action starts with the first player still able to act to the left of the button and goes in seat order. A button still in the hand and able to act goes last; who raised preflop does not change this order."
       },
       {
-        "prompt": "为什么后位通常可以比前位玩更多起手牌？",
+        "prompt": "Why can late position usually play more starting hands than early position?",
         "choices": [
-          "后行动能看到更多行动，身后未行动的人也更少",
-          "后位发到好牌的运气更好",
-          "后位在任何桌型都不用下盲注"
+          "Acting later means seeing more action, and fewer players are left to act behind",
+          "Late position gets better cards by luck",
+          "Late position never posts blinds at any table"
         ],
         "correct": 0,
-        "reason": "后位在轮到自己前可以先观察更多玩家的选择，后面尚未行动的人也更少。信息和位置有助于处理边缘牌，但范围仍要结合筹码深度及对手调整。"
+        "reason": "Late position sees more players' choices before acting, and fewer players are left to act behind. Information and position help with marginal hands, but ranges still depend on stack depth and opponents."
       }
     ]
   },
   {
     "id": "price",
-    "title": "算清跟注价格",
-    "subtitle": "用一个分数，减少昂贵的跟注。",
-    "topic": "面对下注",
+    "title": "Price a call",
+    "subtitle": "Use one fraction to cut expensive calls.",
+    "topic": "Facing a bet",
     "questions": [
       {
-        "prompt": "面对下注后，桌上已有 60 筹码，你还需跟 20。没有边池。只考虑这次投入，盈亏平衡门槛是多少？",
+        "prompt": "Facing a bet, the pot already has 60 chips and you must call 20 more. No side pot. Considering only this investment, what is the break-even threshold?",
         "choices": [
           "20%",
           "25%",
           "33.3%"
         ],
         "correct": 1,
-        "reason": "跟注后总底池为 60 + 20 = 80，门槛是 20 ÷ 80 = 25%。这里的 60 已包含对手的下注，不能重复加一次。"
+        "reason": "After calling, the total pot is 60 + 20 = 80, so the threshold is 20 ÷ 80 = 25%. The 60 already includes the opponent's bet; do not add it twice."
       },
       {
-        "prompt": "河牌桌上已有 150，你要跟 50。估计你对对手范围只有 15% 的分池份额。忽略抽水，哪个选择更有依据？",
+        "prompt": "On the river the pot has 150 and you must call 50. You estimate only a 15% pot share against the opponent's range. Ignoring rake, which choice is better supported?",
         "choices": [
-          "跟注，因为底池很大",
-          "全押，因为已经投入很多",
-          "弃牌，份额低于 25% 门槛"
+          "Call, because the pot is large",
+          "Go all-in, because you already invested a lot",
+          "Fold, because the share is below the 25% threshold"
         ],
         "correct": 2,
-        "reason": "已投入的筹码不能收回，不应成为继续投入的理由。50 ÷ 200 = 25%，15% 低于跟注需要的门槛；也不能因此自动推出全押可行。"
+        "reason": "Chips already invested cannot be recovered and are not a reason to put in more. 50 ÷ 200 = 25%, and 15% is below the threshold a call needs; this also does not make going all-in viable."
       },
       {
-        "prompt": "翻牌权益高于当前跟注门槛，就一定应该跟注吗？",
+        "prompt": "If your flop equity is above the current call threshold, must you call?",
         "choices": [
-          "不一定，还要考虑后续下注和权益兑现",
-          "一定，胜率够就跟",
-          "一定，不能弃掉任何听牌"
+          "Not necessarily; later bets and equity realization also matter",
+          "Yes; call whenever the equity is enough",
+          "Yes; never fold any draw"
         ],
         "correct": 0,
-        "reason": "翻牌还没有结束，后续下注可能让你无法看到摊牌。位置、后续压力、反向隐含赔率和多人范围都会影响实际决策。"
+        "reason": "The flop is not the end, and later bets may stop you from reaching showdown. Position, future pressure, reverse implied odds and multiway ranges all affect the real decision."
       },
       {
-        "prompt": "底池 100，对手下注 50。忽略抽水和后续下注，你跟注 50 的盈亏平衡门槛是多少？",
+        "prompt": "Pot 100, opponent bets 50. Ignoring rake and later bets, what is the break-even threshold for calling 50?",
         "choices": [
           "50%",
           "25%",
           "33.3%"
         ],
         "correct": 1,
-        "reason": "跟注前底池包含原来的 100 和对手下注的 50，你再投入 50 后总额为 200。门槛是 50 ÷ (100 + 50 + 50) = 25%，不是用跟注额除以原底池。"
+        "reason": "Before your call the pot holds the original 100 plus the opponent's 50; adding your 50 makes 200. The threshold is 50 ÷ (100 + 50 + 50) = 25%, not the call divided by the original pot."
       },
       {
-        "prompt": "底池 100，对手下注 100。忽略抽水和后续下注，你跟注的盈亏平衡门槛约是多少？",
+        "prompt": "Pot 100, opponent bets 100. Ignoring rake and later bets, roughly what is the break-even threshold for calling?",
         "choices": [
           "25%",
           "50%",
           "33.3%"
         ],
         "correct": 2,
-        "reason": "跟注后总底池是 100 + 100 + 100 = 300，门槛为 100 ÷ 300 ≈ 33.3%。相比半池下注的 25%，下注越大，跟注需要的权益越高。"
+        "reason": "After calling, the total pot is 100 + 100 + 100 = 300, so the threshold is 100 ÷ 300 ≈ 33.3%. Compared with 25% against a half-pot bet, larger bets demand more equity to call."
       }
     ]
   },
   {
     "id": "sizing",
-    "title": "下注与加注",
-    "subtitle": "分清“加到”与“再加”。",
-    "topic": "主动下注",
+    "title": "Betting and raising",
+    "subtitle": "Tell 'raise to' apart from 'raise by'.",
+    "topic": "Taking initiative",
     "questions": [
       {
-        "prompt": "盲注 5 / 10，界面显示“加注到 3 BB”。你本轮此前没有投入，目标总额是多少？",
+        "prompt": "Blinds 5 / 10, and the screen shows 'raise to 3 BB'. You have put in nothing this street yet; what is the target total?",
         "choices": [
           "15",
           "30",
           "40"
         ],
         "correct": 1,
-        "reason": "1 BB 是一个大盲，即 10 筹码。加注到 3 BB 表示本轮总投入到 30，不是在已有下注上再加 30。"
+        "reason": "1 BB is one big blind, or 10 chips. Raising to 3 BB means a total of 30 on this street, not 30 more on top of the existing bet."
       },
       {
-        "prompt": "你本轮已投入 10，选择“加注到 30”。还会从剩余筹码里扣多少？",
+        "prompt": "You have put in 10 this street and choose 'raise to 30'. How much more comes out of your remaining stack?",
         "choices": [
           "20",
           "30",
           "40"
         ],
         "correct": 0,
-        "reason": "加注金额是本轮总额。新增投入为 30 − 10 = 20；切换 BB 和筹码显示不应改变这笔实际投入。"
+        "reason": "The raise amount is the street total. The new investment is 30 − 10 = 20; switching between BB and chips display does not change the actual amount."
       },
       {
-        "prompt": "持有强牌时，应该总是选择最大的加注吗？",
+        "prompt": "With a strong hand, should you always choose the largest raise?",
         "choices": [
-          "总是，强牌必须尽快全押",
-          "不一定，需考虑更弱牌能否继续和有效筹码",
-          "总是下注一样大小才叫 GTO"
+          "Yes; strong hands must go all-in quickly",
+          "Not necessarily; consider whether weaker hands continue and the effective stack",
+          "Always betting one size is what GTO means"
         ],
         "correct": 1,
-        "reason": "价值下注需要更弱的牌继续付钱。过大的尺寸可能让它们全部弃牌；牌面、范围和有效筹码决定可比较的尺寸。"
+        "reason": "A value bet needs weaker hands to keep paying. An oversized bet may make them all fold; the board, ranges and effective stack decide which sizes are worth comparing."
       },
       {
-        "prompt": "盲注 5 / 10，前面有人加注到 30。你筹码充足，要再加注，最少加注到多少？",
+        "prompt": "Blinds 5 / 10 and someone raised to 30. With a full stack, what is the minimum reraise total?",
         "choices": [
           "50",
           "40",
           "60"
         ],
         "correct": 0,
-        "reason": "前一次从大盲 10 加注到 30，完整加注增量是 20。下一次完整加注的增量不能少于 20，所以最少加注到 30 + 20 = 50；这里说的是总额。"
+        "reason": "The previous raise went from the big blind's 10 to 30, so the full raise increment is 20. The next full raise must add at least 20, so the minimum raise is to 30 + 20 = 50; this is a total."
       },
       {
-        "prompt": "底池 100，你下注 50 诈唬，假设被跟注就输且没有后续行动。对手至少弃牌多少比例才能保本？",
+        "prompt": "Pot 100: you bluff 50 and lose if called, with no later action. What minimum fold rate does the opponent need to give for you to break even?",
         "choices": [
           "25%",
           "50%",
           "33.3%"
         ],
         "correct": 2,
-        "reason": "对手弃牌时赢得原底池 100，被跟注时损失下注 50。令期望值为零，需要的弃牌率为 50 ÷ (100 + 50) ≈ 33.3%，这与跟注的权益门槛不同。"
+        "reason": "When the opponent folds you win the original 100; when called you lose the 50 bet. Setting EV to zero gives a fold rate of 50 ÷ (100 + 50) ≈ 33.3%, which differs from the equity threshold for calling."
       }
     ]
   },
   {
     "id": "draw",
-    "title": "听牌与风险",
-    "subtitle": "把“可能击中”变成合理估计。",
-    "topic": "面对下注",
+    "title": "Draws and risk",
+    "subtitle": "Turn 'might hit' into a sensible estimate.",
+    "topic": "Facing a bet",
     "questions": [
       {
-        "prompt": "翻牌时，你的底牌和公共牌中共有四张同一花色的牌。未知牌中还有多少张这个花色的牌？",
+        "prompt": "On the flop, your hole cards and the board hold four cards of one suit. How many cards of that suit remain unseen?",
         "choices": [
           "8",
           "9",
           "13"
         ],
         "correct": 1,
-        "reason": "同一花色一共 13 张，已知四张，因此还有九张。它们是名义上的补牌，并不保证每张都让你赢。"
+        "reason": "A suit has 13 cards; four are known, so nine remain. These are nominal outs and do not guarantee a win."
       },
       {
-        "prompt": "转牌有 9 张干净补牌，已知自己的两张牌和四张公共牌。河牌击中概率约为多少？",
+        "prompt": "On the turn you have 9 clean outs, with your two hole cards and four board cards known. What is the approximate chance to hit on the river?",
         "choices": [
           "19.6%",
           "36%",
           "50%"
         ],
         "correct": 0,
-        "reason": "未知牌为 52 − 6 = 46 张，9 ÷ 46 ≈ 19.6%。这是在补牌都干净、未知牌等可能的简化前提下，只看下一张的概率。"
+        "reason": "There are 52 − 6 = 46 unseen cards, and 9 ÷ 46 ≈ 19.6%. This is the one-card chance under the simplifying assumptions that all outs are clean and every unseen card is equally likely."
       },
       {
-        "prompt": "你追到同花，但公共牌已配对。为什么仍要留意对手范围？",
+        "prompt": "You make your flush, but the board is paired. Why still watch the opponent's range?",
         "choices": [
-          "同花不能击败顺子",
-          "对手可能有葫芦或四条",
-          "配对公共牌会取消同花"
+          "A flush cannot beat a straight",
+          "An opponent may have a full house or four of a kind",
+          "A paired board cancels the flush"
         ],
         "correct": 1,
-        "reason": "击中听牌不等于拿到最大牌。公共牌配对时存在葫芦或四条，部分补牌可能不干净；判断要结合公开行动。"
+        "reason": "Hitting your draw does not mean you hold the nuts. With a paired board, full houses or four of a kind are possible and some outs may be dirty; judge with the public action."
       },
       {
-        "prompt": "翻牌有 8 张两头顺补牌。假设能看完转牌和河牌，至少出现一张补牌的概率约是多少？",
+        "prompt": "The flop gives 8 open-ended straight outs. Assuming you see both the turn and the river, about what is the chance at least one out appears?",
         "choices": [
           "17%",
           "31.5%",
           "50%"
         ],
         "correct": 1,
-        "reason": "已知五张牌后还剩 47 张未知牌，其中 39 张不是补牌。连续两张都没中的概率是 39/47 × 38/46，取反得到 1 − (39/47 × 38/46) ≈ 31.5%；击中也不保证赢。"
+        "reason": "After five known cards there are 47 unseen cards, 39 of them not outs. The chance both cards miss is 39/47 × 38/46, so the complement is 1 − (39/47 × 38/46) ≈ 31.5%; hitting still does not guarantee a win."
       },
       {
-        "prompt": "怎样理解听牌的“4 与 2 法则”？",
+        "prompt": "How should you understand the 'rule of 4 and 2' for draws?",
         "choices": [
-          "近似快速估计：看两张约补牌数 × 4%，看一张约 × 2%",
-          "它是任何听牌都精确成立的概率",
-          "9 张补牌看下一张一定有 36%"
+          "A quick approximation: with two cards to come, outs × 4%; with one card, outs × 2%",
+          "It is the exact probability for every draw",
+          "With 9 outs, the next card is always 36%"
         ],
         "correct": 0,
-        "reason": "这是用于快速估计的近似法则，翻牌看完两张约乘 4%，只看一张约乘 2%。9 张补牌看一张约 18%；若已到转牌，精确值为 9 ÷ 46 ≈ 19.6%，还要留意补牌是否干净。"
+        "reason": "It is a quick approximation: about × 4% when seeing two cards from the flop and × 2% for one card. With 9 outs and one card to come that is about 18%; on the turn the exact value is 9 ÷ 46 ≈ 19.6%. Also check whether the outs are clean."
       }
     ]
   },
   {
     "id": "range",
-    "title": "从单张牌到范围",
-    "subtitle": "给对手一组可能的牌。",
-    "topic": "河牌判断",
+    "title": "From one hand to ranges",
+    "subtitle": "Give each opponent a set of possible hands.",
+    "topic": "River decisions",
     "questions": [
       {
-        "prompt": "对手在河牌大额下注。只凭这一个动作，哪种说法更可靠？",
+        "prompt": "An opponent makes a large river bet. From this action alone, which statement is more reliable?",
         "choices": [
-          "他肯定是最大牌",
-          "他肯定在诈唬",
-          "需要结合之前行动和牌面更新范围"
+          "They surely have the nuts",
+          "They surely are bluffing",
+          "Update their range using earlier action and the board"
         ],
         "correct": 2,
-        "reason": "一个动作通常对应价值牌和诈唬的混合。位置、此前的下注、公共牌变化与对手风格共同提供信息，不能直接读出具体底牌。"
+        "reason": "One action usually mixes value hands and bluffs. Position, earlier bets, board changes and opponent style all provide information; you cannot read exact hole cards directly."
       },
       {
-        "prompt": "你持有 A♠。构造对手可能的手牌时，哪一项必须排除？",
+        "prompt": "You hold A♠. When building the opponent's possible hands, which must be excluded?",
         "choices": [
-          "所有 A 高牌",
-          "含有同一张 A♠ 的组合",
-          "所有同花牌"
+          "All ace-high hands",
+          "Combos that contain the same A♠",
+          "All suited hands"
         ],
         "correct": 1,
-        "reason": "同一张牌不能出现在两个人手里。阻断牌影响具体组合数量，但持有 A♠ 不代表对手不可能拿其他 A 或其他同花牌。"
+        "reason": "The same card cannot be in two hands. Blockers change the number of combos, but holding A♠ does not stop the opponent from holding another ace or other suited hands."
       },
       {
-        "prompt": "手机教练显示一张 169 格范围图。它表达的是什么？",
+        "prompt": "The phone coach shows a 169-cell range grid. What does it express?",
         "choices": [
-          "已经看穿了对手手牌",
-          "按公开信息估计的相对分布",
-          "未来牌堆的排列"
+          "It has seen the opponent's exact hand",
+          "An estimated relative distribution from public information",
+          "The future order of the deck"
         ],
         "correct": 1,
-        "reason": "范围图把具体组合汇总为起手牌类别。它来自模型和已知信息，是可以出错的估计，不是对手底牌的证明。"
+        "reason": "A range grid groups combos into starting-hand classes. It comes from a model and known information, is an estimate that can be wrong, and is not proof of the opponent's hole cards."
       },
       {
-        "prompt": "不考虑已知牌的阻断，一个具体口袋对子（如 AA）有几种底牌组合？",
+        "prompt": "Ignoring blockers from known cards, how many hole-card combos make a specific pocket pair such as AA?",
         "choices": [
-          "4 种",
-          "12 种",
-          "6 种"
+          "4",
+          "12",
+          "6"
         ],
         "correct": 2,
-        "reason": "四张 A 中任选两张，组合数为 4 × 3 ÷ 2 = 6。同花 AK 每种花色各一组，共 4 种；非同花 AK 为 4 × 3 = 12 种，不能把类别当成同样多的组合。"
+        "reason": "Choose two of the four aces: 4 × 3 ÷ 2 = 6 combos. Suited AK has one combo per suit, 4 total; offsuit AK has 4 × 3 = 12. Do not treat every class as the same number of combos."
       },
       {
-        "prompt": "公共牌上有一张 A，你没持有 A。对手剩下的 AA 有几种可能组合？",
+        "prompt": "The board has one ace and you hold no ace. How many combos of AA remain possible for an opponent?",
         "choices": [
-          "3 种",
-          "6 种",
-          "1 种"
+          "3",
+          "6",
+          "1"
         ],
         "correct": 0,
-        "reason": "公共牌已经占用一张 A，且你没有 A，因此未知牌里还剩三张 A。对手的 AA 要从这三张中任选两张，C(3,2) = 3；已知牌会减少具体组合数量。"
+        "reason": "One ace is on the board and you hold none, so three aces remain unseen. An opponent's AA picks two of those three: C(3,2) = 3. Known cards reduce the number of combos."
       }
     ]
   },
   {
     "id": "review",
-    "title": "让复盘有用",
-    "subtitle": "每次只改进一个决定。",
-    "topic": "河牌判断",
+    "title": "Make review useful",
+    "subtitle": "Improve one decision at a time.",
+    "topic": "River decisions",
     "questions": [
       {
-        "prompt": "想评估翻牌的一次跟注，应该优先查看什么？",
+        "prompt": "To evaluate a flop call, what should you look at first?",
         "choices": [
-          "最终河牌和谁赢了",
-          "跟注前的底池、价格、可见牌与行动",
-          "对手最终亮出的底牌，直接当作当时已知"
+          "The final river card and who won",
+          "The pot, price, visible cards and action before the call",
+          "The opponent's shown hole cards, treated as known at the time"
         ],
         "correct": 1,
-        "reason": "先回到行动前的信息集。对手最终亮牌可以帮助事后理解，但不能冒充你当时已经知道的信息。"
+        "reason": "Start from the information set before the action. Cards shown at the end can help you understand afterward, but they are not information you had at the time."
       },
       {
-        "prompt": "复盘显示两种行动的估算 EV 很接近，且差距小于估算误差。应怎样理解？",
+        "prompt": "Review shows two actions with very close estimated EV, and the gap is smaller than the estimation error. How should you read this?",
         "choices": [
-          "必须把较小数字当作严重错误",
-          "这是边缘选择，不能过度解读排序",
-          "以后永远只选第一项"
+          "The lower number must be a serious mistake",
+          "It is a close choice; do not overread the ordering",
+          "Always pick the first option from now on"
         ],
         "correct": 1,
-        "reason": "抽样和范围建模都有误差。差距很小时，稳定的结论通常是需要更多证据，而不是精确判定其中一项必然错误。"
+        "reason": "Sampling and range modeling both carry error. When the gap is small, the reliable conclusion is usually that more evidence is needed, not that one option is certainly wrong."
       },
       {
-        "prompt": "哪种练习方式更适合持续改进？",
+        "prompt": "Which practice approach is better for steady improvement?",
         "choices": [
-          "只复盘输得最多的一手并归咎运气",
-          "不看局面，重复选择最大加注",
-          "选一个主题，先独立作答，再解释自己的选择"
+          "Only review the biggest loss and blame luck",
+          "Repeat the largest raise without reading the spot",
+          "Pick one topic, answer on your own first, then explain your choice"
         ],
         "correct": 2,
-        "reason": "把价格、尺度或河牌判断拆开练习，并记录还不确定的局面。先思考后揭示建议，比仅浏览答案更能发现理解缺口。"
+        "reason": "Practice price, sizing or river decisions separately, and note spots where you are still unsure. Thinking before revealing advice finds gaps in understanding better than just reading answers."
       },
       {
-        "prompt": "复盘时，应该用什么信息评价自己当时的决策？",
+        "prompt": "In review, what information should judge the decision you made at the time?",
         "choices": [
-          "用最终亮出的对手底牌替代范围",
-          "只用当时可见的底牌、公共牌、公开行动和筹码",
-          "只看最后输赢和底池大小"
+          "Replace ranges with the opponent's final shown cards",
+          "Only your hole cards, the board, public action and stacks visible at the time",
+          "Only the final win/loss and pot size"
         ],
         "correct": 1,
-        "reason": "评价应回到做决定时能看到的信息：自己的底牌、当时的公共牌、公开行动和筹码。事后亮出的对手底牌可以帮助理解，但不能当作当时已经知道的事实。"
+        "reason": "Judge with what was visible when you decided: your hole cards, the board at that moment, public action and stacks. Cards shown later can aid understanding but were not facts you knew then."
       },
       {
-        "prompt": "一次亏损的跟注后，下一步怎样做更有用？",
+        "prompt": "After one losing call, what is the most useful next step?",
         "choices": [
-          "立刻改成更激进的风格",
-          "立刻改成更保守的风格",
-          "复盘记下当时理由，再到训练室练同类局面"
+          "Switch to a more aggressive style at once",
+          "Switch to a more conservative style at once",
+          "Review and note your reasons at the time, then practice similar spots in the Training Room"
         ],
         "correct": 2,
-        "reason": "先记录跟注时估计的价格、范围和后续计划，再到训练室练类似决定，才容易找到理解缺口。一次亏损不足以证明风格有问题，直接换风格会掩盖具体原因。"
+        "reason": "Record the price, range and future plan you used when calling, then practice similar decisions in the Training Room to find gaps in understanding. One loss does not prove your style is wrong, and switching styles hides the real cause."
       }
     ]
   },
   {
     "id": "tools",
-    "title": "正确使用教练与 GTO",
-    "subtitle": "知道工具能回答什么。",
-    "topic": "河牌判断",
+    "title": "Using the coach and GTO correctly",
+    "subtitle": "Know what the tools can answer.",
+    "topic": "River decisions",
     "questions": [
       {
-        "prompt": "本游戏的双人河牌抽象 CFR 结果，可以直接称为完整九人 GTO 吗？",
+        "prompt": "Can this game's heads-up river abstract CFR result be called full nine-handed GTO?",
         "choices": [
-          "可以，都是扑克",
-          "不可以，参与人数、范围和动作树都有限制",
-          "只要计算足够久就可以"
+          "Yes; it is all poker",
+          "No; player count, ranges and the action tree are restricted",
+          "Yes, if it computes long enough"
         ],
         "correct": 1,
-        "reason": "当前求解限定双人河牌和抽象范围、下注树。模型内误差不等于真实游戏误差，也不能套用到完整多人牌局。"
+        "reason": "The current solve is limited to heads-up rivers with abstract ranges and a betting tree. Error inside the model is not error in the real game, and it does not apply to full multiway play."
       },
       {
-        "prompt": "本地教练建议跟注，是否说明对手一定比你弱？",
+        "prompt": "If the local coach advises calling, does that mean the opponent is surely weaker than you?",
         "choices": [
-          "是，教练一定知道正确答案",
-          "不是，建议依赖估计范围，也可能出错",
-          "是，它可以看到对手底牌"
+          "Yes; the coach knows the right answer for sure",
+          "No; advice depends on estimated ranges and can be wrong",
+          "Yes; it can see the opponent's hole cards"
         ],
         "correct": 1,
-        "reason": "教练只使用当前可见信息，依据估计范围给出参考建议；无法证明对手的真实底牌。"
+        "reason": "The coach uses only currently visible information and gives reference advice from estimated ranges; it cannot prove the opponent's actual hole cards."
       },
       {
-        "prompt": "切到后台后回来，怎样继续当前练习？",
+        "prompt": "After switching the app to the background and coming back, how do you continue the current practice?",
         "choices": [
-          "必须卸载游戏",
-          "回到牌桌后手动继续",
-          "后台也会自动替你行动"
+          "You must uninstall the game",
+          "Return to the table and continue manually",
+          "The background automatically acts for you"
         ],
         "correct": 1,
-        "reason": "切到后台会暂停牌局，回来后手动继续，避免错过行动。所有练习和教练分析都在本机完成。"
+        "reason": "Going to the background pauses the hand; continue manually when you return so you do not miss an action. All practice and coach analysis run on this device."
       },
       {
-        "prompt": "本游戏的 CFR 精细分析覆盖什么范围？",
+        "prompt": "What does this game's detailed CFR analysis cover?",
         "choices": [
-          "只覆盖剩两人的河牌抽象",
-          "覆盖完整多人牌局的所有街道",
-          "覆盖所有起手牌的精确多人 GTO"
+          "Only heads-up river abstractions",
+          "All streets of full multiway games",
+          "Exact multiway GTO for every starting hand"
         ],
         "correct": 0,
-        "reason": "当前 CFR 精细分析只处理剩两人的河牌抽象，范围和可用下注动作都受模型限制。它能帮助比较模型内的选择，不能当作完整多人 GTO，也不能直接套到所有街道。"
+        "reason": "Detailed CFR analysis handles only heads-up river abstractions; ranges and available betting actions are limited by the model. It helps compare choices inside the model, but it is not full multiway GTO and does not apply directly to every street."
       },
       {
-        "prompt": "教练给的建议与你的选择不同时，怎样处理更合适？",
+        "prompt": "When the coach's advice differs from your choice, what is the better way to handle it?",
         "choices": [
-          "立刻认定自己的选择必然错误",
-          "先说清自己的理由，再对照建议的依据",
-          "只要这手赢了就忽略所有建议"
+          "Decide at once that your choice must be wrong",
+          "State your own reasons first, then compare with the basis of the advice",
+          "Ignore all advice whenever the hand wins"
         ],
         "correct": 1,
-        "reason": "先解释自己的范围、价格和行动计划，再检查建议用了哪些假设，能更容易发现分歧来源。教练有范围估计和模型误差，建议是参考，不是唯一正确答案。"
+        "reason": "Explain your range, price and plan first, then check which assumptions the advice used; this makes the source of disagreement easier to find. The coach has range estimates and model error; advice is a reference, not the only right answer."
       }
     ]
   },
   {
     "id": "texture",
-    "title": "看懂牌面结构",
-    "subtitle": "先看连接与花色，再考虑尺度。",
-    "topic": "主动下注",
+    "title": "Read board texture",
+    "subtitle": "Check connectedness and suits before choosing a size.",
+    "topic": "Taking initiative",
     "questions": [
       {
-        "prompt": "K♠ 7♦ 2♣ 与 J♥ 10♥ 9♣ 相比，哪个牌面更“湿润”，听牌更多？",
+        "prompt": "Between K♠ 7♦ 2♣ and J♥ 10♥ 9♣, which board is 'wetter' with more draws?",
         "choices": [
           "K♠ 7♦ 2♣",
-          "两者听牌一样多",
+          "Both have the same number of draws",
           "J♥ 10♥ 9♣"
         ],
         "correct": 2,
-        "reason": "J♥ 10♥ 9♣ 点数相连且有两张红桃，顺子和同花听牌都更多。K♠ 7♦ 2♣ 点数分散、花色不同，通常较干燥；湿润描述听牌结构，不代表某人已经有强牌。"
+        "reason": "J♥ 10♥ 9♣ has connected ranks and two hearts, so it offers more straight and flush draws. K♠ 7♦ 2♣ has spread-out ranks and different suits, so it is usually drier. Wet describes draw structure; it does not mean someone already has a strong hand."
       },
       {
-        "prompt": "在 J♥ 10♥ 9♣ 这类牌面，转牌后双方的权益通常怎样变化？",
+        "prompt": "On a board like J♥ 10♥ 9♣, how does equity usually shift for both sides after the turn?",
         "choices": [
-          "变化更大，很多转牌会改变谁领先",
-          "任何转牌都不会改变领先者",
-          "只有 A 会改变双方权益"
+          "It shifts more; many turn cards change who is ahead",
+          "No turn card changes who is ahead",
+          "Only an ace changes equity"
         ],
         "correct": 0,
-        "reason": "相连且有同花听牌的牌面，许多转牌会完成听牌或带来新的强听牌，使双方范围的权益变化更大。当前领先不等于河牌仍领先，需要随公共牌和行动更新判断。"
+        "reason": "On a connected board with a flush draw, many turn cards complete draws or bring new strong draws, changing both ranges' equity more. Leading now does not mean leading on the river; update your judgment with each card and action."
       },
       {
-        "prompt": "翻前加注者在 K♠ 7♦ 2♣ 这类高牌干燥面，通常有什么特点？",
+        "prompt": "On a dry high-card board like K♠ 7♦ 2♣, what is usually true of the preflop raiser?",
         "choices": [
-          "没有同花听牌，所以必须全押",
-          "通常有范围优势，常可考虑较小下注",
-          "无论位置和范围都必须过牌"
+          "With no flush draw, they must go all-in",
+          "They usually have a range advantage and can often consider a small bet",
+          "They must check regardless of position and ranges"
         ],
         "correct": 1,
-        "reason": "翻前加注范围里通常有更多 K 和强口袋对子，在这类高牌干燥面常有范围优势，因此可以考虑较小下注。具体选择仍取决于位置、双方范围和对手，不能只凭牌面固定下注。"
+        "reason": "A preflop raising range usually has more kings and strong pocket pairs, and often a range advantage on a dry high-card board, so a small bet is reasonable. The exact choice still depends on position, both ranges and the opponent; do not bet a fixed size from the board alone."
       },
       {
-        "prompt": "公共牌 8♠ 8♦ 3♣，不考虑其他已知牌，未知牌里还剩几张 8？",
+        "prompt": "Board 8♠ 8♦ 3♣: ignoring other known cards, how many eights remain unseen?",
         "choices": [
-          "0 张",
-          "2 张",
-          "3 张"
+          "0",
+          "2",
+          "3"
         ],
         "correct": 1,
-        "reason": "四张 8 已有两张在公共牌上，未知牌中还剩两张，持有其中任意一张就是三条。判断对手是否有三条，要看他翻前会用哪些含 8 的牌入池，如 A8、98 同花等，而不是只看牌面配对。"
+        "reason": "Two of the four eights are on the board, so two remain unseen; holding either makes three of a kind. To judge whether an opponent has trips, consider which hands with an 8 they enter the pot with preflop, such as A8 or suited 98, not just the paired board."
       },
       {
-        "prompt": "单花色牌面 Q♠ 8♠ 4♠ 上，拿着没有黑桃的一对，应该注意什么？",
+        "prompt": "On a single-suit board Q♠ 8♠ 4♠, what should you watch for when holding a pair with no spade?",
         "choices": [
-          "对手已有同花的组合存在，需要谨慎",
-          "三张同花色会取消对手的同花",
-          "没有黑桃的一对一定领先"
+          "Combos where the opponent already has a flush exist; be careful",
+          "Three of a suit cancel the opponent's flush",
+          "A pair with no spade is surely ahead"
         ],
         "correct": 0,
-        "reason": "三张黑桃的牌面允许对手用两张黑桃组成同花，没有黑桃的一对要更谨慎。持有黑桃大牌会阻断部分同花组合，但阻断只是范围信息，不能单独证明自己领先。"
+        "reason": "Three spades on the board let an opponent make a flush with two spades, so a pair with no spade needs care. Holding high spades blocks some flush combos, but blocking is only range information and does not prove you are ahead."
       }
     ]
   },
   {
     "id": "spr",
-    "title": "筹码深度与 SPR",
-    "subtitle": "把剩余筹码与底池放在一起看。",
-    "topic": "主动下注",
+    "title": "Stack depth and SPR",
+    "subtitle": "Look at remaining stacks together with the pot.",
+    "topic": "Taking initiative",
     "questions": [
       {
-        "prompt": "两人牌局中，有效筹码指什么？",
+        "prompt": "In a two-player pot, what does effective stack mean?",
         "choices": [
-          "两人的剩余筹码相加",
-          "剩余筹码较多的那份",
-          "两人中较少的那份剩余筹码"
+          "The two remaining stacks added together",
+          "The larger remaining stack",
+          "The smaller of the two remaining stacks"
         ],
         "correct": 2,
-        "reason": "两人互相能赢取的后续投入，受较少的剩余筹码限制，所以有效筹码取两人中的较小值。较深的一方多出的筹码不能从这位对手处获得匹配，不应算入双方的有效深度。"
+        "reason": "What the two players can win from each other later is limited by the smaller stack, so the effective stack is the smaller value. The deeper side's extra chips cannot be matched by this opponent and do not count toward effective depth."
       },
       {
-        "prompt": "翻牌底池 100，你剩 400、对手剩 300。此时 SPR 是多少？",
+        "prompt": "Flop pot 100, you have 400 left and your opponent has 300. What is the SPR?",
         "choices": [
           "3",
           "4",
           "7"
         ],
         "correct": 0,
-        "reason": "SPR 是有效剩余筹码除以当前底池。两人中较少的剩余筹码是 300，因此 SPR = 300 ÷ 100 = 3；不能用自己的 400，也不能把双方剩余筹码相加。"
+        "reason": "SPR is the effective remaining stack divided by the current pot. The smaller remaining stack is 300, so SPR = 300 ÷ 100 = 3; do not use your own 400 or add both stacks."
       },
       {
-        "prompt": "SPR 较低（如 1–2）时，翻牌顶对通常有什么特点？",
+        "prompt": "With a low SPR (such as 1–2), what is usually true of top pair on the flop?",
         "choices": [
-          "顶对无论踢脚都必须弃牌",
-          "更容易把全部筹码投入",
-          "需要比深筹码时更多轮大额下注"
+          "Top pair must fold regardless of kicker",
+          "It is easier to commit the whole stack",
+          "It needs more large-bet streets than deep stacks"
         ],
         "correct": 1,
-        "reason": "SPR 低意味着剩余筹码相对底池很少，顶对更容易成为可以投入全部筹码的牌力。仍要考虑踢脚、牌面和对手范围，这只是深度带来的变化，不是拿到顶对就自动全押。"
+        "reason": "A low SPR means the remaining stack is small relative to the pot, so top pair more easily becomes a hand that can commit everything. Still consider kickers, board and opponent ranges; this is a change from stack depth, not automatic shoving with top pair."
       },
       {
-        "prompt": "SPR 很高时，一对面对多轮大额下注的价值通常怎样变化？",
+        "prompt": "When the SPR is very high, how does the value of one pair usually change against several large bets?",
         "choices": [
-          "因为筹码多，一对更接近最大牌",
-          "一对价值与筹码深度完全无关",
-          "价值下降，需要更谨慎"
+          "With more chips, one pair is closer to the nuts",
+          "One pair's value is unrelated to stack depth",
+          "Its value drops and calls for more care"
         ],
         "correct": 2,
-        "reason": "深筹码能支持多轮大额下注，对手愿意持续投入很多筹码时，范围里更常有超过一对的强牌。一对仍可能有摊牌价值，但不宜把浅筹码下的投入计划直接照搬过来。"
+        "reason": "Deep stacks support several large bets, and when an opponent keeps putting in many chips, their range is more likely to hold hands stronger than one pair. One pair can still have showdown value, but shallow-stack commitment plans should not be copied directly."
       },
       {
-        "prompt": "对手只剩很少筹码并全押时，你的听牌应怎样考虑隐含赔率？",
+        "prompt": "When an opponent has very little left and goes all-in, how should your draw treat implied odds?",
         "choices": [
-          "没有后续下注可赢，隐含赔率很低，按当前底池赔率判断",
-          "可以把对手以后还会投入的钱算进收益",
-          "听牌只要能击中，就不必计算跟注价格"
+          "There are no later bets to win, so implied odds are low; judge by current pot odds",
+          "You can count chips the opponent would put in later as winnings",
+          "A draw needs no price check as long as it can hit"
         ],
         "correct": 0,
-        "reason": "对手已经全押，没有后续筹码可以继续付钱，因此不能指望击中后再赢一笔下注。隐含赔率很低，应按当前可争夺底池与跟注成本比较听牌权益，同时留意补牌是否干净。"
+        "reason": "The opponent is already all-in with no chips left to pay later, so you cannot count on winning another bet after hitting. Implied odds are low; compare your draw's equity with the call cost against the currently contestable pot, and check whether the outs are clean."
       }
     ]
   },
   {
     "id": "value",
-    "title": "价值下注与诈唬",
-    "subtitle": "先想清楚希望哪些牌继续或弃牌。",
-    "topic": "河牌判断",
+    "title": "Value bets and bluffs",
+    "subtitle": "First decide which hands you want to call or fold.",
+    "topic": "River decisions",
     "questions": [
       {
-        "prompt": "价值下注要成立，关键条件是什么？",
+        "prompt": "What is the key condition for a value bet to make sense?",
         "choices": [
-          "只要自己的牌看起来很大",
-          "有更差的牌会跟注",
-          "必须让所有更好的牌弃牌"
+          "Your hand only needs to look strong",
+          "Worse hands will call",
+          "All better hands must fold"
         ],
         "correct": 1,
-        "reason": "价值下注希望从更差的牌那里得到跟注，所以要问哪些较弱组合愿意付这个价格。仅仅持有一手看起来不错的牌还不够，下注尺寸和对手继续范围也会影响价值。"
+        "reason": "A value bet wants calls from worse hands, so ask which weaker combos will pay this price. Holding a hand that looks good is not enough; bet size and the opponent's continuing range also affect value."
       },
       {
-        "prompt": "诈唬下注的主要目的是什么？",
+        "prompt": "What is the main purpose of a bluff bet?",
         "choices": [
-          "让更差的牌付钱",
-          "让所有牌都跟注",
-          "让更好的牌弃牌"
+          "Make worse hands pay",
+          "Make every hand call",
+          "Make better hands fold"
         ],
         "correct": 2,
-        "reason": "诈唬依靠让本来能击败自己的牌弃牌来获利，而不是指望更弱的牌跟注。是否可行要结合对手会弃哪些组合、下注成本和牌面，不能只因为自己牌弱就自动诈唬。"
+        "reason": "A bluff profits by making hands that beat you fold, not by hoping weaker hands call. Whether it works depends on which combos the opponent folds, the cost of the bet and the board; do not bluff automatically just because your hand is weak."
       },
       {
-        "prompt": "河牌底池 100，你下注 100 诈唬，被跟注就输。对手至少弃牌多少比例才能保本？",
+        "prompt": "River pot 100: you bluff 100 and lose if called. What minimum fold rate does the opponent need for you to break even?",
         "choices": [
           "50%",
           "33.3%",
           "25%"
         ],
         "correct": 0,
-        "reason": "诈唬成功赢得原底池 100，失败损失下注 100，盈亏平衡弃牌率为 100 ÷ (100 + 100) = 50%。这是在被跟注必输的假设下，不能与跟注所需的权益混用。"
+        "reason": "A successful bluff wins the original 100; a failed one loses the 100 bet, so the break-even fold rate is 100 ÷ (100 + 100) = 50%. This assumes you lose when called and is not the equity needed to call."
       },
       {
-        "prompt": "河牌轮到你先行动，手里的中等牌能赢部分诈唬，却输给所有价值牌，常见的合理做法是什么？",
+        "prompt": "On the river you act first with a medium hand that beats some bluffs but loses to all value hands. What is usually reasonable?",
         "choices": [
-          "总是全押把中等牌变成诈唬",
-          "过牌，争取摊牌",
-          "总是下注，因为一对必须收价值"
+          "Always shove to turn the medium hand into a bluff",
+          "Check and try to reach showdown",
+          "Always bet, because a pair must get value"
         ],
         "correct": 1,
-        "reason": "这类牌下注时往往很少得到更差牌跟注，也难让更好的牌弃牌，过牌争取摊牌是常见选择。如果之后面对下注，再结合价格和对手范围判断，过牌不等于承诺任何尺寸都跟。"
+        "reason": "Such hands rarely get called by worse and rarely fold out better, so checking toward showdown is common. If you face a bet later, judge with the price and the opponent's range; checking is not a promise to call any size."
       },
       {
-        "prompt": "河牌底池 100，对手下注 50，你只能赢诈唬。忽略平局和抽水，跟注要求对手诈唬占比至少多少？",
+        "prompt": "River pot 100, opponent bets 50, and you can only beat bluffs. Ignoring ties and rake, what minimum share of bluffs must the opponent's bet have for you to call?",
         "choices": [
           "50%",
           "33.3%",
           "25%"
         ],
         "correct": 2,
-        "reason": "跟注 50 后总底池为 100 + 50 + 50 = 200，需要 50 ÷ 200 = 25% 的获胜份额。只能赢诈唬时，就要估计对手下注范围中的诈唬占比是否达到这个门槛，超过才有正收益依据。"
+        "reason": "Calling 50 makes the total pot 100 + 50 + 50 = 200, so you need 50 ÷ 200 = 25% of the pot to win. When you can only beat bluffs, estimate whether the bluff share of the opponent's betting range reaches this threshold; above it, calling has a positive-EV basis."
       }
     ]
   },
   {
     "id": "multiway",
-    "title": "多人底池",
-    "subtitle": "把每一位仍在局中的对手算进去。",
-    "topic": "面对下注",
+    "title": "Multiway pots",
+    "subtitle": "Count every opponent still in the hand.",
+    "topic": "Facing a bet",
     "questions": [
       {
-        "prompt": "相比两人底池，多人底池里一次纯诈唬直接成功的机会通常怎样变化？",
+        "prompt": "Compared with a heads-up pot, how does the chance a pure bluff takes the pot immediately usually change in a multiway pot?",
         "choices": [
-          "下降，因为每位对手都必须弃牌",
-          "上升，因为底池一定更容易拿走",
-          "不变，只需要一位对手弃牌"
+          "It drops, because every opponent must fold",
+          "It rises, because the pot is surely easier to take",
+          "It stays the same; only one opponent needs to fold"
         ],
         "correct": 0,
-        "reason": "纯诈唬要直接赢走底池，所有仍在牌局中的对手都必须弃牌。多一个对手就多一道继续的可能，成功率通常下降；不能只判断其中一人的范围就决定多人诈唬。"
+        "reason": "For a pure bluff to win the pot outright, every opponent still in the hand must fold. Each extra opponent adds another chance to continue, so the success rate usually drops; do not decide to bluff multiway by reading only one opponent's range."
       },
       {
-        "prompt": "三个人看翻牌时，相比两人底池，对强牌的判断通常应怎样调整？",
+        "prompt": "When three players see the flop, how should your reading of strong hands change compared with a heads-up pot?",
         "choices": [
-          "有人击中强牌的机会更低",
-          "有人击中强牌的机会更高，大额投入需要更强牌力",
-          "只要顶对就可以忽略第三个人"
+          "The chance someone has a strong hand is lower",
+          "The chance someone has a strong hand is higher, and big commitments need stronger hands",
+          "Top pair is enough to ignore the third player"
         ],
         "correct": 1,
-        "reason": "参与者增加时，至少一人击中强牌的机会通常更高，持续下注和加注也更需要重视。准备大额投入时一般要更强的牌力，仍应结合具体范围、牌面和有效筹码判断。"
+        "reason": "With more players, the chance at least one has a strong hand is usually higher, and continued bets and raises deserve more respect. Large commitments generally need stronger hands, still judged with actual ranges, board and effective stacks."
       },
       {
-        "prompt": "盲注 5 / 10，翻前两人各跟注 10，底池已有 35。你在按钮位拿小同花连张，跟注 10 的当前价格门槛约是多少？",
+        "prompt": "Blinds 5 / 10, two players have limped 10 each preflop, and the pot already holds 35. On the button with a small suited connector, roughly what is the price threshold for calling 10?",
         "choices": [
           "28.6%",
           "33.3%",
           "22.2%"
         ],
         "correct": 2,
-        "reason": "跟注后底池为 35 + 10 = 45，当前门槛是 10 ÷ 45 ≈ 22.2%。多人底池击中后可能赢得更大底池，但这个门槛只是起点，还要考虑翻后位置、权益兑现和后方加注的风险。"
+        "reason": "After calling, the pot is 35 + 10 = 45, so the threshold is 10 ÷ 45 ≈ 22.2%. A multiway pot may pay more when you hit, but this threshold is only a starting point; also consider postflop position, equity realization and the risk of a raise behind."
       },
       {
-        "prompt": "多人底池里，顶对弱踢脚面对一位对手下注、另一位加注，通常应怎样处理？",
+        "prompt": "In a multiway pot, one opponent bets and another raises. What should you usually do with top pair and a weak kicker?",
         "choices": [
-          "更谨慎，经常已经落后",
-          "顶对足够强，任何加注都跟",
-          "只看下注的人，忽略加注者"
+          "Be more careful; you are often behind",
+          "Top pair is strong enough to call any raise",
+          "Read only the bettor and ignore the raiser"
         ],
         "correct": 0,
-        "reason": "多人底池中的下注再加注通常体现更强的继续范围，顶对弱踢脚容易被更好顶对、两对或暗三条压制。要同时考虑两位对手的行动与价格，不能把顶对当作大额投入的保证。"
+        "reason": "A bet plus a raise in a multiway pot usually shows stronger continuing ranges, and top pair with a weak kicker is often dominated by a better top pair, two pair or a set. Consider both opponents' actions and the price; top pair is no guarantee for a large commitment."
       },
       {
-        "prompt": "两个对手在你前面都全押，你的牌只能赢其中一人，应怎样估计能赢的底池？",
+        "prompt": "Two opponents go all-in in front of you, and your hand beats only one of them. How should you estimate the pot you can win?",
         "choices": [
-          "只要能赢一人，就能赢全部底池",
-          "按有资格争夺的主池和边池分别计算",
-          "只按三人总筹码平均分成三份"
+          "Beating one is enough to win the whole pot",
+          "Calculate the main pot and side pots you are eligible for separately",
+          "Just split the three players' total chips into thirds"
         ],
         "correct": 1,
-        "reason": "不同投入会形成主池和边池，每个池都要按你的参与资格及该池对手分别计算。只能赢其中一人不代表能拿全部筹码，平局分池和边池归属都会改变实际可获得的份额。"
+        "reason": "Different contributions form a main pot and side pots; each is calculated using your eligibility and the opponents in that pot. Beating only one opponent does not mean winning all the chips; split ties and side-pot awards change the actual share."
       }
     ]
   }
@@ -747,9 +747,9 @@ static func missed(data: Dictionary) -> Array:
 	return out
 
 static func answer(store, lesson: int, question: int, choice: int, review_first_try: bool = false) -> Dictionary:
-	if lesson < 0 or lesson >= LESSONS.size() or question < 0 or question >= LESSONS[lesson].questions.size(): return {"error": "题目不存在"}
+	if lesson < 0 or lesson >= LESSONS.size() or question < 0 or question >= LESSONS[lesson].questions.size(): return {"error": "Question not found"}
 	var q = LESSONS[lesson].questions[question]
-	if choice < 0 or choice >= q.choices.size(): return {"error": "请选择一个答案"}
+	if choice < 0 or choice >= q.choices.size(): return {"error": "Please choose an answer"}
 	if not store.data.has("academy"): store.data["academy"] = {}
 	var key = LESSONS[lesson].id + ":" + str(question)
 	var old = store.data.academy.get(key, {})

@@ -1,7 +1,7 @@
 extends RefCounted
 ## Training metadata is separate from immutable hand records and ordinary table statistics.
 const History = preload("res://scripts/poker/history.gd")
-const TAGS = ["跟注犹豫", "加注尺度", "诈唬判断", "翻前入池", "河牌判断"]
+const TAGS = ["Call hesitation", "Raise sizing", "Bluff judgment", "Preflop entry", "River decisions"]
 var path: String
 var data: Dictionary = {"schema": 1, "marks": {}, "attempts": [], "branches": {}, "session": {}, "decisions": {}}
 var error: String = ""
@@ -13,13 +13,13 @@ func _init(storage_path: String = "user://training/profile.json") -> void:
 	var file = FileAccess.open(path, FileAccess.READ)
 	if file == null or file.get_length() > 64 * 1024 * 1024:
 		load_failed = true
-		error = "训练档案无法读取，原文件已保留。"
+		error = "Cannot read training profile; original file kept."
 		return
 	var parsed = JSON.parse_string(file.get_as_text())
 	if valid(parsed): data = parsed
 	else:
 		load_failed = true
-		error = "训练档案格式损坏，原文件已保留；请从备份恢复。"
+		error = "Training profile is corrupt; original file kept. Restore from backup."
 
 static func valid(value) -> bool:
 	if not value is Dictionary or value.get("schema") != 1: return false
@@ -67,7 +67,7 @@ func save() -> bool:
 	if load_failed: return false
 	var result = History.save(data, path.get_file(), path.get_base_dir())
 	if result != OK:
-		error = "训练保存失败，请检查存储空间；当前内容仍在内存中。"
+		error = "Training save failed; check storage space. Current data stays in memory."
 		return false
 	error = ""
 	return true
@@ -119,9 +119,9 @@ func report() -> Dictionary:
 		if not topics.has(a.topic): topics[a.topic] = {"total": 0, "unclear": 0, "different": 0}
 		topics[a.topic].total += 1
 		topics[a.topic].unclear += int(a.unclear)
-		topics[a.topic].different += int(a.feedback == "不同选择")
+		topics[a.topic].different += int(a.feedback == "Different choice")
 		reviewed[a.hand + ":" + str(a.point)] = true
-	var suggested = "翻前入池"
+	var suggested = "Preflop entry"
 	var priority = -1
 	for topic in topics:
 		var weight: int = topics[topic].unclear * 3 + topics[topic].different
@@ -136,12 +136,12 @@ func suggest_hand(record: Dictionary) -> void:
 	var points = preload("res://scripts/poker/practice.gd").points(rebuilt)
 	points.sort_custom(func(a, b): return a.view.legal.call_amount > b.view.legal.call_amount)
 	for p in points.slice(0, 3):
-		remember_decision(History.hand_id(record), p.point, p.topic, "待讨论", false, "较大跟注或关键行动，值得回看；尚未评价好坏。")
+		remember_decision(History.hand_id(record), p.point, p.topic, "To discuss", false, "Large call or key action worth reviewing; not judged yet.")
 
 func remember_decision(hand: String, point: int, topic: String, verdict: String, scored: bool, reason: String) -> void:
 	if not data.has("decisions"): data["decisions"] = {}
 	var key = hand + ":" + str(point)
-	if verdict == "待讨论" and data.decisions.has(key): return
+	if verdict == "To discuss" and data.decisions.has(key): return
 	if data.decisions.size() >= 5000 and not data.decisions.has(key): data.decisions.erase(data.decisions.keys()[0])
 	data.decisions[key] = {"hand": hand, "point": point, "topic": topic, "verdict": verdict, "scored": scored, "reason": reason.left(500), "date": Time.get_datetime_string_from_system()}
 	save()
@@ -152,17 +152,17 @@ func suggested_decisions() -> Array:
 	return rows.slice(0, 12)
 
 ## The four practice topics, in the order the training room lists them.
-const TOPICS = ["翻前入池", "面对下注", "主动下注", "河牌判断"]
+const TOPICS = ["Preflop entry", "Facing a bet", "Taking initiative", "River decisions"]
 
 ## Older attempts and course links used other names for the same situations.
 static func topic_name(topic: String) -> String:
-	return {"加注尺度": "主动下注", "跟注犹豫": "面对下注", "诈唬判断": "河牌判断"}.get(topic, topic)
+	return {"Raise sizing": "Taking initiative", "Call hesitation": "Facing a bet", "Bluff judgment": "River decisions"}.get(topic, topic)
 
 ## Collapse the coach's comparison labels into three grades plus "not scored".
 static func grade(feedback: String) -> String:
-	if feedback in ["与建议一致", "参考混合打法"]: return "good"
-	if feedback in ["边缘决策", "同类打法，金额不同", "低频选择"]: return "ok"
-	if feedback == "不同选择": return "miss"
+	if feedback in ["Matches advice", "Matches mixed strategy"]: return "good"
+	if feedback in ["Close decision", "Same action, different size", "Low-frequency choice"]: return "ok"
+	if feedback == "Different choice": return "miss"
 	return "unscored"
 
 static func position_key(hand: String, point: int) -> String:

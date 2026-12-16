@@ -15,7 +15,7 @@ var use_bb = true
 var difficulty = 1
 var opponent_profiles: Array = Profiles.normalize([])
 var speed = 0.65
-var return_text: String = "‹ 返回"
+var return_text: String = "‹ Back"
 var hub
 var hub_scroll
 var case_page
@@ -36,9 +36,9 @@ func _ready() -> void:
 	var head = HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
 	col.add_child(head)
-	close_button = UI.outline("‹ 返回", back_action)
+	close_button = UI.outline("‹ Back", back_action)
 	head.add_child(close_button)
-	var heading = UI.label("训练室", 24, UI.GOLD)
+	var heading = UI.label("Training Room", 24, UI.GOLD)
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(heading)
 	var unit = UnitSwitch.new()
@@ -84,7 +84,7 @@ func open_hub() -> void:
 	hub.open()
 
 func open_case(record: Dictionary, point: int) -> void:
-	case_page.start([{"record": record.duplicate(true), "point": point, "topic": "决策练习"}])
+	case_page.start([{"record": record.duplicate(true), "point": point, "topic": "Decision practice"}])
 
 func _review_branch(id: String) -> void:
 	if not store.data.branches.has(id): return

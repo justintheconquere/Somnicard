@@ -26,7 +26,7 @@ var evidence_toggle: Button
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 12)
-	add_child(UI.caption("点一位对手，再设置决策能力和风格。减少人数时，暂时离桌的座位配置仍会保留。"))
+	add_child(UI.caption("Tap an opponent, then set decision skill and style. If you reduce the player count, settings for temporarily empty seats are kept."))
 	roster = GridContainer.new()
 	roster.columns = 5
 	roster.add_theme_constant_override("h_separation", 10)
@@ -73,29 +73,29 @@ func _ready() -> void:
 	lines.add_child(heading)
 	bio = UI.caption("")
 	lines.add_child(bio)
-	add_child(UI.label("名字 · 牌桌显示", 18, UI.MUTED))
+	add_child(UI.label("Name · shown at table", 18, UI.MUTED))
 	name_edit = LineEdit.new()
 	name_edit.max_length = 12
 	name_edit.custom_minimum_size.y = 52
 	add_child(name_edit)
 	name_edit.text_changed.connect(func(value): seat_names[selected - 1] = value; changed.emit())
-	level = _option("决策能力", ["跟随默认难度", "入门", "标准", "进阶"])
-	aggression = _option("行动风格", Profiles.STYLES)
+	level = _option("Decision skill", ["Default", "Beginner", "Standard", "Advanced"])
+	aggression = _option("Play style", Profiles.STYLES)
 	level.item_selected.connect(func(index): profiles[selected - 1].difficulty = index - 1; _render(); changed.emit())
 	aggression.item_selected.connect(func(index): profiles[selected - 1].aggression = index; _render(); changed.emit())
 	description = UI.label("", 18, UI.TEXT)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(description)
-	add_child(UI.secondary("所有座位的难度跟随默认", func():
+	add_child(UI.secondary("All seats use the default level", func():
 		for p in profiles: p.difficulty = -1
 		_render()
 		changed.emit()))
-	local_note = UI.label("激进 ≠ 更强：主要改变下注、加注和诈唬倾向；偏被动更常过牌、跟注。实测强弱依次为入门、标准、进阶。没有真人对照数据，不能换算成真人段位。\n\n应用后从下一次电脑决策生效；已发生的行动不变。", 17, UI.MUTED)
+	local_note = UI.label("Aggressive ≠ stronger: style mainly changes betting, raising, and bluffing tendencies; passive-leaning seats check and call more. Measured strength order: Beginner, Standard, Advanced. There is no human comparison data, so levels cannot be mapped to real-player ranks.\n\nChanges apply from the computer's next decision; past actions stay unchanged.", 17, UI.MUTED)
 	local_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(local_note)
 	var evidence = UI.label(Evaluation.TEXT, 17, UI.MUTED)
 	evidence.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	evidence_toggle = UI.link("查看实测牌力与适用范围 ▾", func(): evidence.visible = not evidence.visible)
+	evidence_toggle = UI.link("View measured strength and scope ▾", func(): evidence.visible = not evidence.visible)
 	evidence_toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	add_child(evidence_toggle)
 	add_child(evidence)
@@ -132,7 +132,7 @@ func _render() -> void:
 		avatars[id - 1][0].setup(id, seat_names[id - 1])
 		avatars[id - 1][0].active = id == selected
 		avatars[id - 1][1].text = seat_names[id - 1]
-	heading.text = "座位 %d · %s" % [selected, seat_names[selected - 1]]
+	heading.text = "Seat %d · %s" % [selected, seat_names[selected - 1]]
 	portrait.setup(selected, seat_names[selected - 1])
 	bio.text = Names.BIOS[selected - 1] + "\n" + Profiles.label(Profiles.resolve(profiles, selected, default_level))
 	name_edit.text = seat_names[selected - 1]

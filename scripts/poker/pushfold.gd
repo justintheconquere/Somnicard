@@ -96,9 +96,9 @@ static func strategy(view: Dictionary, seat_id: int, hole: Array) -> Dictionary:
 	var aggressive = {"action": "call", "amount": 0} if spot.facing else {"action": "raise", "amount": int(legal.get("max_raise_to", 0))}
 	if spot.facing and not legal.get("call", false): return {}
 	if not spot.facing and not legal.get("raise", false): return {}
-	var scope = "短筹码全押均衡" + ("" if spot.exact else "（最多一人跟注）")
-	var line = "%s · %d 人 · 约 %d BB · %s%s" % [scope, spot.players, spot.chart_bb, spot.position, "，面对 %s 全押" % spot.shover if spot.facing else "，前面都弃牌"]
+	var scope = "Short-stack push-fold equilibrium" + ("" if spot.exact else " (at most one caller)")
+	var line = "%s · %d players · about %d BB · %s%s" % [scope, spot.players, spot.chart_bb, spot.position, ", facing a %s all-in" % spot.shover if spot.facing else ", folded to you"]
 	return {"supported": true, "kind": "pushfold", "scope": scope, "converged": true,
 		"frequencies": [aggressive.merged({"frequency": spot.frequency, "ev": spot.margin_bb * bb}), {"action": "fold", "amount": 0, "frequency": 1.0 - spot.frequency, "ev": 0.0}],
 		"exploitability": spot.exploitability_bb * bb, "tolerance": bb * 0.01, "spot": spot,
-		"reason": line + "。EV 是相对弃牌的筹码期望（不含已投入的盲注），按均衡对手范围计算。" + ("" if spot.exact else "三人以上时假设一人跟注后其余玩家都弃牌。")}
+		"reason": line + ". EV is the chip expectation relative to folding (excluding blinds already posted), against equilibrium opponent ranges." + ("" if spot.exact else " With three or more players, assumes one caller and the rest fold.")}

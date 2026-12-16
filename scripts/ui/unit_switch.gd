@@ -7,11 +7,11 @@ var buttons: Array[Button] = []
 func _ready() -> void:
 	add_theme_constant_override("separation", 2)
 	for i in range(2):
-		var button = UI.button(["筹码", "BB"][i], _choose.bind(i), Color("152c30"), 48)
+		var button = UI.button(["Chips", "BB"][i], _choose.bind(i), Color("152c30"), 48)
 		button.custom_minimum_size.x = 54
 		button.toggle_mode = true
 		button.add_theme_font_size_override("font_size", 16)
-		button.tooltip_text = ["显示实际筹码数量", "按大盲显示金额，1 BB = 本桌大盲"][i]
+		button.tooltip_text = ["Show exact chip amounts", "Show amounts in big blinds; 1 BB = this table's big blind"][i]
 		buttons.append(button)
 		add_child(button)
 	select(selected)

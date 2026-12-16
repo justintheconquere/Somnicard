@@ -23,8 +23,8 @@ def main():
     assert receipt['sha256'] == hashlib.sha256(apk.read_bytes()).hexdigest()
     assert receipt['bytes'] == apk.stat().st_size and receipt['debuggable'] is False
     independent = receipt['package'] == 'com.somnicard.game'
-    migration = ('正式版与早期测试版独立安装，旧版不会被删除。在旧版导出备份后，在正式版导入，可迁移牌局、收藏、备注、训练与课程进度。设备设置需重新设置。'
-        if independent else '本版可覆盖同签名的早期测试版，保留本机记录。更新前仍建议导出备份；不要卸载旧版。')
+    migration = ('The release and the earlier beta install side by side; the old version is not removed. Export a backup in the old version and import it in the release to migrate hands, favorites, notes, training, and lesson progress. Device settings must be set again.'
+        if independent else 'This version can install over an earlier beta with the same signature and keeps local records. Exporting a backup before updating is still recommended; do not uninstall the old version.')
     meta = {**receipt, 'published': True, 'file': apk.name,
         'date': datetime.date.today().isoformat(), 'migration': migration, 'validation': args.validation}
     dest = ROOT / '.local/site-release'
@@ -41,12 +41,12 @@ def main():
     text('p', 'release-label', f'Somnicard {meta["version"]} · {meta["bytes"] / 1048576:.1f} MB')
     text('p', 'release-state', '')
     text('li', 'migration', migration)
-    text('p', 'release-details', f'发布于 {meta["date"]}。安装包 {meta["bytes"]:,} 字节。签名证书 SHA-256：{meta["certificateSha256"]}')
-    text('p', 'sha', '文件 SHA-256：' + meta['sha256'])
+    text('p', 'release-details', f'Published {meta["date"]}. Installer {meta["bytes"]:,} bytes. Signing certificate SHA-256: {meta["certificateSha256"]}')
+    text('p', 'sha', 'File SHA-256: ' + meta['sha256'])
     text('p', 'validation', args.validation)
     content = content.replace('id="apk" class="button primary" hidden download', f'id="apk" class="button primary" href="{apk.name}" download')
     content = content.replace('id="checksum" hidden', f'id="checksum" href="{apk.name}.sha256"')
-    assert '正式安装包正在准备' not in content and '<script' not in content
+    assert 'Release build is being prepared' not in content and '<script' not in content
     (dest / 'index.html').write_text(content, encoding='utf-8')
     (dest / 'release.json').write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding='utf-8')
     shutil.copyfile(apk, dest / apk.name)

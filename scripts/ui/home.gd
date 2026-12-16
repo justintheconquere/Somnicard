@@ -41,7 +41,7 @@ func _ready() -> void:
 	wordmark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	wordmark.custom_minimum_size = Vector2(22 * wordmark.texture.get_width() / float(wordmark.texture.get_height()), 22)
 	brand.add_child(wordmark)
-	head.add_child(UI.label("私人练习室", 16, UI.MUTED))
+	head.add_child(UI.label("Private practice room", 16, UI.MUTED))
 	scroll = Scroll.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(scroll)
@@ -54,17 +54,17 @@ func _ready() -> void:
 	var inner = VBoxContainer.new()
 	inner.add_theme_constant_override("separation", 10)
 	hero.add_child(inner)
-	inner.add_child(UI.title("每一手，都更明白"))
-	inner.add_child(UI.caption("自由对战 · 即时教练 · 回到关键决定"))
+	inner.add_child(UI.title("Every hand, clearer"))
+	inner.add_child(UI.caption("Free play · Instant coach · Revisit key decisions"))
 	inner.add_child(UI.art(preload("res://assets/art/home-hero.png"), 150))
-	session_note = UI.caption("2–6 人电脑对战 · 对手强度可调")
+	session_note = UI.caption("2–6 player computer play · Adjustable opponent strength")
 	inner.add_child(session_note)
-	primary = UI.primary("开始新局  →", func(): destination.emit("play"), 64)
+	primary = UI.primary("Start new hand  →", func(): destination.emit("play"), 64)
 	inner.add_child(primary)
-	new_table = UI.secondary("另开一张牌桌", func(): destination.emit("new"), 50)
+	new_table = UI.secondary("Open another table", func(): destination.emit("new"), 50)
 	inner.add_child(new_table)
-	body.add_child(UI.heading("今天，练好一个决定"))
-	learning = UI.entry("学习路线", "", func():
+	body.add_child(UI.heading("Today, master one decision"))
+	learning = UI.entry("Learning Path", "", func():
 		if scroll.can_activate(): destination.emit("academy"), "learn")
 	body.add_child(learning)
 	entries["academy"] = learning
@@ -73,7 +73,7 @@ func _ready() -> void:
 	var paths = HBoxContainer.new()
 	paths.add_theme_constant_override("separation", 12)
 	body.add_child(paths)
-	for spec in [["training", "训练室", "先作答，再看评级和理由", "train"], ["history", "牌局复盘", "回放、收藏与重打", "review"]]:
+	for spec in [["training", "Training Room", "Answer first, then see rating and reasons", "train"], ["history", "Hand Review", "Replay, favorite, and replay decisions", "review"]]:
 		var id: String = spec[0]
 		var button = UI.entry(spec[1], spec[2], func():
 			if scroll.can_activate(): destination.emit(id), spec[3], true)
@@ -83,12 +83,12 @@ func _ready() -> void:
 	recent = VBoxContainer.new()
 	recent.add_theme_constant_override("separation", 8)
 	body.add_child(recent)
-	status = UI.caption("虚拟筹码 · 记录保存在本机")
+	status = UI.caption("Virtual chips · Records saved on this device")
 	body.add_child(status)
 	var utility = HBoxContainer.new()
 	utility.add_theme_constant_override("separation", 12)
 	column.add_child(utility)
-	for spec in [["settings", "设置"], ["help", "帮助与关于"]]:
+	for spec in [["settings", "Settings"], ["help", "Help & About"]]:
 		var b = UI.secondary(spec[1], func(): destination.emit(spec[0]), 54)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		utility.add_child(b)
@@ -97,34 +97,34 @@ func _ready() -> void:
 	hide()
 
 func update_session(active: bool, saved: bool, detail: String) -> void:
-	primary.text = "继续对局  →" if active else "恢复上次牌桌  →" if saved else "开始新局  →"
+	primary.text = "Resume game  →" if active else "Resume last table  →" if saved else "Start new hand  →"
 	new_table.visible = active or saved
-	session_note.text = detail if active else "上次牌桌已保存在本机，恢复后保持暂停。" if saved else "2–6 人电脑对战 · 对手强度可调"
-	status.text = "当前牌桌已保留，回到牌桌后继续。" if active else "虚拟筹码 · 记录保存在本机"
+	session_note.text = detail if active else "Your last table is saved on this device and resumes paused." if saved else "2–6 player computer play · Adjustable opponent strength"
+	status.text = "Current table is kept. Return to the table to continue." if active else "Virtual chips · Records saved on this device"
 
 ## summary: {hands, net_bb, vpip, mastery (-1 when unknown), streak}.
 func update_recent(summary: Dictionary) -> void:
 	UI.clear(recent)
-	recent.add_child(UI.heading("最近表现"))
+	recent.add_child(UI.heading("Recent performance"))
 	var hands: int = summary.get("hands", 0)
 	if hands == 0 and summary.get("mastery", -1.0) < 0:
-		recent.add_child(UI.caption("打完几手、做几道训练题后，这里会显示你最近的表现。"))
+		recent.add_child(UI.caption("Play a few hands or answer training questions to see your recent results here."))
 		return
 	var net: float = summary.get("net_bb", 0.0)
 	var items: Array = []
 	if hands > 0:
-		items.append(["%+.1f" % net, "近 %d 手 BB" % hands, UI.SUCCESS if net > 0 else UI.DANGER if net < 0 else UI.TEXT])
-		items.append(["%.0f%%" % (100.0 * summary.get("vpip", 0.0)), "主动入池"])
+		items.append(["%+.1f" % net, "Last %d hands BB" % hands, UI.SUCCESS if net > 0 else UI.DANGER if net < 0 else UI.TEXT])
+		items.append(["%.0f%%" % (100.0 * summary.get("vpip", 0.0)), "VPIP"])
 	var mastery: float = summary.get("mastery", -1.0)
-	items.append(["%.0f%%" % (100 * mastery) if mastery >= 0 else "—", "训练掌握率"])
+	items.append(["%.0f%%" % (100 * mastery) if mastery >= 0 else "—", "Training mastery"])
 	recent.add_child(UI.stat_row(items))
 	var streak: int = summary.get("streak", 0)
-	recent.add_child(UI.caption("已连续 %d 天打牌或练习，保持节奏。" % streak if streak >= 2 else "今天也来练一手吧。" if streak == 0 else "今天已经练过了。"))
+	recent.add_child(UI.caption("Played or practiced %d days in a row. Keep the rhythm." % streak if streak >= 2 else "Play a hand today too." if streak == 0 else "You practiced today."))
 
 func update_learning(data: Dictionary) -> void:
 	var academy = preload("res://scripts/product/academy.gd")
 	var p = academy.progress(data)
 	var pending = academy.missed(data)
-	var detail = "有 %d 道错题待复习" % pending.size() if not pending.is_empty() else "基础路线已完成，随时温习" if p.lessons == academy.LESSONS.size() else "接着学：" + academy.LESSONS[p.next].title
-	learning.set_lines("学习路线 · %d/%d 课" % [p.lessons, academy.LESSONS.size()], detail)
-	learning_note.text = "今天的 3 题目标完成了，休息一下也很好。" if p.today >= 3 else "今天已练 %d / 3 题，先作答，再看教练。" % p.today
+	var detail = "%d missed questions to review" % pending.size() if not pending.is_empty() else "Basics complete - review anytime" if p.lessons == academy.LESSONS.size() else "Up next: " + academy.LESSONS[p.next].title
+	learning.set_lines("Learning Path · %d/%d lessons" % [p.lessons, academy.LESSONS.size()], detail)
+	learning_note.text = "Today's goal of 3 questions is done. A break is fine too." if p.today >= 3 else "%d / 3 questions today. Answer first, then see the coach." % p.today

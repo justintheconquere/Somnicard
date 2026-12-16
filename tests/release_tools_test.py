@@ -32,7 +32,7 @@ class SitePackaging(unittest.TestCase):
 
     def build(self):
         self.apk.with_suffix('.verified.json').write_text(json.dumps(self.meta), encoding='utf-8')
-        with patch.object(module, 'ROOT', self.root), patch.object(sys, 'argv', ['prepare-site', str(self.apk), '--validation', '仅为测试 <fixture>']):
+        with patch.object(module, 'ROOT', self.root), patch.object(sys, 'argv', ['prepare-site', str(self.apk), '--validation', 'Test only <fixture>']):
             module.main()
         return (self.root / '.local/site-release/index.html').read_text(encoding='utf-8')
 
@@ -40,15 +40,15 @@ class SitePackaging(unittest.TestCase):
         page = self.build()
         self.assertNotIn('<script', page)
         self.assertIn('href="somnicard-2.1.0-release.apk" download', page)
-        self.assertIn('正式版与早期测试版独立安装', page)
+        self.assertIn('The release and the earlier beta install side by side', page)
         self.assertIn(self.meta['sha256'], page)
         self.assertIn('&lt;fixture&gt;', page)
-        self.assertNotIn('正在读取版本', page)
+        self.assertNotIn('Loading version info', page)
         self.assertFalse((self.root / '.local/site-release/somnicard-downloads.conf').exists())
 
     def test_upgrade_has_appropriate_instructions(self):
         self.meta['package'] = 'com.somnicard.practice'
-        self.assertIn('本版可覆盖同签名的早期测试版', self.build())
+        self.assertIn('This version can install over an earlier beta with the same signature', self.build())
 
     def test_modified_apk_is_rejected(self):
         self.apk.write_bytes(b'TAMPERED FIXTURE')

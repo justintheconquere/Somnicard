@@ -173,7 +173,7 @@ func run() -> void:
 	quit(1 if failures else 0)
 
 func _seat_buttons(ui) -> Array:
-	return ui.screen.info_sheet.content.get_children().filter(func(c): return c is Button and c.text == "配置这位对手" and c.is_visible_in_tree())
+	return ui.screen.info_sheet.content.get_children().filter(func(c): return c is Button and c.text == "Configure this opponent" and c.is_visible_in_tree())
 
 func _test_seat_sheet(ui) -> void:
 	ui._start_table(6)

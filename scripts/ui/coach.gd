@@ -46,14 +46,14 @@ func _ready() -> void:
 	var row = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	col.add_child(row)
-	var title = UI.label("教练建议", UI.SIZE_BODY, UI.GOLD)
+	var title = UI.label("Coach advice", UI.SIZE_BODY, UI.GOLD)
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(title)
-	var scope = UI.label("离线近似", UI.SIZE_CAPTION, UI.MUTED)
+	var scope = UI.label("Offline estimate", UI.SIZE_CAPTION, UI.MUTED)
 	scope.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scope.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(scope)
-	row.add_child(_link("收起", collapse))
+	row.add_child(_link("Collapse", collapse))
 	scroll = TouchScroll.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -71,7 +71,7 @@ func _ready() -> void:
 		card.motion = false
 		decision.add_child(card)
 		hole_cards.append(card)
-	headline = UI.label("轮到你时提供建议", 24, UI.TEXT)
+	headline = UI.label("Advice on your turn", 24, UI.TEXT)
 	headline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	headline.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	headline.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -90,7 +90,7 @@ func _ready() -> void:
 	var reads_column = VBoxContainer.new()
 	reads_column.add_theme_constant_override("separation", 2)
 	reads_box.add_child(reads_column)
-	reads_column.add_child(UI.label("对手可能拿着", UI.SIZE_CAPTION, UI.GOLD))
+	reads_column.add_child(UI.label("Opponent may hold", UI.SIZE_CAPTION, UI.GOLD))
 	reads = UI.label("", UI.SIZE_CAPTION + 1, UI.TEXT)
 	reads.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	reads.add_theme_color_override("font_color", Color("cfe3dc"))
@@ -102,15 +102,15 @@ func _ready() -> void:
 	var links = HBoxContainer.new()
 	links.add_theme_constant_override("separation", 8)
 	col.add_child(links)
-	var details = _link("完整分析 ›", func(): details_requested.emit())
+	var details = _link("Full analysis ›", func(): details_requested.emit())
 	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	links.add_child(details)
-	links.add_child(_link("教练设置", func(): settings_requested.emit()))
+	links.add_child(_link("Coach settings", func(): settings_requested.emit()))
 	panel.hide()
 
 ## A quiet text button for secondary actions inside the panel.
 func _link(text: String, callback: Callable) -> Button:
-	return UI.outline(text, callback, UI.BUTTON_S) if text == "收起" else UI.link(text, callback)
+	return UI.outline(text, callback, UI.BUTTON_S) if text == "Collapse" else UI.link(text, callback)
 
 func configure(values: Dictionary) -> void:
 	detailed = values.get("coach_detail", 0) == 1
@@ -127,7 +127,7 @@ func sync(snapshot: Dictionary, bb: bool, enabled: bool, available: bool) -> voi
 		collapse()
 		return
 	view = snapshot
-	avatar.tooltip_text = "复盘刚结束的牌局" if snapshot.phase == "complete" else "打开 / 收起牌桌教练"
+	avatar.tooltip_text = "Review the hand that just ended" if snapshot.phase == "complete" else "Open / close table coach"
 	for i in range(2): hole_cards[i].set_card(snapshot.seats[0].hole[i] if snapshot.seats[0].hole.size() == 2 else -2, four_color)
 	var next_key: String = str(snapshot.hand) + ":" + str(snapshot.events.size())
 	if key != next_key:
@@ -191,23 +191,23 @@ func _render() -> void:
 	reads_box.hide()
 	metrics.show()
 	if job != null:
-		headline.text = "正在分析你的决策…"
+		headline.text = "Analyzing your decision..."
 		metrics.text = job.progress_text()
-		reason.text = "只使用你的底牌与已公开的信息。可以收起或直接行动。"
+		reason.text = "Uses only your hole cards and revealed information. Collapse it or act now."
 		progress.value = float(job.samples) / job.target
 	elif analysis.is_empty() or analysis.has("error"):
-		headline.text = "轮到你时提供建议"
+		headline.text = "Advice on your turn"
 		metrics.text = ""
 		metrics.hide()
-		reason.text = analysis.get("error", "你也可以随时在设置中关闭教练或调整提示方式。")
+		reason.text = analysis.get("error", "You can also turn off the coach or change tip style in Settings at any time.")
 	else:
-		headline.text = "建议" + {"fold": "弃牌", "check": "过牌", "call": "跟注", "raise": "加注到 "}.get(analysis.action, "")
+		headline.text = "Advice: " + {"fold": "Fold", "check": "Check", "call": "Call", "raise": "Raise to "}.get(analysis.action, "")
 		if analysis.action == "raise": headline.text += UI.money(analysis.amount, view.big_blind, use_bb)
 		if analysis.action == "call": headline.text += " " + UI.money(analysis.cost, view.big_blind, use_bb)
 		# Key numbers as figures; the caption under them says how firm the estimate is.
-		var items = [["%.0f%%" % (analysis.pot_equity * 100), "预计分池份额", UI.GOLD]]
-		if analysis.cost > 0: items.append(["%.0f%%" % (analysis.odds * 100), "跟注回本门槛", UI.TEXT])
-		else: items.append(["%.0f%%" % (analysis.win * 100), "预计胜率", UI.TEXT])
+		var items = [["%.0f%%" % (analysis.pot_equity * 100), "Est. pot share", UI.GOLD]]
+		if analysis.cost > 0: items.append(["%.0f%%" % (analysis.odds * 100), "Call threshold", UI.TEXT])
+		else: items.append(["%.0f%%" % (analysis.win * 100), "Est. win rate", UI.TEXT])
 		for item in items: figures.add_child(UI.stat(item[0], item[1], item[2]))
 		figures.show()
 		reads.text = read_lines(view, analysis)
@@ -228,10 +228,10 @@ static func read_lines(snapshot: Dictionary, result: Dictionary) -> String:
 		var b: Dictionary = summary.get("buckets", {})
 		var line: String
 		if not b.is_empty():
-			line = "%s：强牌 %.0f%% · 中等 %.0f%% · 听牌 %.0f%% · 空气 %.0f%%" % [name_text, b.strong * 100, b.medium * 100, b.draw * 100, b.air * 100]
+			line = "%s: Strong %.0f%% · Medium %.0f%% · Draw %.0f%% · Air %.0f%%" % [name_text, b.strong * 100, b.medium * 100, b.draw * 100, b.air * 100]
 		else:
-			line = "%s：范围集中在约 %.0f%% 的起手牌" % [name_text, 100.0 * summary.effective_combos / maxf(1.0, summary.available_combos)]
-		lines.append(line + "｜常见 " + top + ("（入门对手，范围放宽）" if summary.get("loose", false) else ""))
+			line = "%s: Range concentrated in about %.0f%% of starting hands" % [name_text, 100.0 * summary.effective_combos / maxf(1.0, summary.available_combos)]
+		lines.append(line + " | Common " + top + (" (Beginner opponent, wider range)" if summary.get("loose", false) else ""))
 	return "\n".join(lines)
 
 ## Measured read accuracy against the shipped bots (tools/benchmarks/range_calibration.gd --publish).
@@ -242,5 +242,5 @@ static func calibration_text() -> String:
 	if not data is Dictionary: return ""
 	var parts: Array = []
 	for level in range(3):
-		parts.append("%s %.0f%%" % [["入门", "标准", "进阶"][level], data.levels[level].coverage50 * 100])
-	return "读牌实测：真实底牌落在“最可能的一半”里的比例（理想 50%）：" + " · ".join(parts) + "。只针对本游戏电脑，不代表真人。"
+		parts.append("%s %.0f%%" % [["Beginner", "Standard", "Advanced"][level], data.levels[level].coverage50 * 100])
+	return "Measured reads: share of real hole cards in the 'most likely half' (ideal 50%): " + " · ".join(parts) + ". Against this game's computer opponents only; not real players."

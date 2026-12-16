@@ -61,15 +61,15 @@ func build() -> void:
 	var overlay_heading = HBoxContainer.new()
 	self.add_child(overlay_heading)
 	overlay_heading.add_theme_constant_override("separation", 8)
-	var overlay_title = UI.label("教练分析", UI.SIZE_BODY, UI.GOLD)
+	var overlay_title = UI.label("Coach analysis", UI.SIZE_BODY, UI.GOLD)
 	overlay_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	overlay_heading.add_child(overlay_title)
-	detail_toggle = UI.button("详解", func():
+	detail_toggle = UI.button("Details", func():
 		expanded_details = not expanded_details
 		analysis_scroll.reset_scroll()
 		_render_details(), UI.INSET, 44)
 	overlay_heading.add_child(detail_toggle)
-	overlay_close = UI.outline("收起", func(): host._select_portrait_tab(false), 44)
+	overlay_close = UI.outline("Hide", func(): host._select_portrait_tab(false), 44)
 	overlay_heading.add_child(overlay_close)
 	coach_avatar = CoachAvatar.new()
 	coach_avatar.pressed.connect(host._toggle_coach)
@@ -90,7 +90,7 @@ func build() -> void:
 	teaching_toggle = UI.button("", _toggle_teaching)
 	teaching_toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	teaching_row.add_child(teaching_toggle)
-	analysis_next = UI.button("下个决策 ›", host.next_decision)
+	analysis_next = UI.button("Next decision ›", host.next_decision)
 	teaching_row.add_child(analysis_next)
 	event_label = UI.label("", 21, UI.GOLD)
 	event_label.custom_minimum_size = Vector2(294, 78)
@@ -108,11 +108,11 @@ func build() -> void:
 		card.custom_minimum_size = Vector2(48 if i < 2 else 43, 66)
 		context_cards.append(card)
 		context_row.add_child(card)
-	analyze_button = UI.button("分析这个决策", _analyze, UI.GREEN)
+	analyze_button = UI.button("Analyze this decision", _analyze, UI.GREEN)
 	right.add_child(analyze_button)
-	cancel_analysis = UI.button("停止计算", func(): job = null; analysis = {}; _render_details())
+	cancel_analysis = UI.button("Stop computing", func(): job = null; analysis = {}; _render_details())
 	right.add_child(cancel_analysis)
-	refine_button = UI.button("精细分析 · 每次最多 20 秒", _refine, UI.GREEN)
+	refine_button = UI.button("Fine analysis · up to 20 s", _refine, UI.GREEN)
 	right.add_child(refine_button)
 	analysis_summary = VBoxContainer.new()
 	analysis_summary.add_theme_constant_override("separation", 6)
@@ -133,7 +133,7 @@ func build() -> void:
 	teaching_toggle.custom_minimum_size.y = 44
 	for button in [teaching_toggle, detail_toggle, overlay_close]: button.add_theme_font_size_override("font_size", UI.SIZE_CAPTION + 1)
 	teaching_row.hide()
-	method_label = UI.label("范围推断 · 离线教学", 16, UI.MUTED)
+	method_label = UI.label("Range estimation · Offline coaching", 16, UI.MUTED)
 	method_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	analysis_summary.add_child(method_label)
 	reason_label = UI.label("", 19, UI.TEXT)
@@ -171,10 +171,10 @@ func build() -> void:
 	strategy_label = UI.label("", 18, UI.GOLD)
 	strategy_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	analysis_summary.add_child(strategy_label)
-	range_button = UI.button("展开对手范围 ▾", func():
+	range_button = UI.button("Show opponent range ▾", func():
 		if not analysis_scroll.can_activate(): return
 		range_box.visible = not range_box.visible
-		range_button.text = "收起对手范围 ▴" if range_box.visible else "展开对手范围 ▾")
+		range_button.text = "Hide opponent range ▴" if range_box.visible else "Show opponent range ▾")
 	right.add_child(range_button)
 	range_box = VBoxContainer.new()
 	range_box.add_theme_constant_override("separation", 10)
@@ -191,13 +191,13 @@ func build() -> void:
 	range_box.add_child(range_grid)
 	# Keep the selected probability outside the scrolling body, so inspecting
 	# lower rows never requires scrolling back past the grid (or changes layout).
-	range_selection = UI.label("轻点格子查看占比 · 滑动仅滚动", 17, UI.GOLD)
+	range_selection = UI.label("Tap a cell to see its share · Swipe only scrolls", 17, UI.GOLD)
 	range_selection.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	range_selection.custom_minimum_size.y = 48
 	range_selection.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	self.add_child(range_selection)
 	range_box.visibility_changed.connect(func(): range_selection.visible = range_box.visible)
-	var legend = UI.label("颜色越亮，单个组合权重越高。点击格子看概率。\n上三角同花，下三角不同花，对角线对子。\n位置与行动似然是经验模型，未经真实人群校准。", 16, UI.MUTED)
+	var legend = UI.label("Brighter cells have higher weight for that combo. Tap a cell to see its probability.\nUpper triangle suited, lower triangle offsuit, diagonal pairs.\nPosition and action likelihoods are heuristic models, not calibrated on real players.", 16, UI.MUTED)
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	range_box.add_child(legend)
 	range_box.hide()
@@ -217,8 +217,8 @@ func _render_details() -> void:
 	var enabled = teaching_enabled()
 	var fine_strategy: Dictionary = analysis.get("strategy", {})
 	refine_button.visible = enabled and host._hero_decision() and view.phase in ["turn", "river"] and job == null and (fine_strategy.get("supported", false) or fine_strategy.get("preparing", false)) and (fine_strategy.get("precision", 0) == 0 or fine_strategy.get("budget_limited", false))
-	refine_button.text = "继续精细计算 · 追加最多 20 秒" if refine_pending != null and refine_pending_key == Advisor.cache_key(view) else "精细%s分析 · 每次最多 20 秒" % ("转牌" if view.phase == "turn" else "河牌")
-	teaching_toggle.text = "教学" + (" · 开" if enabled else " · 关")
+	refine_button.text = "Continue fine solve · up to 20 s more" if refine_pending != null and refine_pending_key == Advisor.cache_key(view) else "Fine %s analysis · up to 20 s" % ("turn" if view.phase == "turn" else "river")
+	teaching_toggle.text = "Coaching" + (" · on" if enabled else " · off")
 	teaching_toggle.add_theme_stylebox_override("normal", UI.surface(UI.GREEN if enabled else Color("243a40"), 9, 12))
 	analysis_next.visible = not host.live_mode
 	analyze_button.visible = enabled and host._hero_decision() and analysis.is_empty() and job == null
@@ -227,29 +227,29 @@ func _render_details() -> void:
 	analysis_summary.visible = enabled and job == null and not analysis.is_empty() and not analysis.has("error")
 	recommendation.visible = analysis_summary.visible
 	detail_toggle.visible = analysis_summary.visible
-	detail_toggle.text = "简览" if expanded_details else "详解"
+	detail_toggle.text = "Summary" if expanded_details else "Details"
 	details.visible = not analysis_summary.visible or expanded_details
 	for extra in [method_label, equity_bar, metric_label, strategy_rows, strategy_label, odds_bar]: extra.hide()
 	range_button.visible = analysis_summary.visible and expanded_details
 	if not range_button.visible: range_box.hide()
 	if job != null:
-		details.text = job.progress_text() + "\n可随时停止、切换步骤或返回。"
+		details.text = job.progress_text() + "\nYou can stop, change steps, or go back at any time."
 		return
 	if enabled and not analysis.is_empty():
 		if analysis.has("error"):
 			details.text = analysis.error
 			return
 		var suggestion: String = host.ACTIONS[analysis.action]
-		if analysis.action == "raise": suggestion += "到 " + host._money(analysis.amount)
-		recommendation.text = "建议你" + suggestion
+		if analysis.action == "raise": suggestion += " to " + host._money(analysis.amount)
+		recommendation.text = "Suggested: " + suggestion
 		var teaching = Teaching.explain(view, analysis, host.use_bb)
 		reason_label.text = teaching.summary
 		if not host.live_mode: reason_label.text += _decision_feedback()
-		equity_label.text = "预计分池份额 %.1f%%" % (analysis.pot_equity * 100)
+		equity_label.text = "Estimated pot share %.1f%%" % (analysis.pot_equity * 100)
 		equity_bar.value = analysis.pot_equity * 100
-		comparison_label.text = "跟注 %s · 回本门槛 %.1f%%" % [host._money(analysis.cost), analysis.odds * 100] if analysis.cost > 0 else "现在可以免费过牌"
+		comparison_label.text = "Call %s · Break-even %.1f%%" % [host._money(analysis.cost), analysis.odds * 100] if analysis.cost > 0 else "You can check for free"
 		details.text = teaching.details + "\n\n" + Practice.reliability(analysis)
-		for heading in ["这手牌的处境", "需要注意什么", "换一种打法会怎样", "下一步怎么观察", "本手练习重点"]:
+		for heading in ["Situation of this hand", "What to notice", "What if you play another way", "Practice focus for this hand", "What to watch next"]:
 			details.text = details.text.replace(heading, "[b][color=#e5c17a]" + heading + "[/color][/b]")
 		var strategy: Dictionary = analysis.get("strategy", {})
 		method_label.visible = true
@@ -257,18 +257,18 @@ func _render_details() -> void:
 		strategy_rows.visible = expanded_details and strategy.get("supported", false)
 		strategy_label.visible = expanded_details
 		if strategy.get("supported", false):
-			strategy_label.text = "模型内可利用度 ε：%s / 目标 %s\n%s\n表中 EV 是当前牌力档位的未来净值，不是精确底牌的收益；未达目标时频率只供观察。" % [host._precise_money(strategy.exploitability), host._precise_money(strategy.tolerance), strategy.reason]
-		else: strategy_label.text = strategy.get("reason", "当前仅提供经验建议。")
+			strategy_label.text = "In-model exploitability ε: %s / target %s\n%s\nThe EVs in the table are future values for the current hand-strength tier, not exact hole-card payoffs; if the target is not met, frequencies are for observation only." % [host._precise_money(strategy.exploitability), host._precise_money(strategy.tolerance), strategy.reason]
+		else: strategy_label.text = strategy.get("reason", "Currently only heuristic advice is available.")
 		_render_strategy_rows(strategy)
 	elif view.phase == "complete":
-		var lines: Array = ["本手净变化（已扣投入）"]
+		var lines: Array = ["Net change this hand (after contributions)"]
 		for seat in view.seats:
 			var paid: int = view.result.payouts.get(seat.id, 0)
 			lines.append("%s  %s" % [seat.name, host._money(paid - int(view.result.contributions[seat.id]))])
 		for p in range(view.result.pots.size()):
 			var pot = view.result.pots[p]
-			lines.append("\n%s %s" % ["主池" if p == 0 else "边池 %d" % p, host._money(pot.amount)])
-			for id in pot.shares: lines.append("%s 分得 %s" % [view.seats[id].name, host._money(pot.shares[id])])
+			lines.append("\n%s %s" % ["Main pot" if p == 0 else "Side pot %d" % p, host._money(pot.amount)])
+			for id in pot.shares: lines.append("%s wins %s" % [view.seats[id].name, host._money(pot.shares[id])])
 		for id in view.result.ranks:
 			var rank = view.result.ranks[id]
 			var cards: Array = []
@@ -276,10 +276,10 @@ func _render_details() -> void:
 			lines.append("\n%s · %s\n%s" % [view.seats[id].name, rank.name, " ".join(cards)])
 		details.text = "\n".join(lines)
 	elif not enabled:
-		details.text = "教学已关闭。你仍可查看行动、回放和摊牌结果。上方开关仅影响当前教学模式，另一模式的设置独立保留。"
+		details.text = "Coaching is off. You can still view actions, replay, and showdown results. The toggle above affects only this mode; the other mode keeps its own setting."
 	else:
-		details.text = "先想一想：对手可能持有哪些牌？你的跟注门槛是多少？\n\n点击“分析这个决策”查看基于当时信息的胜率、操作建议与原因。" if host._hero_decision() else "逐步查看发牌与每次下注。点击“我的下个决策”可跳到你的操作之前，再计算建议。"
-		details.text += "\n\n回放在你的决策点自动暂停。公共牌只随步骤揭示，对手底牌仅在实际摊牌时显示。\n\n右上角可随时切换 BB / 筹码；1 BB = %d 筹码。" % view.big_blind
+		details.text = "Think first: what hands might opponents hold? What is your calling threshold?\n\nTap 'Analyze this decision' to see pot equity, advice, and reasons based on the information available at the time." if host._hero_decision() else "Step through the deal and each bet. Tap 'My next decision' to jump to before your action, then compute advice."
+		details.text += "\n\nReplay pauses automatically at your decision points. Community cards appear only as steps advance; opponents' hole cards show only at an actual showdown.\n\nUse the top-right toggle to switch BB / chips at any time; 1 BB = %d chips." % view.big_blind
 
 func _analyze() -> void:
 	if job != null: return
@@ -319,7 +319,7 @@ func _process(_delta: float) -> void:
 				if host.training_store != null:
 					var assessment = Feedback.compare(host.frames[host.index].view, analysis, e.action, int(e.to), host.use_bb)
 					host.training_store.remember_decision(History.hand_id(host.current_record), host.decision_points[n].point, host.decision_points[n].topic, note, assessment.scored, assessment.text)
-				if note in ["边缘决策", "不同选择"] and not label.contains(note): host.points_picker.set_item_text(n + 1, label + " · " + note)
+				if note in ["Close decision", "Different choice"] and not label.contains(note): host.points_picker.set_item_text(n + 1, label + " · " + note)
 		analyze_button.disabled = false
 	_render_details()
 
@@ -334,10 +334,10 @@ func _render_strategy_rows(strategy: Dictionary) -> void:
 		strategy_rows.remove_child(child)
 		child.queue_free()
 	if not strategy.get("supported", false): return
-	var rows: Array = [["可选打法", "参考比例", "模型 EV"]]
+	var rows: Array = [["Action", "Frequency", "Model EV"]]
 	for choice in strategy.frequencies:
 		var action_text: String = host.ACTIONS[choice.action]
-		if choice.action == "raise": action_text += "到 " + host._money(choice.amount)
+		if choice.action == "raise": action_text += " to " + host._money(choice.amount)
 		rows.append([action_text, "%.1f%%" % (choice.frequency * 100), host._precise_money(choice.ev)])
 	for i in range(rows.size()):
 		var row = HBoxContainer.new()
@@ -357,9 +357,9 @@ func _decision_feedback() -> String:
 		var event: Dictionary = host.frames[i].event
 		if event.get("kind", "") == "action" and event.get("seat", -1) == 0:
 			var actual: String = host.ACTIONS.get(event.action, event.action)
-			if event.action == "raise": actual += "到 " + host._money(event.to)
+			if event.action == "raise": actual += " to " + host._money(event.to)
 			var compared = Feedback.compare(host.frames[host.index].view, analysis, event.action, int(event.to), host.use_bb)
-			return "\n\n当时选择：" + actual + " · " + compared.label + "\n" + compared.text
+			return "\n\nActual choice: " + actual + " · " + compared.label + "\n" + compared.text
 		if host.frames[i].decision: break
 	return ""
 
@@ -390,15 +390,15 @@ func _select_range(value: int) -> void:
 	var item = analysis.ranges[value]
 	range_picker.select(value)
 	range_grid.set_range(item.classes, item.class_counts)
-	range_selection.text = "%s · 轻点格子查看占比\n滑动仅滚动，不改变选择" % host.frames[host.index].view.seats[item.seat].name
+	range_selection.text = "%s · Tap a cell to see its share\nSwipe only scrolls, does not change selection" % host.frames[host.index].view.seats[item.seat].name
 	var candidates: Array = []
 	for candidate in item.top.slice(0, 3): candidates.append(candidate.hand)
-	range_note.text = "已观察到 %d 次行动，候选手牌中包括 %s。\n这是当时可能持牌的估计，不是对手实际底牌。" % [item.actions, "、".join(candidates)]
+	range_note.text = "%d actions observed; likely hands include %s.\nThis estimates possible holdings at the time, not the opponent's actual hole cards." % [item.actions, ", ".join(candidates)]
 
 func _range_hand_selected(hand: String, mass: float) -> void:
 	if range_picker.selected < 0 or range_picker.selected >= analysis.get("ranges", []).size(): return
 	var item = analysis.ranges[range_picker.selected]
-	range_selection.text = "%s · %s · %.2f%%\n手牌类别占比，不是胜率 · s 同花 / o 不同花" % [host.frames[host.index].view.seats[item.seat].name, hand, mass * 100]
+	range_selection.text = "%s · %s · %.2f%%\nShare of hand class, not win rate · s suited / o offsuit" % [host.frames[host.index].view.seats[item.seat].name, hand, mass * 100]
 
 
 func open_comparison(versions: Array, selected: int, bb: bool) -> void:
@@ -410,7 +410,7 @@ func open_comparison(versions: Array, selected: int, bb: bool) -> void:
 	comparison_index = selected
 	host.title.text = chosen[selected].label
 	host.comparison_button.show()
-	host.comparison_button.text = "切换到" + chosen[1 - selected].label
+	host.comparison_button.text = "Switch to " + chosen[1 - selected].label
 
 func _refine() -> void:
 	if not host._hero_decision() or not teaching_enabled() or job != null: return

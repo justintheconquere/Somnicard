@@ -75,7 +75,7 @@ static func position(state_view: Dictionary, seat_id: int) -> String:
 		if seat.in_hand: funded.append(seat.id)
 	var button = int(state_view.get("button", 0))
 	var start = funded.find(button)
-	if start < 0 or seat_id not in funded: return "未知位置"
+	if start < 0 or seat_id not in funded: return "Unknown position"
 	var offset = (funded.find(seat_id) - start + funded.size()) % funded.size()
 	if offset == 0: return "BTN/SB" if funded.size() == 2 else "BTN"
 	if funded.size() == 2: return "BB"

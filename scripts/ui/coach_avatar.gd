@@ -10,7 +10,7 @@ var thinking: bool = false:
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(72, 78)
-	tooltip_text = "打开 / 收起牌桌教练"
+	tooltip_text = "Open / close table coach"
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	text = ""
@@ -26,4 +26,4 @@ func _draw() -> void:
 	var height = 44.0
 	var width = height * source.size.x / source.size.y
 	draw_texture_rect_region(texture, Rect2(at - Vector2(width / 2, height / 2 + 2), Vector2(width, height)), source)
-	draw_string(get_theme_default_font(), Vector2(at.x - 16, 76), "教练", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("e9d7af"))
+	draw_string(get_theme_default_font(), Vector2(at.x - 16, 76), "Coach", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("e9d7af"))

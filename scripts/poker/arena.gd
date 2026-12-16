@@ -10,7 +10,7 @@ var data: Dictionary = {}
 var game
 var bots: Array = []
 var running = false
-var status = "尚未评测"
+var status = "Not evaluated yet"
 var subject = 0
 var voluntary = false
 var raised = false
@@ -23,14 +23,14 @@ static func schedule(blocks: int, counts: Array = [2, 4, 6], depths: Array = [50
 	for block in range(blocks):
 		for depth in depths:
 			for count in counts:
-				for rotation in range(count): out.append({"block": block, "depth": depth, "count": count, "rotation": rotation, "group": "%d人/%dBB" % [count, depth]})
+				for rotation in range(count): out.append({"block": block, "depth": depth, "count": count, "rotation": rotation, "group": "%dP/%dBB" % [count, depth]})
 	return out
 
 func start(params: Dictionary) -> void:
 	pause()
 	var clean = {"level": clampi(int(params.get("level", 1)), 0, 2), "style": clampi(int(params.get("style", 0)), 0, 2), "blocks": clampi(int(params.get("blocks", 16)), 2, 1024), "seed": int(params.get("seed", 11102601)), "counts": params.get("counts", [2, 4, 6]), "depths": params.get("depths", [50, 100, 200])}
 	if not clean.counts is Array or not clean.depths is Array or not clean.counts.all(func(n): return n in [2, 4, 6]) or not clean.depths.all(func(n): return n in [50, 100, 200]):
-		status = "评测配置无效"; changed.emit(); return
+		status = "Invalid evaluation settings"; changed.emit(); return
 	data = {"schema": VERSION, "params": clean, "cursor": 0, "results": {}, "behavior": {}, "latencies": [], "decisions": 0, "valid_decisions": 0}
 	plan = schedule(clean.blocks, clean.counts, clean.depths)
 	game = null
@@ -39,13 +39,13 @@ func start(params: Dictionary) -> void:
 func resume() -> void:
 	if data.is_empty(): return
 	running = true
-	status = "评测进行中"
+	status = "Evaluation running"
 	changed.emit()
 
 func pause() -> void:
 	running = false
 	if not data.is_empty():
-		status = "已暂停 · 可继续"
+		status = "Paused · Can continue"
 		_save()
 	changed.emit()
 
@@ -56,7 +56,7 @@ func _save() -> void:
 		data["hand"] = {"record": game.record_state(), "rng": bots.map(func(b): return str(b.rng.state)), "subject": subject, "vpip": voluntary, "pfr": raised, "bets": post_bets, "calls": post_calls}
 	if History.save(data, path.get_file(), path.get_base_dir()) != OK:
 		running = false
-		status = "评测保存失败，当前结果保留在内存中。"
+		status = "Evaluation save failed; current results stay in memory."
 
 func load_saved() -> bool:
 	if not FileAccess.file_exists(path): return false
@@ -125,7 +125,7 @@ func load_saved() -> bool:
 		raised = data.hand.get("pfr", false) == true
 		post_bets = int(data.hand.get("bets", 0))
 		post_calls = int(data.hand.get("calls", 0))
-	status = "已恢复上次评测 · 点击继续"
+	status = "Last evaluation restored · Tap resume"
 	changed.emit()
 	return true
 
@@ -148,10 +148,10 @@ func _process(_delta: float) -> void:
 func tick() -> void:
 	if not running: return
 	if data.cursor >= plan.size():
-		running = false; status = "本组评测已完成"; _save(); changed.emit(); return
+		running = false; status = "This evaluation set is complete"; _save(); changed.emit(); return
 	if game == null: _build_game()
 	if game.phase == "complete": _finish_hand(); return
-	if game.events.size() > 500: pause(); status = "行动数异常，评测暂停"; changed.emit(); return
+	if game.events.size() > 500: pause(); status = "Abnormal action count; evaluation paused"; changed.emit(); return
 	var start_ms = Time.get_ticks_msec()
 	var move = bots[game.actor].choose(game.view_for(game.actor))
 	if game.actor == subject:
@@ -168,11 +168,11 @@ func _apply(move: Dictionary) -> void:
 			post_bets += int(move.action == "raise")
 			post_calls += int(move.action == "call")
 	var error = game.act(game.actor, move.action, int(move.get("amount", 0)))
-	if error != "": pause(); status = "规则校验失败：" + error; changed.emit()
+	if error != "": pause(); status = "Rule check failed: " + error; changed.emit()
 
 func _finish_hand() -> void:
 	var task: Dictionary = plan[int(data.cursor)]
-	if game.chip_total() != int(task.count * task.depth * 10): pause(); status = "筹码校验失败"; return
+	if game.chip_total() != int(task.count * task.depth * 10): pause(); status = "Chip check failed"; return
 	if not data.results.has(task.group): data.results[task.group] = {}
 	var block_key = str(task.block)
 	if not data.results[task.group].has(block_key): data.results[task.group][block_key] = {"net": 0.0, "hands": 0}
@@ -196,7 +196,7 @@ func report() -> Dictionary:
 	out["completed"] = data.cursor == plan.size()
 	for group in data.results:
 		var values: Array = []
-		var count = int(str(group).split("人")[0])
+		var count = int(str(group).split("P")[0])
 		for b in data.results[group].values():
 			# Only complete seat rotations enter the confidence calculation.
 			if b.hands == count: values.append(100.0 * b.net / b.hands)

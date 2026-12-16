@@ -12,11 +12,11 @@ var status: Label
 func _ready() -> void:
 	super._ready()
 	starred = CheckButton.new()
-	starred.text = "收藏这手牌"
+	starred.text = "Favorite this hand"
 	starred.custom_minimum_size.y = 48
 	content.add_child(starred)
 	pending = CheckButton.new()
-	pending.text = "加入待复习"
+	pending.text = "Add to review"
 	pending.custom_minimum_size.y = 48
 	content.add_child(pending)
 	var grid = GridContainer.new()
@@ -30,13 +30,13 @@ func _ready() -> void:
 		grid.add_child(b)
 	note = TextEdit.new()
 	note.custom_minimum_size.y = 140
-	note.placeholder_text = "当时为什么犹豫？下次想观察什么？（最多 2000 字）"
+	note.placeholder_text = "Why were you unsure? What do you want to watch next time? (up to 2000 characters)"
 	note.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	content.add_child(note)
 	status = UI.label("", 16, UI.MUTED)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(status)
-	content.add_child(UI.button("保存标记与备注", _save, UI.GREEN))
+	content.add_child(UI.button("Save marks and notes", _save, UI.GREEN))
 
 func edit(value, id: String) -> void:
 	store = value
@@ -47,11 +47,11 @@ func edit(value, id: String) -> void:
 	note.text = m.note
 	for tag in tags: tags[tag].button_pressed = tag in m.tags
 	status.text = "ID " + id
-	open("收藏与备注")
+	open("Favorites and notes")
 
 func _save() -> void:
 	if note.text.length() > 2000:
-		status.text = "备注最多 2000 字，请缩短后保存。"
+		status.text = "Notes can be up to 2000 characters. Shorten it and save again."
 		return
 	var m = store.mark(hand)
 	m.star = starred.button_pressed

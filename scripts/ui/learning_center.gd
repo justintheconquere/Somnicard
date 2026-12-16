@@ -31,9 +31,9 @@ func _ready() -> void:
 	margin.add_child(column)
 	var header = HBoxContainer.new()
 	column.add_child(header)
-	back_button = UI.outline("‹ 返回", back_action)
+	back_button = UI.outline("‹ Back", back_action)
 	header.add_child(back_button)
-	title = UI.label("学习路线", 28, UI.GOLD)
+	title = UI.label("Learning Path", 28, UI.GOLD)
 	header.add_child(title)
 	subtitle = UI.label("", 18, UI.MUTED)
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -65,15 +65,15 @@ func _overview() -> void:
 	lesson = -1
 	review_queue.clear()
 	UI.clear(body)
-	title.text = "学习路线"
+	title.text = "Learning Path"
 	var progress = Academy.progress(store.data)
-	subtitle.text = "按自己的节奏学，随时返回牌桌。"
+	subtitle.text = "Learn at your own pace and return to the table anytime."
 	var pending = Academy.missed(store.data)
-	body.add_child(UI.stat_row([["%d/%d" % [progress.lessons, Academy.LESSONS.size()], "已学完的课"], ["%d/%d" % [progress.questions, Academy.question_ids().size()], "掌握的知识点", UI.GOLD], [str(pending.size()), "待复习错题", UI.DANGER if not pending.is_empty() else UI.TEXT]]))
-	_text("从看懂一手牌，到讲清一个决定。", 25)
-	_text("每课几个局面，先选择，再看理由。学习进度保存在本机，也包含在学习记录备份中。", 17, UI.MUTED)
+	body.add_child(UI.stat_row([["%d/%d" % [progress.lessons, Academy.LESSONS.size()], "Lessons completed"], ["%d/%d" % [progress.questions, Academy.question_ids().size()], "Concepts mastered", UI.GOLD], [str(pending.size()), "Missed to review", UI.DANGER if not pending.is_empty() else UI.TEXT]]))
+	_text("From reading a hand to explaining a decision.", 25)
+	_text("Each lesson has a few spots: choose first, then read why. Progress is saved on this device and included in learning backups.", 17, UI.MUTED)
 	if not pending.is_empty():
-		body.add_child(UI.entry("错题复习 · %d 题" % pending.size(), "把做错的题再做一遍，答对后移出", func():
+		body.add_child(UI.entry("Review mistakes · %d" % pending.size(), "Try missed questions again; each leaves the list when answered right", func():
 			if scroll.can_activate(): start_review(), "review-mistakes"))
 	for i in range(Academy.LESSONS.size()):
 		var course = Academy.LESSONS[i]
@@ -81,10 +81,10 @@ func _overview() -> void:
 		for q in range(course.questions.size()):
 			if store.data.get("academy", {}).get(course.id + ":" + str(q), {}).get("correct", false): correct += 1
 		var finished = correct == course.questions.size()
-		var button = UI.entry("%02d  %s" % [i + 1, course.title], ("已完成 · " if finished else "%d / %d · " % [correct, course.questions.size()]) + course.subtitle, func():
+		var button = UI.entry("%02d  %s" % [i + 1, course.title], ("Done · " if finished else "%d / %d · " % [correct, course.questions.size()]) + course.subtitle, func():
 			if scroll.can_activate(): start_lesson(i), "lesson-done" if finished else "lesson")
 		body.add_child(button)
-	next_button.text = "进入主题训练" if progress.lessons == Academy.LESSONS.size() else "继续学习 · " + Academy.LESSONS[progress.next].title
+	next_button.text = "Go to topic training" if progress.lessons == Academy.LESSONS.size() else "Continue · " + Academy.LESSONS[progress.next].title
 	next_button.disabled = false
 	scroll.reset_scroll()
 
@@ -119,9 +119,9 @@ func _render_question() -> void:
 	question_attempted = false
 	var course = Academy.LESSONS[lesson]
 	var item = course.questions[question]
-	title.text = "错题复习" if not review_queue.is_empty() else course.title
-	subtitle.text = "第 %d / %d 个局面 · %s" % [review_cursor + 1, review_queue.size(), course.title] if not review_queue.is_empty() else "第 %d / %d 个局面 · %s" % [question + 1, course.questions.size(), course.subtitle]
-	_text("先想一想", 17, UI.GOLD)
+	title.text = "Review mistakes" if not review_queue.is_empty() else course.title
+	subtitle.text = "Spot %d / %d · %s" % [review_cursor + 1, review_queue.size(), course.title] if not review_queue.is_empty() else "Spot %d / %d · %s" % [question + 1, course.questions.size(), course.subtitle]
+	_text("Think first", 17, UI.GOLD)
 	_text(item.prompt, 25)
 	for i in range(item.choices.size()):
 		var button = UI.button(["A", "B", "C"][i] + "   " + item.choices[i], func():
@@ -130,9 +130,9 @@ func _render_question() -> void:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		body.add_child(button)
 		answer_buttons.append(button)
-	feedback = _text("选好后会显示具体理由。", 19, UI.MUTED)
-	if not review_queue.is_empty(): next_button.text = "下一题" if review_cursor < review_queue.size() - 1 else "完成复习"
-	else: next_button.text = "下一题" if question < course.questions.size() - 1 else "完成本课"
+	feedback = _text("Pick an answer to see the full reasoning.", 19, UI.MUTED)
+	if not review_queue.is_empty(): next_button.text = "Next question" if review_cursor < review_queue.size() - 1 else "Finish review"
+	else: next_button.text = "Next question" if question < course.questions.size() - 1 else "Finish lesson"
 	next_button.disabled = true
 	scroll.reset_scroll()
 
@@ -142,8 +142,8 @@ func choose(index: int) -> void:
 	if result.has("error"): return
 	question_attempted = true
 	answered = result.correct
-	feedback.text = ("判断正确\n\n" if result.correct else "换个角度想一想\n\n") + result.reason
-	if not result.saved: feedback.text += "\n\n进度暂未写入磁盘：" + store.error
+	feedback.text = ("Correct\n\n" if result.correct else "Think again from another angle\n\n") + result.reason
+	if not result.saved: feedback.text += "\n\nProgress was not saved to disk: " + store.error
 	feedback.add_theme_color_override("font_color", UI.TEXT if result.correct else UI.GOLD)
 	for i in range(answer_buttons.size()):
 		answer_buttons[i].disabled = result.correct or i == index
@@ -154,7 +154,7 @@ func choose(index: int) -> void:
 func _next() -> void:
 	if lesson < 0:
 		var progress = Academy.progress(store.data)
-		if progress.lessons == Academy.LESSONS.size(): practice_requested.emit("翻前入池")
+		if progress.lessons == Academy.LESSONS.size(): practice_requested.emit("Preflop entry")
 		else: start_lesson(progress.next)
 	elif answered:
 		if not review_queue.is_empty():
@@ -168,15 +168,15 @@ func _next() -> void:
 		else:
 			var topic: String = Academy.LESSONS[lesson].topic
 			UI.clear(body)
-			title.text = "这一课，掌握了"
-			subtitle.text = "%s · %d 个知识点已完成" % [Academy.LESSONS[lesson].title, Academy.LESSONS[lesson].questions.size()]
-			_text("把理解带到真实决定里。", 27, UI.GOLD)
-			_text("下一步可以做一组「%s」练习：先选择操作，再查看教练建议。结果可能有模型误差，重点是说清自己的理由。" % topic)
-			body.add_child(UI.button("练习 · " + topic, func():
+			title.text = "Lesson complete"
+			subtitle.text = "%s · %d concepts completed" % [Academy.LESSONS[lesson].title, Academy.LESSONS[lesson].questions.size()]
+			_text("Take this understanding into real decisions.", 27, UI.GOLD)
+			_text("Next, try a '%s' practice set: choose an action first, then see the coach's advice. Results may have model error; the goal is to explain your reasoning." % topic)
+			body.add_child(UI.button("Practice · " + topic, func():
 				if scroll.can_activate(): practice_requested.emit(topic), UI.GREEN, 66))
-			body.add_child(UI.outline("返回学习路线", _overview, 60))
+			body.add_child(UI.outline("Back to Learning Path", _overview, 60))
 			next_button.disabled = true
-			next_button.text = "本课已完成"
+			next_button.text = "Lesson complete"
 			scroll.reset_scroll()
 
 func back_action() -> void:

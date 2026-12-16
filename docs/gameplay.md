@@ -1,117 +1,117 @@
-# 从第一手牌理解代码
+# Understanding the code from the first hand
 
-## 一手牌怎么走
+## How a hand plays out
 
-`start_hand()` 先确定庄家和盲注位置，洗牌，再绕桌逐张发两轮底牌。双人桌的庄家兼小盲，翻牌前先行动；翻牌后由大盲先行动。每个街道发公共牌前烧一张牌。
+`start_hand()` first sets the dealer and blind positions, shuffles the deck, then deals two rounds of hole cards one by one around the table. In a heads-up game the dealer is also the small blind and acts first preflop; after the flop the big blind acts first. Each street burns one card before dealing community cards.
 
-`act()` 接收座位、操作和加注总额，先检查是否轮到该玩家、操作是否有效，再扣筹码。每个仍能行动的玩家都回应后，才进入下一街道；不能仅靠“投入相同”判断结束，否则会漏掉大盲的加注机会。
+`act()` takes a seat, an action, and a total raise amount, first checks that it is that player's turn and that the action is valid, then deducts chips. The next street starts only after every player who can still act has responded; the end of a betting round cannot be judged by "contributions are equal" alone, or the big blind's chance to raise would be missed.
 
-四个下注阶段依次为翻牌前、翻牌（三张）、转牌（一张）、河牌（一张）。一人未弃牌时直接结算；至少两人仍在且河牌结束时摊牌。全押后若再无可争夺的新下注，就自动发完剩余公共牌。
+The four betting rounds are preflop, flop (three cards), turn (one card), and river (one card). When only one player has not folded, the hand settles immediately; when at least two players remain at the end of the river, there is a showdown. After an all-in, if no new bet can be contested, the remaining community cards are dealt automatically.
 
-## 三种筹码数为什么要分开
+## Why the three chip amounts are kept separate
 
-每个座位都保留 `stack`（剩余筹码）、`street_bet`（本轮投入）和 `total_bet`（整手投入）。
+Each seat keeps `stack` (remaining chips), `street_bet` (chips put in on this street), and `total_bet` (chips put in during the whole hand).
 
-例如小盲已投入 5，点击“加注到 30”时再扣 25。翻牌后 `street_bet` 清零，整手投入仍然留在 `total_bet`，供最后分池使用。每次合法操作后，桌上所有剩余筹码加底池都应该等于开局筹码总和。
+For example, if the small blind has already put in 5, clicking "Raise to 30" deducts 25 more. After the flop `street_bet` resets to zero, while the whole-hand contribution stays in `total_bet` for the final pot split. After every legal action, all remaining stacks on the table plus the pot should equal the total chips at the start.
 
-## 最小加注和短码全押
+## Minimum raise and short-stack all-in
 
-盲注 5/10 时，第一次最小加注到 20。如果某人加注到 30，加注幅度为 20，下一次最少加到 50，而不是机械地翻倍到 60。
+With blinds of 5/10, the first minimum raise is to 20. If someone raises to 30, the raise increment is 20, so the next minimum raise is to 50, not mechanically doubling to 60.
 
-筹码不够最小幅度时可以全押，但不足额的加注不会自动恢复已经行动过的玩家的加注权。多人桌连续出现几个短码全押时，程序按该玩家上次行动后的累计增量判断是否重新开放加注。
+When a player has too few chips for the minimum increment they can go all-in, but an incomplete raise does not automatically reopen raising for players who have already acted. When several short-stack all-ins happen in a row at a multi-player table, the program uses the cumulative increase since that player's last action to decide whether raising reopens.
 
-## 主池、边池与平局
+## Main pot, side pots, and ties
 
-假设三人分别全押 50、100、200，最后一位超出 100 的部分无人跟注，会退回 100。主池为 50 × 3 = 150，三人都有资格争夺；边池为 50 × 2 = 100，只由后两人争夺。
+Suppose three players go all-in for 50, 100, and 200. The part of the last player's bet above 100 is uncalled and returns 100. The main pot is 50 × 3 = 150, contested by all three; the side pot is 50 × 2 = 100, contested only by the last two.
 
-弃牌者投入仍在底池，但失去赢取资格。程序会合并争夺者完全相同的投入层，避免把弃牌筹码误拆为多个分池。平局分别平分每个实际底池，多出的整数筹码按庄家左侧开始的座位顺序发给平局者。
+Chips put in by players who fold stay in the pot, but those players lose eligibility to win. The program merges contribution layers with identical contenders, so folded chips are not mistakenly split into multiple pots. Ties split each actual pot separately, and leftover whole chips are awarded to tied players in seat order starting to the left of the dealer.
 
-`evaluator.gd` 穷举七张牌中的 21 种五张组合，比较牌型及踢脚。A2345 按 5 高顺子处理；可完全使用五张公共牌；花色不打破平局。
+`evaluator.gd` enumerates all 21 five-card combinations from seven cards and compares hand type and kickers. A2345 counts as a 5-high straight; all five community cards may be used; suits never break ties.
 
-下注、双人行动顺序及分池参照 [Poker TDA 官方规则](https://www.pokertda.com/view-poker-tda-rules/)。本项目是自动发牌的离线练习桌，不模拟真人赛事中的错发牌、裁判判罚、换桌或完整锦标赛盲注管理。
+Betting, heads-up action order, and pot splitting follow the official [Poker TDA rules](https://www.pokertda.com/view-poker-tda-rules/). This project is an offline practice table with automatic dealing; it does not simulate misdeals, floor rulings, table changes, or full tournament blind management from live events.
 
-## 电脑为什么看不到你的牌
+## Why the computer cannot see your cards
 
-电脑只接收 `view_for(自己的座位)` 生成的深拷贝：自己的底牌、公共牌、公开筹码和操作，以及合法操作集合。该视图没有未来牌堆、烧牌或对手底牌，也无法通过修改它改变真实游戏状态。
+The computer only receives a deep copy produced by `view_for(own seat)`: its own hole cards, the community cards, public chips and actions, and the set of legal actions. That view has no future deck, burn cards, or opponent hole cards, and modifying it cannot change the real game state.
 
-电脑策略根据起手牌或已成牌型以及跟注压力粗略决策，加入少量随机性。它不是求解器。1.0 的“建议”入口另外提供随机范围下的胜率估算和启发式操作建议，规则讲解保留在“更多 → 本手行动记录”；两者均不宣称最优策略。
+Computer strategy makes rough decisions based on the starting hand or made hand type and the calling pressure, with a little randomness. It is not a solver. The 1.0 "Advice" entry separately provides win-rate estimation against random ranges and heuristic action advice, and rule explanations stay under "More → Hand action log"; neither claims to be an optimal strategy.
 
-## 记录与复盘
+## Records and review
 
-每次行动以事件保存。完整一手结束后，JSON 写入 `user://hands`，包含初始筹码、盲注、庄家、起始牌堆、事件和结算。测试从磁盘读回 JSON，依次重放操作，并比对结算结果。
+Every action is saved as an event. After a complete hand ends, JSON is written to `user://hands`, containing starting stacks, blinds, dealer, starting deck, events, and settlement. Tests read the JSON back from disk, replay the actions in order, and compare the settlement result.
 
-JSON 会把数字解析成浮点数，加载边界需要把牌编号、座位和金额转换回整数。当前测试覆盖这个过程。完整牌堆仅用于牌后记录，不通过电脑信息接口提供。
+JSON parses numbers as floats, so the loading boundary must convert card IDs, seats, and amounts back to integers. Current tests cover this process. The complete deck is only for post-hand records and is not exposed through the computer's information interface.
 
-1.0 复盘界面可以从开始逐步重放，也可以按街道或自己的决策点跳转。建议重新生成该时刻的信息白名单，不能利用后续发出的牌或最终胜负。详细实现见 [复盘与建议设计](review.md)。
+The 1.0 review screen can replay step by step from the start, or jump by street or to your own decision points. Advice is regenerated from the information whitelist at that moment; it cannot use cards dealt later or the final result. For details see [Review and advice design](review.md).
 
-## 2–6 人选桌与布局
+## 2–6 player table setup and layout
 
-从 2.2.0 起每桌最多 6 人（`Table.MAX_SEATS`），求解、开局表、评测和布局都只针对 2–6 人。这是破坏性修改：旧版的 7–9 人进行中牌桌无法恢复，7–9 人的历史记录不再读取。规则层用座位数组，行动循环跳过弃牌、全押和空座位；测试覆盖 2–6 人随机规则模拟和 2、4、6 人电脑连续牌局。
+From 2.2.0 each table seats at most 6 players (`Table.MAX_SEATS`); solvers, opening charts, evaluation, and layout all target 2–6 players only. This is a breaking change: in-progress 7–9 player tables from older versions cannot be restored, and 7–9 player history is no longer read. The rules layer uses a seat array, and the action loop skips folded, all-in, and empty seats; tests cover random rules simulations for 2–6 players and consecutive hands against 2, 4, and 6 computer players.
 
-新建牌桌页并排列出 2–6 人，均包含你自己。可以选择每人 15、50、100、200 BB 的初始筹码；15 BB 用来练短筹码的全押或弃牌。重启后可恢复上次牌桌，已有完整历史不受新开桌影响。
+The new table page lists 2–6 players side by side, all including you. You can choose 15, 50, 100, or 200 BB starting stacks for each player; 15 BB is for practicing short-stack push-or-fold. After a restart the previous table can be restored, and existing complete history is not affected by starting a new table.
 
-你固定在下方，其余座位沿牌桌按顺序排列。金色边框是行动者，绿色边框是赢家，弃牌或出局座位变暗。底牌到摊牌时才公开；红桃和方块用浅红色，黑桃和梅花用浅色。紧凑座位里用 T 表示 10。较宽视口自动放大座位文字与面板。
+You are fixed at the bottom, and the other seats are arranged in order around the table. A gold border marks the actor, a green border marks the winner, and folded or eliminated seats are dimmed. Hole cards are revealed only at showdown; hearts and diamonds use light red, spades and clubs use light color. Compact seats use T for 10. Wider viewports automatically enlarge seat text and panels.
 
-游戏中点击“换桌”会暂停电脑定时器，修改人数并不立即影响当前桌。点击“返回原桌”继续原手，点击“重置筹码，开始…人桌”才创建新桌。被替换的未完成牌局不作为完整记录保存。已完成的历史记录保留。
+Clicking "Change table" in the game pauses the computer timer; changing the player count does not immediately affect the current table. Click "Return to table" to continue the current hand; only clicking "Reset chips and start a N-handed table" creates a new table. The replaced incomplete hand is not saved as a complete record. Completed history records are kept.
 
-每个电脑有独立的随机状态，轮流采用均衡、稳健、积极的倾向，策略会考虑当前未弃牌人数，但仍属于简单规则策略。
+Each computer has its own random state, rotates through balanced, steady, and positive tendencies, and its strategy considers the current number of players who have not folded, but it is still a simple rule-based strategy.
 
-当前多人连续牌局采用移动庄家并跳过空座位的简化练习规则；缩减到双人时防止上一手的大盲重复下大盲。若要做多人锦标赛，需要另行实现死庄、淘汰衔接和盲注升级规则，不应宣称当前已是完整比赛管理器。
+The current multi-player consecutive-hand practice uses simplified rules that move the dealer and skip empty seats; when shrinking to heads-up, the previous hand's big blind is prevented from posting the big blind twice in a row. A multi-player tournament would need separate dead-button, elimination transition, and blind-increase rules; the current version should not be claimed to be a full tournament manager.
 
-## 下注快捷操作
+## Betting shortcuts
 
-- “更多”菜单底部的“筹码 / BB”切换整桌、记录及输入的显示单位，真实筹码仍按整数保存。盲注固定 5/10，因此 2.5 BB = 25 筹码。切换不会改变已选金额。
-- 牌桌上的加注按钮直接写出最少加到多少；点开后是下注面板。轮到你时，操作区上方会先写出你正在回应的行动（例如“小夏 加注到 3 BB，轮到你行动”）。
-- 翻牌前的“最小”、2.5 / 3 / 4 BB，翻牌后的 ⅓ / ½ / ⅔ 池、满池，以及 −1 BB / +1 BB 与滑条都只选金额，之后还需点击下注/加注按钮。翻牌后金额下方会显示约占底池的比例。
-- 底池比例按跟注后的底池计算加注幅度。例如底池 100，当前下注为 20、你需要跟 20，半池加注到 20 + (100 + 20) × 0.5 = 80。
-- 所有档位会限制到合法范围；小于最小加注则提高到最小值，超出筹码则限制为全押。界面同时显示本轮总额与还需投入的筹码。加注权未重新开放时，快捷按钮也会禁用。
-- 本桌最小筹码是 1，BB 输入可精确到 0.1 BB。系统同步 SpinBox 的数值与显示文字，避免快速切换单位时重新读取旧金额。
+- "Chips / BB" at the bottom of the "More" menu switches the display unit for the whole table, records, and input; actual chips are still stored as integers. Blinds are fixed at 5/10, so 2.5 BB = 25 chips. Switching does not change an already selected amount.
+- The raise button on the table directly shows the minimum raise-to amount; tapping it opens the bet panel. When it is your turn, the action area above first states the action you are responding to (for example, "Xiaoxia raised to 3 BB, your turn").
+- Preflop "Min", 2.5 / 3 / 4 BB, postflop ⅓ / ½ / ⅔ pot, full pot, and −1 BB / +1 BB with the slider only select an amount; you still need to tap the Bet/Raise button afterwards. Postflop, the approximate share of the pot is shown below the amount.
+- Pot fractions compute the raise increment based on the pot after calling. For example, with a pot of 100, a current bet of 20, and 20 to call, a half-pot raise is to 20 + (100 + 20) × 0.5 = 80.
+- All presets are clamped to the legal range; values below the minimum raise are raised to the minimum, and values above the stack are capped at all-in. The interface shows both the total for this street and the chips still to put in. Shortcut buttons are also disabled when raising has not reopened.
+- The minimum chip on this table is 1, and BB input can be precise to 0.1 BB. The system syncs the SpinBox value and display text to avoid reading back a stale amount when switching units quickly.
 
-可以暂停牌局、选慢速/标准/快速电脑节奏，或开启“弃牌后快进”。下一手始终由你主动点击，便于先看结算。你输光或全桌只剩一人有筹码时，可按所选初始深度“补码重开本桌”。
+You can pause the hand, choose slow/standard/fast computer pace, or turn on "Fast-forward after fold". The next hand always starts when you tap, so you can look at the settlement first. When you are out of chips or only one player at the table has chips left, you can use "Rebuy and restart table" at the selected starting depth.
 
-1.1 将速度、弃牌快进和显示偏好集中到“设置”。先编辑草稿，点击“应用设置”后才更新牌桌；取消或返回键会丢弃修改。切换单位前保留输入框中刚输入的金额。偏好以临时文件加重命名的方式保存，旧设置自动获得新增选项的默认值。
+1.1 moves speed, fold fast-forward, and display preferences into "Settings". Edit a draft first; the table updates only after tapping "Apply settings". Cancel or Back discards changes. An amount just typed in the input box is kept before switching units. Preferences are saved with a temp file plus rename, and old settings automatically get defaults for new options.
 
-全押保护默认开启，覆盖全押按钮、跟注耗尽筹码和加注至全部筹码三条入口。确认页展示额外投入与本轮总额；取消不修改牌局。重开牌桌始终确认，取消换桌也会取消临时人数/筹码深度。快捷键和电脑定时器在最上层页面打开时被统一阻断。
+All-in protection is on by default and covers three entry points: the all-in button, calling with your whole stack, and raising to your whole stack. The confirmation page shows the extra contribution and this street's total; Cancel leaves the hand unchanged. Restarting the table always asks for confirmation, and cancelling a table change also cancels temporary player count / stack depth. Keyboard shortcuts and computer timers are uniformly blocked while the topmost page is open.
 
-手机和电脑均为竖屏，从“更多 → 本手行动记录”查看讲解与记录。桌面快捷键为 F 弃牌、空格过牌/跟注、R 聚焦金额、P 暂停，在金额输入框内打字不会触发这些操作。
+Both phone and computer use portrait orientation; view explanations and records under "More → Hand action log". Desktop shortcuts are F fold, Space check/call, R focus amount, P pause; typing in the amount input box does not trigger them.
 
-桌型、筹码深度、显示单位和电脑速度保存在 `user://preferences.cfg`，下一次启动时复用。用户可随时在选桌面板调整。
+Table type, stack depth, display unit, and computer speed are saved in `user://preferences.cfg` and reused on the next launch. You can adjust them at any time in the table setup panel.
 
-## 测试
+## Tests
 
-运行 `tools/check.ps1`：资源导入、规则用例与 270 手模拟、原有 UI 集成、2–6 人选桌和电脑对战集成、完整牌局启动检查。多人 UI 测试运行 24 手，检查座位不重叠、不覆盖公共牌、筹码守恒、BB/筹码转换、底池快捷按钮、暂停、取消换桌和真实电脑定时器。测试同时覆盖 JSON 保存与重放。
+Run `tools/check.ps1`: resource import, rules cases and 270-hand simulation, original UI integration, 2–6 player table setup and computer play integration, and a full-hand launch check. The multi-player UI test runs 24 hands and checks that seats do not overlap, do not cover community cards, chip conservation, BB/chip conversion, pot shortcut buttons, pause, cancelling a table change, and real computer timers. Tests also cover JSON saving and replay.
 
-截图工具参数：`-- --capture-test --players=9 --capture-state=flop`，或 `--capture-state=complete`。`--lobby` 捕获选桌页；手机和电脑默认使用相同的竖屏布局。输出在 `.local/`，可配合 Godot 的 `--resolution 1600x720` 检查宽窗口下居中的竖屏区域。Android 真机测试仍需要连接并授权设备。
-
-
-## 1.2 手机竖屏
-
-Android 默认竖屏。底部“加注”先打开面板，再选择 BB / 筹码和下注档位，点加注或全押才行动。收起与返回都不提交。
-
-“更多”包含设置、换桌、历史、行动记录；多人桌可点座位看详情。完整历史牌局在竖屏以卡片呈现，点开即可复盘。复盘的牌桌与分析分为两个页签，保留当前步骤。电脑可用 `tools/run.ps1` 体验。真机验收暂缓。
+Screenshot tool arguments: `-- --capture-test --players=9 --capture-state=flop`, or `--capture-state=complete`. `--lobby` captures the table setup page; phone and computer use the same portrait layout by default. Output goes to `.local/`; combine with Godot's `--resolution 1600x720` to check the centered portrait area in a wide window. Android device tests still need a connected and authorized device.
 
 
-## 1.2.1 统一方向
+## 1.2 Phone portrait
 
-只维护竖屏交互。电脑默认 450×850，无需启动参数；放大窗口保留居中的竖屏游戏区域。所有弹层、设置与复盘都在这个区域内，调整窗口不关闭加注面板、不提交金额、不重置牌局或复盘步骤。方向切换按钮和仅用于横屏的侧栏开关已移除。
+Android is portrait by default. The bottom "Raise" button first opens a panel; choose BB / chips and a bet preset, then tap Raise or All-in to act. Collapsing and Back never submit.
 
-## 逐个配置电脑（1.6.0）
+"More" contains Settings, Change table, History, and Action log; on multi-player tables you can tap a seat to see details. Complete hand history is shown as cards in portrait; tap one to review it. The review table and analysis are two tabs that keep the current step. On computer you can try it with `tools/run.ps1`. Device acceptance is deferred.
 
-开桌页进入“对手 / 设置”，先点电脑座位，再分别选择“决策能力”和“行动风格”。“跟随默认难度”的座位会随对局页默认难度一起改变；指定入门、标准或进阶的座位保持独立。三个风格为均衡、偏被动、偏激进，激进不表示更强。多人桌可以混合配置，单独指定的座位在换人数后仍保留。
 
-对局中点电脑座位 → 配置这位对手，也可从更多 → 设置 → 对手进入。应用后从下一次电脑决策生效，取消丢弃草稿。牌局历史记录配置变化点；从历史决策重打时使用当时的配置。当前桌和训练进度保存配置，恢复默认难度继承关系不会丢失。旧版没有配置元数据的历史使用当前设置。
+## 1.2.1 Unified orientation
 
-“查看实测牌力与适用范围”包含本版本固定评测结果。BB/100 是平均每 100 手赚取的大盲数；95% 区间跨过 0 时，不能判定该对比有稳定优势。这些数据只来自注明的电脑阵容，不代表真人桌胜率。
+Only portrait interaction is maintained. On computer the default is 450×850 with no launch arguments; a larger window keeps the centered portrait game area. All overlays, settings, and reviews live in that area; resizing the window does not close the raise panel, submit an amount, or reset the hand or review step. The orientation toggle button and the landscape-only sidebar toggle have been removed.
 
-## 训练室（2.1.2）
+## Per-opponent setup (1.6.0)
 
-训练室由三部分组成：`scripts/ui/training.gd` 只负责外框和返回；`training_hub.gd` 是首页（开始按钮、四个主题掌握度、本组总结、练习记录）；`training_case.gd` 负责单题流程（作答 → 分析 → 结论卡 → 下一题，或用自己的选择打完这手）。
+From the table setup page open "Opponents / Settings", tap a computer seat first, then choose "Decision skill" and "Action style" separately. Seats set to "Follow default difficulty" change with the in-game default difficulty; seats assigned Beginner, Standard, or Advanced stay independent. The three styles are Balanced, Passive-leaning, and Aggressive-leaning; aggressive does not mean stronger. Multi-player tables can mix configurations, and individually assigned seats are kept after changing the player count.
 
-挑题、评级和复习都是 `scripts/poker/training_store.gd` 里的纯函数，只从已有的作答记录推算，不增加存储字段：
+During a hand, tap a computer seat → Configure this opponent; you can also enter from More → Settings → Opponents. Changes take effect from the next computer decision; Cancel discards the draft. Hand history records configuration change points; replaying from a historical decision uses the configuration at that time. The current table and training progress save configs, and restoring the default-difficulty inheritance relationship is not lost. Old history without config metadata uses the current settings.
 
-- `grade()`：把教练比较结果归为好的选择（与建议一致、参考混合打法）、可以接受（边缘决策、低频选择、金额不同）、偏离建议（不同选择）；下注尺寸不在求解范围时不评分。
-- `review_due()`：出现过偏离的局面会在之后的练习中再出现；连续两次不偏离、且第二次在不同日期，才移出复习。
-- `pick()`：每组最多先放两道到期复习题，再放没练过的局面（自己的牌局优先于内置局面，掌握度低的主题优先），最后补最久没练的局面。传入主题时只在该主题内挑选。
-- `topic_name()`：把旧名称“加注尺度、跟注犹豫、诈唬判断”归入新的四个主题。
+"View measured strength and scope" contains the fixed evaluation results for this version. BB/100 is the average big blinds won per 100 hands; when the 95% interval crosses 0, the comparison cannot be judged to have a stable edge. These data come only from the stated computer lineups and do not represent win rates against real players.
 
-打完这手固定用 `Practice` 的 sampled 模式重新发未知牌，结果单独存为分支，不进入真实对局历史。测试见 `tests/training_test.gd`。
+## Training Room (2.1.2)
+
+The Training Room has three parts: `scripts/ui/training.gd` only handles the frame and back navigation; `training_hub.gd` is the home page (start button, mastery for the four topics, set summary, practice records); `training_case.gd` handles the single-question flow (answer → analysis → result card → next question, or finish the hand with your own choice).
+
+Question selection, grading, and review are all pure functions in `scripts/poker/training_store.gd`, derived only from existing answer records without adding storage fields:
+
+- `grade()`: groups coach comparison results into good choices (Matches advice, Matches mixed strategy), acceptable (Close decision, low-frequency choice, different size), and deviations from advice (Different choice); bet sizes outside the solved range are left unscored.
+- `review_due()`: spots where you deviated appear again in later practice; they leave the review queue only after two consecutive non-deviating answers on different dates.
+- `pick()`: each set places up to two due review questions first, then unseen spots (your own hands before built-in spots, low-mastery topics first), and fills the rest with the spots not practiced for the longest time. When a topic is passed, it selects only within that topic.
+- `topic_name()`: maps the old names "Raise sizing, Call hesitation, Bluff judgment" to the four current topics.
+
+Finishing the hand always uses `Practice`'s sampled mode to re-deal unknown cards; the result is stored separately as a branch and does not enter real hand history. Tests are in `tests/training_test.gd`.

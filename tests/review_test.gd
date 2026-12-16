@@ -206,7 +206,7 @@ func _ui_tests(fixture: Dictionary) -> void:
 	ui.review.analysis_view._analyze()
 	ui.review.seek(ui.review.frames.size() - 1)
 	verify(ui.review.analysis_view.job == null and ui.review.analysis_view.analysis.is_empty(), "seek cancels stale analysis")
-	verify(ui.review.frames[ui.review.index].view.phase == "complete" and ui.review.analysis_view.details.text.contains("本手净变化"), "settlement summary includes net result")
+	verify(ui.review.frames[ui.review.index].view.phase == "complete" and ui.review.analysis_view.details.text.contains("Net change this hand"), "settlement summary includes net result")
 	ui.review._jump_street(1)
 	verify(ui.review.frames[ui.review.index].view.phase == "flop", "street jump")
 	ui.review.seek(0)

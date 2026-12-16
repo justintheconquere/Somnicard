@@ -16,7 +16,7 @@ const Hub = preload("res://scripts/ui/training_hub.gd")
 const Bot = preload("res://scripts/poker/local_bot.gd")
 const TableView = preload("res://scripts/ui/table_view.gd")
 const Scroll = preload("res://scripts/ui/touch_scroll.gd")
-const ACTIONS = {"fold": "弃牌", "call": "跟注", "check": "过牌", "raise": "加到"}
+const ACTIONS = {"fold": "Fold", "call": "Call", "check": "Check", "raise": "Raise to"}
 var host
 var case_profiles: Array = []
 var table_view
@@ -79,14 +79,14 @@ func build() -> void:
 	body_scroll.add_child(body)
 	sizing = VBoxContainer.new()
 	body.add_child(sizing)
-	sizing.add_child(host._label("加到（本轮总投入）", 16))
+	sizing.add_child(host._label("Raise to (round total)", 16))
 	amount = SpinBox.new()
 	amount.custom_minimum_size.y = 48
 	amount.value_changed.connect(func(_value): if sizing.visible: _render_case())
 	sizing.add_child(amount)
 	var quick = HBoxContainer.new()
 	sizing.add_child(quick)
-	for choice in [["最小", 0.0], ["半池", 0.5], ["满池", 1.0], ["全押", -1.0]]:
+	for choice in [["Min", 0.0], ["Half pot", 0.5], ["Pot", 1.0], ["All-in", -1.0]]:
 		var button = UI.button(choice[0], _quick.bind(choice[1]))
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		quick.add_child(button)
@@ -110,22 +110,22 @@ func build() -> void:
 	card.add_child(detail)
 	feedback = host._label("", 18, UI.GOLD)
 	body.add_child(feedback)
-	pause_button = UI.button("暂停", func(): branch_paused = not branch_paused; _persist(); _render_case())
+	pause_button = UI.button("Pause", func(): branch_paused = not branch_paused; _persist(); _render_case())
 	body.add_child(pause_button)
-	branch_button = _link("用这个选择打完这手 ›", begin_branch)
+	branch_button = _link("Play out this hand with this choice ›", begin_branch)
 	body.add_child(branch_button)
-	branch_review_button = _link("回放并对比原牌局 ›", func(): host._review_branch(branch_id))
+	branch_review_button = _link("Replay and compare with the original ›", func(): host._review_branch(branch_id))
 	body.add_child(branch_review_button)
 	action_row = HBoxContainer.new()
 	add_child(action_row)
-	fold = UI.outline("弃牌", submit.bind("fold"))
-	call = UI.button("过牌", submit.bind("check_call"), UI.ACTION_CALL)
-	raise = UI.button("加注", _press_raise, UI.ACTION_RAISE)
+	fold = UI.outline("Fold", submit.bind("fold"))
+	call = UI.button("Check", submit.bind("check_call"), UI.ACTION_CALL)
+	raise = UI.button("Raise", _press_raise, UI.ACTION_RAISE)
 	for b in [fold, call, raise]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size.y = 56
 		action_row.add_child(b)
-	next_button = UI.button("下一题", next_case, UI.GREEN, 56)
+	next_button = UI.button("Next question", next_case, UI.GREEN, 56)
 	add_child(next_button)
 
 func _link(text: String, action: Callable) -> Button:
@@ -169,7 +169,7 @@ func _load_case(saved: Dictionary = {}) -> void:
 		game.seats[id]["style"] = bots[id].style_name()
 	host.show()
 	host.hub_scroll.hide()
-	host.close_button.text = "‹ 训练室"
+	host.close_button.text = "‹ Training Room"
 	show()
 	amount.value = 0
 	_sync_amount()
@@ -189,11 +189,11 @@ func _load_case(saved: Dictionary = {}) -> void:
 func resume_set() -> void:
 	var saved: Dictionary = host.store.data.session
 	if not saved.get("queue") is Array or saved.queue.is_empty() or not History._integer(saved.get("cursor"), 0, saved.queue.size() - 1):
-		host.status.text = "没有可恢复的练习。"
+		host.status.text = "No practice set to resume."
 		return
 	for c in saved.queue:
 		if not c is Dictionary or not c.get("record") is Dictionary or not History._integer(c.get("point"), 0, 1000) or History.replay(c.record).has("error"):
-			host.status.text = "练习进度校验失败；可以重新开始一组。"
+			host.status.text = "Practice progress check failed; you can start a new set."
 			return
 	queue = saved.queue.duplicate(true)
 	cursor = int(saved.cursor)
@@ -207,7 +207,7 @@ func _sync_amount() -> void:
 	amount.min_value = minf(l.min_raise_to, l.max_raise_to) / divisor
 	amount.max_value = l.max_raise_to / divisor
 	amount.step = 1.0 / divisor
-	amount.suffix = "BB" if host.use_bb else "筹码"
+	amount.suffix = "BB" if host.use_bb else "chips"
 	amount.get_line_edit().virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER_DECIMAL if host.use_bb else LineEdit.KEYBOARD_TYPE_NUMBER
 	amount.value = amount.min_value
 
@@ -258,7 +258,7 @@ func submit(action: String) -> void:
 func begin_branch() -> void:
 	if answer.is_empty() or job != null or playing or builder != null: return
 	builder = Practice.new(current.record, int(current.point), "sampled")
-	host.status.text = "正在发未知牌…"
+	host.status.text = "Dealing unknown cards…"
 	_render_case()
 
 func _after_action() -> void:
@@ -291,17 +291,17 @@ func _persist() -> void:
 
 func _situation(view: Dictionary) -> String:
 	var money = func(value): return UI.money(int(value), view.big_blind, host.use_bb)
-	var street = {"preflop": "翻牌前", "flop": "翻牌", "turn": "转牌", "river": "河牌"}.get(view.phase, "")
-	var facing = "需跟注 %s" % money.call(view.legal.call_amount) if view.legal.get("call_amount", 0) > 0 else "没人下注，轮到你"
-	return "%d 人桌 · 你在 %s · %s · 底池 %s · %s" % [view.seats.size(), Ranges.position(view, 0), street, money.call(view.pot), facing]
+	var street = {"preflop": "Preflop", "flop": "Flop", "turn": "Turn", "river": "River"}.get(view.phase, "")
+	var facing = "Facing %s to call" % money.call(view.legal.call_amount) if view.legal.get("call_amount", 0) > 0 else "No bet yet, your turn"
+	return "%d-handed · You are %s · %s · Pot %s · %s" % [view.seats.size(), Ranges.position(view, 0), street, money.call(view.pot), facing]
 
 func _key_numbers(compared: Dictionary, use_bb: bool) -> Array:
-	var figures: Array = [["%.0f%%" % (analysis.pot_equity * 100), "你的分池份额", UI.GOLD]]
-	if analysis.cost > 0: figures.append(["%.0f%%" % (analysis.odds * 100), "跟注门槛"])
+	var figures: Array = [["%.0f%%" % (analysis.pot_equity * 100), "Your pot share", UI.GOLD]]
+	if analysis.cost > 0: figures.append(["%.0f%%" % (analysis.odds * 100), "Call threshold"])
 	var blind: float = decision_view.big_blind
 	var value = func(chips: float): return ("%.2f BB" % (chips / blind)) if use_bb else ("%.0f" % chips)
-	if compared.has("loss"): figures.append([value.call(compared.loss), "比模型最优少", UI.DANGER if compared.loss > blind * 0.05 else UI.TEXT])
-	elif analysis.cost > 0: figures.append([("+" if analysis.call_ev >= 0 else "") + value.call(analysis.call_ev), "跟注估计净值", UI.SUCCESS if analysis.call_ev >= 0 else UI.DANGER])
+	if compared.has("loss"): figures.append([value.call(compared.loss), "Behind model best by", UI.DANGER if compared.loss > blind * 0.05 else UI.TEXT])
+	elif analysis.cost > 0: figures.append([("+" if analysis.call_ev >= 0 else "") + value.call(analysis.call_ev), "Est. call net value", UI.SUCCESS if analysis.call_ev >= 0 else UI.DANGER])
 	return figures
 
 func _action_text(action: String, value: int) -> String:
@@ -323,41 +323,41 @@ func _render_case() -> void:
 	action_row.visible = can_act
 	sizing.visible = can_act and sizing_open and l.get("raise", false)
 	raise.disabled = not l.get("raise", false)
-	raise.text = "确认加到 %s" % UI.money(roundi(amount.value * (game.big_blind if use_bb else 1)), game.big_blind, use_bb) if sizing.visible else "加注"
-	call.text = "过牌" if l.get("check", false) else "跟注 " + UI.money(l.get("call_amount", 0), game.big_blind, use_bb)
+	raise.text = "Confirm raise to %s" % UI.money(roundi(amount.value * (game.big_blind if use_bb else 1)), game.big_blind, use_bb) if sizing.visible else "Raise"
+	call.text = "Check" if l.get("check", false) else "Call " + UI.money(l.get("call_amount", 0), game.big_blind, use_bb)
 	result_card.visible = answered and not playing
 	branch_button.visible = answered and not playing and builder == null and not analysis.is_empty()
 	branch_review_button.visible = playing and game.phase == "complete" and not branch_id.is_empty()
 	pause_button.visible = playing and game.phase != "complete"
-	pause_button.text = "继续" if branch_paused else "暂停"
+	pause_button.text = "Resume" if branch_paused else "Pause"
 	next_button.visible = answered and not can_act
 	next_button.disabled = job != null or builder != null
-	next_button.text = "完成本组" if cursor + 1 == queue.size() else "下一题"
+	next_button.text = "Finish set" if cursor + 1 == queue.size() else "Next question"
 	feedback.visible = playing or builder != null
-	if builder != null: feedback.text = "正在发未知牌…"
+	if builder != null: feedback.text = "Dealing unknown cards…"
 	elif playing and game.phase != "complete":
-		feedback.text = "已暂停" if branch_paused else "轮到你继续行动" if game.actor == 0 else "电脑思考中…"
+		feedback.text = "Paused" if branch_paused else "Your turn to act" if game.actor == 0 else "Computer thinking…"
 	elif playing:
 		var net: int = game.seats[0].stack - int(current.record.starting_stacks[0])
 		var r = current.record.result
 		var original_net: int = int(r.payouts.get("0", r.payouts.get(0, 0))) - int(r.contributions[0])
-		feedback.text = "这手打完 · 净变化 %s（原牌局 %s）\n未知牌重新发过，这只是一次样本，不代表哪种打法长期更好。" % [UI.money(net, game.big_blind, use_bb), UI.money(original_net, game.big_blind, use_bb)]
+		feedback.text = "Hand finished · Net %s (original hand %s)\nUnknown cards were re-dealt, so this is one sample and does not show which play is better long-term." % [UI.money(net, game.big_blind, use_bb), UI.money(original_net, game.big_blind, use_bb)]
 	UI.clear(numbers)
 	if job != null:
-		grade_label.text = "正在分析…"
+		grade_label.text = "Analyzing…"
 		grade_label.add_theme_color_override("font_color", UI.GOLD)
-		compare_label.text = "你：" + _action_text(answer.action, int(answer.amount))
-		detail.text = "只根据当时已知的信息计算。"
+		compare_label.text = "You: " + _action_text(answer.action, int(answer.amount))
+		detail.text = "Computed from the information known at the time only."
 	elif not analysis.is_empty():
 		var compared = Feedback.compare(decision_view, analysis, answer.action, int(answer.amount), use_bb)
 		var g = Hub.GRADES[Store.grade(compared.label)]
 		grade_label.text = "%s %s" % [g[0], g[1]]
 		grade_label.add_theme_color_override("font_color", g[2])
-		compare_label.text = "%s\n你：%s    建议：%s" % [compared.label, _action_text(answer.action, int(answer.amount)), _action_text(analysis.action, int(analysis.amount))]
+		compare_label.text = "%s\nYou: %s    Advice: %s" % [compared.label, _action_text(answer.action, int(answer.amount)), _action_text(analysis.action, int(analysis.amount))]
 		numbers.add_child(UI.stat_row(_key_numbers(compared, use_bb)))
 		var words = Teaching.explain(decision_view, analysis, use_bb)
 		var plain = func(text): return str(text).replace("[", "[lb]")
-		detail.text = "[b][color=#e5c17a]为什么[/color][/b]\n%s\n\n%s\n\n[b][color=#e5c17a]详细理由[/color][/b]\n%s" % [plain.call(words.summary), plain.call(compared.text), plain.call(words.details)] + "\n\n[color=#a4b9b4]%s · 不同选择值得讨论，不等于已确认的错误。[/color]" % plain.call(words.status)
+		detail.text = "[b][color=#e5c17a]Why[/color][/b]\n%s\n\n%s\n\n[b][color=#e5c17a]Full reasoning[/color][/b]\n%s" % [plain.call(words.summary), plain.call(compared.text), plain.call(words.details)] + "\n\n[color=#a4b9b4]%s · Different choices are worth discussing; they are not confirmed mistakes.[/color]" % plain.call(words.status)
 	host.status.text = host.store.error
 
 func _process(delta: float) -> void:

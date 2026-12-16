@@ -29,9 +29,9 @@ func _ready() -> void:
 	for p in pages: stage.add_child(p)
 	dots = UI.label("", 20, UI.GOLD, true)
 	column.add_child(dots)
-	next_button = UI.primary("下一步", advance)
+	next_button = UI.primary("Next", advance)
 	column.add_child(next_button)
-	skip_button = UI.secondary("跳过", finish)
+	skip_button = UI.secondary("Skip", finish)
 	column.add_child(skip_button)
 	hide()
 
@@ -49,11 +49,11 @@ func _page(art: String, heading: String, text: String) -> VBoxContainer:
 	return box
 
 func _welcome() -> VBoxContainer:
-	return _page("res://assets/art/home-hero.png", "你的私人扑克练习室", "和电脑对手打德州扑克，随时暂停。\n完全离线，使用虚拟筹码，记录只存在你的手机里。")
+	return _page("res://assets/art/home-hero.png", "Your private poker practice room", "Play Texas Hold'em against computer opponents and pause anytime.\nFully offline with virtual chips; records stay on your phone.")
 
 func _paths() -> VBoxContainer:
-	var box = _page("", "从哪里开始？", "按你现在的情况选一个，之后随时可以换。")
-	for spec in [["learn", "刚接触德州", "学习路线：12 课，每课 5 个局面，先选再看理由"], ["settings-table", "已经会玩", "开始新局：2–6 人，对手强度可以调"], ["train", "想打得更好", "训练室：每组 5 题，先作答，再看评级和理由"]]:
+	var box = _page("", "Where should you start?", "Pick what fits you now; you can change it anytime.")
+	for spec in [["learn", "New to Hold'em", "Learning Path: 12 lessons, 5 spots each; answer first, then see why"], ["settings-table", "Know the rules", "Start new hand: 2–6 players, adjustable opponent skill"], ["train", "Want to improve", "Training Room: 5 questions per set; answer, then see rating and why"]]:
 		var card = UI.card("inset")
 		var row = HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
@@ -71,7 +71,7 @@ func _paths() -> VBoxContainer:
 	return box
 
 func _coach() -> VBoxContainer:
-	return _page("res://assets/art/coach.png", "牌桌上的教练", "轮到你时，点右下角的教练，看建议和理由。\n先自己想一想再看，更容易发现差别。\n打完一手，还可以点“复盘本手”回看关键决定。")
+	return _page("res://assets/art/coach.png", "The table coach", "On your turn, tap the coach at the bottom right to see advice and reasons.\nDecide first, then compare.\nAfter a hand, tap 'Review hand' to revisit key decisions.")
 
 ## True on a fresh install only. Existing players (any saved hand or preferences) are marked as done.
 static func needed(history_directory: String) -> bool:
@@ -112,5 +112,5 @@ func _render() -> void:
 	var marks: Array = []
 	for i in range(pages.size()): marks.append("●" if i == page else "○")
 	dots.text = "  ".join(marks)
-	next_button.text = "开始使用" if page == pages.size() - 1 else "下一步"
+	next_button.text = "Get started" if page == pages.size() - 1 else "Next"
 	skip_button.visible = page < pages.size() - 1

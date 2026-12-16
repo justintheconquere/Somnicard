@@ -15,7 +15,7 @@ func _init(random_seed: int = -1, personality: int = 0, level: int = 1) -> void:
 	else: rng.seed = random_seed
 
 func style_name() -> String:
-	return ["均衡", "稳健", "积极"][style]
+	return ["Balanced", "Steady", "Aggressive"][style]
 
 func choose(view: Dictionary) -> Dictionary:
 	var legal = view.legal

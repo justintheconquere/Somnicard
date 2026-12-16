@@ -69,11 +69,11 @@ func build() -> void:
 	var paging = HBoxContainer.new()
 	paging.add_theme_constant_override("separation", 14)
 	self.add_child(paging)
-	previous_page = UI.button("上一页", func(): page -= 1; list_offset = 0; _fill_history())
-	next_page = UI.button("下一页", func(): page += 1; list_offset = 0; _fill_history())
+	previous_page = UI.button("Previous page", func(): page -= 1; list_offset = 0; _fill_history())
+	next_page = UI.button("Next page", func(): page += 1; list_offset = 0; _fill_history())
 	paging.add_child(previous_page)
 	paging.add_child(next_page)
-	open_button = UI.button("打开选中牌局", func():
+	open_button = UI.button("Open selected hand", func():
 		if not history_list.get_selected_items().is_empty(): host._open_entry(history_list.get_selected_items()[0]), UI.GREEN)
 	open_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	paging.add_child(open_button)
@@ -93,7 +93,7 @@ func show_history() -> void:
 	host.units.show()
 	self.show()
 	host.replay_page.hide()
-	host.title.text = "历史牌局"
+	host.title.text = "Hand history"
 	host.portrait_tabs.hide()
 	all_filenames = History.files(history_directory)
 	history_catalog.clear()
@@ -111,14 +111,14 @@ func _fill_history() -> void:
 	entries.clear()
 	previous_page.disabled = page == 0
 	next_page.disabled = (page + 1) * PAGE_SIZE >= filenames.size()
-	history_status.text = "暂无历史牌局。完成一手后会自动保存；换桌和重启应用后仍可复盘。" if filenames.is_empty() else "共 %d 手 · 第 %d / %d 页 · 选中牌局后打开；损坏的文件不会影响其他记录。" % [filenames.size(), page + 1, ceili(float(filenames.size()) / PAGE_SIZE)]
+	history_status.text = "No hand history yet. Each finished hand is saved automatically and can be reviewed after changing tables or restarting." if filenames.is_empty() else "%d hands · Page %d / %d · Select a hand to open it; corrupt files do not affect other records." % [filenames.size(), page + 1, ceili(float(filenames.size()) / PAGE_SIZE)]
 	for i in range(page * PAGE_SIZE, mini((page + 1) * PAGE_SIZE, filenames.size())):
 		var loaded = History.read_record(history_directory.path_join(filenames[i]))
 		entries.append(loaded)
 		var label: String = filenames[i]
 		if loaded.has("record"):
 			label = _record_label(loaded.record, filenames[i])
-		else: label += "  · 无法读取"
+		else: label += "  · Unreadable"
 		history_list.add_item(label)
 		var entry_index = entries.size() - 1
 		var card = _history_card(loaded.get("record", {}), label, func():
@@ -130,8 +130,8 @@ func _fill_history() -> void:
 	history_restore_generation += 1
 	_restore_history_offset.call_deferred(history_restore_generation, list_offset)
 	if history_list.item_count > 0: history_list.select(mini(selected, history_list.item_count - 1))
-	if not filenames.is_empty(): history_status.text = "找到 %d / %d 手 · 第 %d / %d 页" % [filenames.size(), all_filenames.size(), page + 1, ceili(float(filenames.size()) / PAGE_SIZE)]
-	elif not all_filenames.is_empty(): history_status.text = "没有符合条件的牌局。可清空搜索或重置筛选。"
+	if not filenames.is_empty(): history_status.text = "%d / %d hands · Page %d / %d" % [filenames.size(), all_filenames.size(), page + 1, ceili(float(filenames.size()) / PAGE_SIZE)]
+	elif not all_filenames.is_empty(): history_status.text = "No hands match. Clear the search or reset the filters."
 
 func _restore_history_offset(generation: int, target: int) -> void:
 	# The scrollbar range settles only after the rebuilt card containers have laid out.
@@ -175,19 +175,19 @@ func _history_card(record: Dictionary, label: String, callback: Callable) -> But
 	row.add_child(lines)
 	var parts = label.split("\n")
 	var players = record.get("starting_stacks", []).size() if record.get("starting_stacks") is Array else 0
-	var heading = UI.label(("%d 人桌 · " % players if players > 0 else "") + ("第 %d 手" % int(record.hand) if History._integer(record.get("hand"), 1, 100000000) else "牌局"), UI.SIZE_BODY, UI.TEXT)
+	var heading = UI.label(("%d-handed · " % players if players > 0 else "") + ("Hand %d" % int(record.hand) if History._integer(record.get("hand"), 1, 100000000) else "Hand"), UI.SIZE_BODY, UI.TEXT)
 	lines.add_child(heading)
 	var detail = [_short_date(str(record.get("saved_at", parts[0] if parts.size() > 0 else "")))]
-	if record.get("events") is Array and record.events.any(func(e): return e is Dictionary and e.get("kind") == "finish" and e.get("showdown") == true): detail.append("摊牌")
+	if record.get("events") is Array and record.events.any(func(e): return e is Dictionary and e.get("kind") == "finish" and e.get("showdown") == true): detail.append("Showdown")
 	if host.training_store != null and not record.is_empty():
 		var m = host.training_store.mark(History.hand_id(record))
-		if m.star: detail.append("★ 收藏")
-		if m.pending: detail.append("待复习")
-	if record.is_empty(): detail = ["无法读取"]
+		if m.star: detail.append("★ Favorite")
+		if m.pending: detail.append("To review")
+	if record.is_empty(): detail = ["Unreadable"]
 	lines.add_child(UI.label(" · ".join(detail.filter(func(d): return not d.is_empty())), UI.SIZE_CAPTION, UI.MUTED))
 	var net_text = ""
 	for part in parts:
-		if part.begins_with("净变化 "): net_text = part.trim_prefix("净变化 ")
+		if part.begins_with("Net "): net_text = part.trim_prefix("Net ")
 	if not net_text.is_empty():
 		var tint = UI.SUCCESS if net_text.begins_with("+") else UI.TEXT if net_text.begins_with("0") else UI.DANGER
 		var result = UI.label(net_text, UI.SIZE_HEADING, tint)
@@ -201,16 +201,16 @@ func _pass(node: Control) -> void:
 	for child in node.get_children():
 		if child is Control: child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-## "2026-11-02 23:34:38" → "今天 23:34" or "11-02 23:34".
+## "2026-11-02 23:34:38" -> "Today 23:34" or "11-02 23:34".
 func _short_date(stamp: String) -> String:
 	if stamp.length() < 16 or not stamp.substr(0, 4).is_valid_int(): return stamp.left(16)
 	var day = stamp.left(10)
 	var clock = stamp.substr(11, 5)
-	if day == Time.get_date_string_from_system(): return "今天 " + clock
+	if day == Time.get_date_string_from_system(): return "Today " + clock
 	return stamp.substr(5, 5) + " " + clock
 
 func _record_label(record: Dictionary, filename: String) -> String:
-	if not record.get("starting_stacks") is Array: return filename + " · 格式待校验"
+	if not record.get("starting_stacks") is Array: return filename + " · Format to verify"
 	var date: String = str(record.get("saved_at", "")).left(30)
 	if date.is_empty():
 		var stamp = filename.get_slice("-", 0)
@@ -218,18 +218,18 @@ func _record_label(record: Dictionary, filename: String) -> String:
 			date = Time.get_datetime_string_from_unix_time(int(stamp) + int(Time.get_time_zone_from_system().bias) * 60).replace("T", " ")
 		else: date = filename.left(35)
 	var hand_text: String = str(int(record.hand)) if History._integer(record.get("hand"), 1, 100000000) else "?"
-	var label = "%s%s%d 人桌 · 第 %s 手" % [date, "\n" if host.portrait else "    ·    ", record.starting_stacks.size(), hand_text]
+	var label = "%s%s%d-handed · Hand %s" % [date, "\n" if host.portrait else "    ·    ", record.starting_stacks.size(), hand_text]
 	var result = record.get("result")
 	if result is Dictionary and result.get("payouts") is Dictionary and result.get("contributions") is Array and not result.contributions.is_empty():
 		var paid = result.payouts.get("0", result.payouts.get(0))
 		var contributed = result.contributions[0]
 		if History._integer(paid, 0, 900000000) and History._integer(contributed, 0, 100000000) and History._integer(record.get("big_blind"), 1, 1000000):
 			var net: int = int(paid) - int(contributed)
-			label += ("\n净变化 " if host.portrait else "    ·    净变化 ") + ("+" if net > 0 else "") + UI.money(net, int(record.big_blind), host.use_bb)
+			label += ("\nNet " if host.portrait else "    ·    Net ") + ("+" if net > 0 else "") + UI.money(net, int(record.big_blind), host.use_bb)
 	label += ("\n" if host.portrait else " · ") + "ID " + History.hand_id(record)
 	if host.training_store != null:
 		var m = host.training_store.mark(History.hand_id(record))
-		if m.star or m.pending: label += " · " + ("★ 收藏 " if m.star else "") + ("待复习" if m.pending else "")
+		if m.star or m.pending: label += " · " + ("★ Favorite " if m.star else "") + ("To review" if m.pending else "")
 	return label
 
 func _build_history_filters() -> void:
@@ -238,12 +238,12 @@ func _build_history_filters() -> void:
 	self.add_child(row)
 	self.move_child(row, 0)
 	search = LineEdit.new()
-	search.placeholder_text = "搜索牌局 ID 或日期"
+	search.placeholder_text = "Search hand ID or date"
 	search.clear_button_enabled = true
 	search.custom_minimum_size.y = 48
 	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(search)
-	filter_button = UI.outline("筛选", func(): filter_sheet.open("筛选牌局"))
+	filter_button = UI.outline("Filter", func(): filter_sheet.open("Filter hands"))
 	row.add_child(filter_button)
 	# The active conditions in one line under the search box, with a one-tap clear.
 	active_row = HBoxContainer.new()
@@ -254,7 +254,7 @@ func _build_history_filters() -> void:
 	active_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	active_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	active_row.add_child(active_label)
-	active_row.add_child(UI.link("清除", _reset_history_filters))
+	active_row.add_child(UI.link("Clear", _reset_history_filters))
 	active_row.hide()
 	filter_sheet = preload("res://scripts/ui/sheet.gd").new()
 	filter_sheet.preferred_height = 760
@@ -262,16 +262,16 @@ func _build_history_filters() -> void:
 	filter_panel = VBoxContainer.new()
 	filter_panel.add_theme_constant_override("separation", 6)
 	filter_sheet.content.add_child(filter_panel)
-	# Short labels: each group is a row of chips, "全部" first.
+	# Short labels: each group is a row of chips, "All" first.
 	var labels = {
-		"players": ["人数", ["全部", "2", "3", "4", "5", "6"]],
-		"result": ["结果", ["全部", "净赢", "净输", "持平"]],
-		"days": ["时间", ["全部", "今天", "近 7 天", "近 30 天"]],
-		"ending": ["结束方式", ["全部", "有摊牌", "无摊牌"]],
-		"action": ["我的行动", ["全部", "全押过", "加注过"]],
-		"saved": ["标记", ["全部", "已收藏", "待复习"]],
-		"tag": ["标签", ["全部"] + preload("res://scripts/poker/training_store.gd").TAGS],
-		"sort": ["排序", ["最近", "底池最大", "亏损最多"]]}
+		"players": ["Players", ["All", "2", "3", "4", "5", "6"]],
+		"result": ["Result", ["All", "Net win", "Net loss", "Break even"]],
+		"days": ["Time", ["All", "Today", "Last 7 days", "Last 30 days"]],
+		"ending": ["Ending", ["All", "With showdown", "Without showdown"]],
+		"action": ["My actions", ["All", "Went all-in", "Raised"]],
+		"saved": ["Mark", ["All", "Favorited", "To review"]],
+		"tag": ["Tag", ["All"] + preload("res://scripts/poker/training_store.gd").TAGS],
+		"sort": ["Sort", ["Recent", "Largest pot", "Biggest loss"]]}
 	for key in labels:
 		filter_panel.add_child(UI.label(labels[key][0], UI.SIZE_CAPTION, UI.MUTED))
 		var picker = Segmented.new()
@@ -290,10 +290,10 @@ func _build_history_filters() -> void:
 		button.size_flags_horizontal = Control.SIZE_FILL
 		button.reparent(tag_flow)
 	tag_picker.hide()
-	reset_filters = UI.outline("重置全部条件", _reset_history_filters)
+	reset_filters = UI.outline("Reset all filters", _reset_history_filters)
 	reset_filters.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	filter_sheet.footer.add_child(reset_filters)
-	var done = UI.button("查看结果", func(): filter_sheet.close(), UI.GREEN)
+	var done = UI.button("Show results", func(): filter_sheet.close(), UI.GREEN)
 	done.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	filter_sheet.footer.add_child(done)
 	filter_timer = Timer.new()
@@ -326,9 +326,9 @@ func _filters_changed() -> void:
 	for key in filters:
 		if filters[key].selected > 0:
 			var text = filters[key].get_item_text(filters[key].selected)
-			chosen.append(text + " 人桌" if key == "players" else text)
-	filter_button.text = "筛选" + (" · %d" % chosen.size() if not chosen.is_empty() else "")
-	active_label.text = "已筛选：" + " · ".join(chosen)
+			chosen.append(text + "-handed" if key == "players" else text)
+	filter_button.text = "Filter" + (" · %d" % chosen.size() if not chosen.is_empty() else "")
+	active_label.text = "Filters: " + " · ".join(chosen)
 	active_row.visible = not chosen.is_empty()
 	if scan_cursor < 0: _apply_history_filter()
 
@@ -342,7 +342,7 @@ func _scan_history() -> void:
 		handled += 1
 	previous_page.disabled = true
 	next_page.disabled = true
-	history_status.text = "正在整理记录 %d / %d…" % [scan_cursor, all_filenames.size()]
+	history_status.text = "Organizing records %d / %d…" % [scan_cursor, all_filenames.size()]
 	if scan_cursor >= all_filenames.size():
 		scan_cursor = -1
 		_apply_history_filter()
@@ -375,5 +375,5 @@ func _update_stats(catalog: Array) -> void:
 		vpip += int(item.vpip)
 		pfr += int(item.pfr)
 	UI.clear(stats_box)
-	if hands > 0: stats_box.add_child(UI.stat_row([[str(hands), "手"], ["%+.1f" % net, "净变化 BB", UI.SUCCESS if net > 0 else UI.DANGER if net < 0 else UI.TEXT], ["%.0f%%" % (100.0 * vpip / hands), "主动入池"], ["%.0f%%" % (100.0 * pfr / hands), "翻前加注"]]))
+	if hands > 0: stats_box.add_child(UI.stat_row([[str(hands), "Hands"], ["%+.1f" % net, "Net BB", UI.SUCCESS if net > 0 else UI.DANGER if net < 0 else UI.TEXT], ["%.0f%%" % (100.0 * vpip / hands), "VPIP"], ["%.0f%%" % (100.0 * pfr / hands), "PFR"]]))
 	empty_art.visible = all_filenames.is_empty()

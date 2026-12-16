@@ -4,71 +4,71 @@ An offline portrait Texas Hold’em practice game built with Godot.
 
 <img src="assets/branding/sleepy-card/previews/logo-mark.png" alt="Somnicard sleepy card logo" width="120">
 
-面向安卓的竖屏德州扑克练习游戏：本地电脑对手、同桌教练、逐手复盘、主题训练与学习课程。使用虚拟筹码，不含现金下注、支付或真人网络桌。
+A portrait Texas Hold'em practice game for Android: local computer opponents, a table-side coach, hand-by-hand review, topic training and lessons. It uses virtual chips and has no cash betting, payments or real-player online tables.
 
-## 截图
+## Screenshots
 
-| 主界面 | 6 人桌 · 翻牌后 | 学习路线 |
+| Home | 6-handed table · postflop | Learning Path |
 |---|---|---|
-| <img src="docs/images/home.png" alt="Somnicard 主界面" width="260"> | <img src="docs/images/table.png" alt="6 人桌翻牌后" width="260"> | <img src="docs/images/learn.png" alt="学习路线与课程" width="260"> |
+| <img src="docs/images/home.png" alt="Somnicard home screen" width="260"> | <img src="docs/images/table.png" alt="6-handed table after the flop" width="260"> | <img src="docs/images/learn.png" alt="Learning Path and lessons" width="260"> |
 
-截图来自游戏的实际渲染，分辨率为 390×844。
+Screenshots come from real in-game rendering at 390×844.
 
-## 下载
+## Download
 
-- [GitHub Releases · 最新版本](../../releases/latest)
-- [Somnicard 官网 · 下载与版本说明](https://somnicard.nightricecake.com/)
+- [GitHub Releases · Latest](../../releases/latest)
+- [Somnicard website · Download and version notes](https://somnicard.nightricecake.com/)
 
-安装包附 SHA-256 校验文件。正式版包名为 `com.somnicard.game`，可与旧试用版 `com.somnicard.practice` 并存。迁移学习与牌局记录时，先在旧版“设置 → 数据与备份”导出备份，再到正式版相同位置导入；确认记录恢复后再决定是否卸载旧版。设备设置与当前普通牌桌不包含在学习备份里。
+Each package comes with a SHA-256 checksum file. The release package name is `com.somnicard.game`, and it can coexist with the old trial package `com.somnicard.practice`. To move learning and hand records, first export a backup in the old version under "Settings → Data & Backup", then import it at the same place in the release version; confirm the records are restored before you decide to uninstall the old version. Device settings and the current regular table are not included in a learning backup.
 
-## 游戏内容
+## What's in the game
 
-- 2–6 人完整无限注德州练习桌，逐个对手选择名字、三档难度与激进程度；50/100/200 BB 深度，固定 5/10 盲注，无前注和抽水。
-- 四轮下注、合法加注、全押、边池与平分、摊牌、输赢提示、连续牌局、后台暂停及恢复；筹码 / BB 随时切换。主牌桌有发牌、筹码入池与分池动画（可在设置中关闭，省电模式自动关闭）。
-- 牌桌内悬浮教练与决策分析，按当时已知信息估算权益与范围；结算后可直接复盘本手。
-- 历史 ID、搜索、筛选、收藏、备注、逐步回放与关键决策跳转；复盘页顶部显示所选牌局的净变化、主动入池和翻前加注。
-- 训练室一键开始，每组 5 题自动挑选：先复习之前偏离建议的局面，再按最弱的主题出新局面；每题先作答，再看三档评级、建议操作与完整理由，也可用自己的选择把这手打完。
-- 12 课 60 个决策题与错题复习，记录课程进度并衔接主题训练；手动导入 / 导出牌局及学习备份。
-- 音效、震动、减少动效、四色花色、高对比显示和省电模式；首页提供分类设置、隐私、帮助、许可及主动复制的诊断摘要。
+- Complete 2–6 player No-Limit Texas Hold'em practice tables. Set each opponent's name and choose from three difficulty levels and three aggression levels; 50/100/200 BB stack depths, fixed 5/10 blinds, no antes and no rake.
+- Four betting rounds, legal raises, all-ins, side pots and splits, showdowns, win/loss notices, consecutive hands, background pause and resume; switch between chips and BB at any time. The main table animates dealing, chips moving into the pot and pot splits (can be turned off in Settings; Battery Saver turns them off automatically).
+- A floating in-table coach and decision analysis that estimates equity and ranges from the information known at that moment; after settlement you can review the hand directly.
+- Hand IDs, search, filters, favorites, notes, step-by-step replay and jumps to key decisions; the top of the review page shows the selected hand's net change, VPIP and PFR.
+- The Training Room starts with one tap and auto-picks a set of 5 questions: first spots where you previously diverged from advice, then new spots from your weakest topics. Answer first, then see the three-level rating, the recommended action and the full reasoning; you can also play out the hand with your own choice.
+- 12 lessons with 60 decision questions plus mistake review; course progress is saved and links into topic training; manual import / export of hands and learning backups.
+- Sound effects, vibration, reduce motion, four-color suits, high contrast and Battery Saver; Home offers categorized settings, privacy, help, licenses and an on-demand diagnostic summary copy.
 
-CFR 分析仅覆盖双人河牌抽象范围和有限下注树，不是完整多人 GTO。本地对手档位不映射真人段位。详见 [策略说明](docs/strategy.md) 和 [对手评测](docs/opponents.md)。
+CFR analysis covers only heads-up river abstraction ranges and a limited betting tree; it is not full multiplayer GTO. Local opponent levels do not map to human skill ranks. See [Strategy notes](docs/strategy.md) and [Opponent evaluation](docs/opponents.md).
 
-## 本地开发
+## Local development
 
-Godot 4.7.2，Windows PowerShell 5.1（`powershell`）与 PowerShell 7（`pwsh`）均可；以下命令也可将 `powershell` 替换为 `pwsh`。环境路径见 [开发环境](docs/environment.md)。
+Godot 4.7.2; both Windows PowerShell 5.1 (`powershell`) and PowerShell 7 (`pwsh`) work. In the commands below you can replace `powershell` with `pwsh`. For environment paths see [Development environment](docs/environment.md).
 
 ```powershell
-# 运行游戏
+# Run the game
 powershell -ExecutionPolicy Bypass -File .\tools\run.ps1
-# 全部规则、UI、存档、策略回归与启动检查
+# All rules, UI, save, strategy regression and startup checks
 powershell -ExecutionPolicy Bypass -File .\tools\check.ps1
-# 开发调试 APK；不是正式发行构建
+# Development debug APK; not a release build
 powershell -ExecutionPolicy Bypass -File .\tools\export-android.ps1
 ```
 
-开发日志、模拟器记录及候选工程存放在忽略的 `.local/`，输出包在 `builds/`。签名密钥不得进入项目目录。
+Development logs, emulator records and candidate projects go in the ignored `.local/`; output packages go in `builds/`. Signing keys must never enter the project directory.
 
-## 发布流程
+## Release process
 
-检查、构建签名、核验、服务器上传与 GitHub Release 的完整步骤见 [发布工程](docs/release-engineering.md)。
+For the full steps (checks, signed build, verification, server upload and GitHub Release) see [Release engineering](docs/release-engineering.md).
 
-## 代码入口
+## Code entry points
 
-| 位置 | 职责 |
+| Location | Responsibility |
 |---|---|
-| `scripts/main.gd` | 导航、牌桌流程、对手任务与存档协调 |
-| `scripts/poker/` | 规则、牌型、策略、历史、复盘与训练数据 |
-| `scripts/product/academy.gd` | 有限、可审核的课程与进度规则 |
-| `scripts/ui/` | 竖屏牌桌、首页、课程、设置、教练与帮助 |
-| `native/android/` | Android 渲染生命周期修复 |
-| `tests/` | 规则 / UI 回归和隔离安卓测试入口 |
-| `tools/` | 构建、资源生成、截屏、测试及发布核验 |
-| `site/` | 保留的站点打包测试素材；线上官网在服务器管理工作区构建后上传 |
+| `scripts/main.gd` | Navigation, table flow, opponent tasks and save coordination |
+| `scripts/poker/` | Rules, hand types, strategy, history, review and training data |
+| `scripts/product/academy.gd` | Bounded, auditable lessons and progress rules |
+| `scripts/ui/` | Portrait table, Home, lessons, settings, coach and help |
+| `native/android/` | Android render lifecycle fix |
+| `tests/` | Rules / UI regression and isolated Android test entry points |
+| `tools/` | Builds, asset generation, screenshots, tests and release verification |
+| `site/` | Retained site packaging test fixtures; the live website is built in the server admin workspace and then uploaded |
 
-桌面数据位于 `%APPDATA%/Godot/app_userdata/Somnicard`；Android 数据属于各自安装包。完整备份包含隐藏底牌，请妥善保存。设备设置与当前普通牌桌不包含在学习备份里。游戏不联网，所有记录只保存在本机。
+Desktop data is in `%APPDATA%/Godot/app_userdata/Somnicard`; Android data belongs to each package. A full backup includes hidden hole cards, so keep it safe. Device settings and the current regular table are not included in a learning backup. The game does not go online; all records stay on this device only.
 
-## 许可
+## License
 
-代码与自制美术、音效素材按 [MIT 许可](LICENSE) 发布。Godot 引擎按其 MIT 许可发布，游戏内“帮助与关于”附带许可文本；内置第三方组件保留各自许可。来源见 [资源来源](docs/assets-provenance.md)。
+The code and original art and audio assets are released under the [MIT License](LICENSE). The Godot engine is released under its MIT license; the in-game "Help & About" includes the license text; bundled third-party components keep their own licenses. See [Asset provenance](docs/assets-provenance.md) for sources.
 
-另见 [产品路线](docs/roadmap.md) 与 [版本记录](docs/version-history.md)。
+See also [Product roadmap](docs/roadmap.md) and [Version history](docs/version-history.md).

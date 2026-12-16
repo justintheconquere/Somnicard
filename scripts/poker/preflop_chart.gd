@@ -108,9 +108,9 @@ static func strategy(view: Dictionary, seat_id: int, hole: Array) -> Dictionary:
 			if not legal.get("check", false): return {}
 			choice.action = "check"
 		frequencies.append(choice)
-	var scope = "翻牌前 100 BB 近似均衡"
-	var step = {"open": "前面都弃牌，开池或弃牌", "vs": "面对开池", "jam": "面对全押"}
-	var where = step.open if spot.label.ends_with("-open") else step.vs if spot.label.contains("-vs-") else step.jam if spot.label.ends_with("-jam") else "加注战"
+	var scope = "Preflop 100 BB approximate equilibrium"
+	var step = {"open": "Folded to you, open or fold", "vs": "Facing an open", "jam": "Facing an all-in"}
+	var where = step.open if spot.label.ends_with("-open") else step.vs if spot.label.contains("-vs-") else step.jam if spot.label.ends_with("-jam") else "Raise war"
 	return {"supported": true, "kind": "preflop", "scope": scope, "converged": true, "frequencies": frequencies,
 		"exploitability": spot.exploitability_bb * bb, "tolerance": bb * 0.01, "spot": spot,
-		"reason": "%s · %d 人 · %s · %s（约 %d BB）。表来自简化的翻牌前博弈：只允许开池、3-bet、4-bet、全押，底池始终两人；翻牌后的价值按“胜率兑现”假设估算，不是完整求解。EV 相对弃牌，单位筹码。" % [scope, spot.players, spot.position, where, roundi(spot.depth_bb)]}
+		"reason": "%s · %d players · %s · %s (about %d BB). The chart comes from a simplified preflop game: only open, 3-bet, 4-bet and all-in are allowed, and the pot always stays heads-up; postflop value is estimated with an equity-realization assumption, not a full solve. EV is relative to folding, in chips." % [scope, spot.players, spot.position, where, roundi(spot.depth_bb)]}

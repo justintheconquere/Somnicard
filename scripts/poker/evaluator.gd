@@ -1,7 +1,7 @@
 extends RefCounted
 ## Pure best-five evaluator. Card = suit * 13 + rank - 2; suits never break ties.
 
-const NAMES = ["高牌", "一对", "两对", "三条", "顺子", "同花", "葫芦", "四条", "同花顺"]
+const NAMES = ["High card", "One pair", "Two pair", "Three of a kind", "Straight", "Flush", "Full house", "Four of a kind", "Straight flush"]
 const RANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
 const SUITS = ["♠", "♥", "♦", "♣"]
 

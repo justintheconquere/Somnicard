@@ -11,7 +11,7 @@ const BetMarker = preload("res://scripts/ui/bet_marker.gd")
 const Outcome = preload("res://scripts/ui/outcome.gd")
 const Avatar = preload("res://scripts/ui/seat_avatar.gd")
 ## Status chip colours: [fill, text]. Raises stand out; folds recede.
-const CHIPS = {"加注": ["5a4524", "f2d79d"], "全押": ["5c2f39", "f6c1c7"], "跟注": ["1c4a40", "a9e6d2"], "过牌": ["22363d", "c9d3d1"], "弃牌": ["1a262b", "7b8d8c"], "思考中": ["4a3f24", "f2d79d"], "已暂停": ["2a3236", "c9d3d1"]}
+const CHIPS = {"Raise": ["5a4524", "f2d79d"], "All-in": ["5c2f39", "f6c1c7"], "Call": ["1c4a40", "a9e6d2"], "Check": ["22363d", "c9d3d1"], "Fold": ["1a262b", "7b8d8c"], "Thinking": ["4a3f24", "f2d79d"], "Paused": ["2a3236", "c9d3d1"]}
 var last_result_key: String = ""
 var result_tween: Tween
 const POSITIONS = {
@@ -110,7 +110,7 @@ func update_table(new_view: Dictionary, use_bb: bool, paused: bool = false) -> v
 			if node.avatar.initial != seat.name.left(1): node.avatar.setup(seat.id, seat.name)
 			node.avatar.active = active
 		node.panel.modulate.a = 0.55 if seat.folded or not seat.in_hand else 1.0
-		node.name.text = "你" if seat.id == 0 else seat.name
+		node.name.text = "You" if seat.id == 0 else seat.name
 		node.name.add_theme_color_override("font_color", UI.GOLD if active else UI.TEXT)
 		node.badge.visible = seat.id == view.button
 		node.badge.text = "D"
@@ -129,18 +129,18 @@ func update_table(new_view: Dictionary, use_bb: bool, paused: bool = false) -> v
 		node.stack.set_amount(seat.stack, view.big_blind, use_bb)
 		# A quiet seat needs no repeated waiting label; the active outline carries turn order.
 		var status = ""
-		if not seat.in_hand: status = "已出局"
+		if not seat.in_hand: status = "Out"
 		elif view.phase == "complete":
 			status = Outcome.net_text(view, seat.id, use_bb)
 			if view.result.ranks.has(seat.id):
 				var amount = Outcome.net(view, seat.id)
 				status = view.result.ranks[seat.id].name + " " + ("+" if amount > 0 else "") + UI.money(amount, view.big_blind, use_bb)
-		elif seat.folded: status = "已弃牌"
-		elif seat.stack == 0: status = "全押"
+		elif seat.folded: status = "Folded"
+		elif seat.stack == 0: status = "All-in"
 		elif active:
-			status = "已暂停" if paused else "轮到你" if seat.id == 0 else "思考中"
+			status = "Paused" if paused else "Your turn" if seat.id == 0 else "Thinking"
 		elif last_actions.has(seat.id) and last_actions[seat.id].phase == view.phase:
-			status = {"fold": "弃牌", "check": "过牌", "call": "跟注", "raise": "加注"}[last_actions[seat.id].action]
+			status = {"fold": "Fold", "check": "Check", "call": "Call", "raise": "Raise"}[last_actions[seat.id].action]
 		node.status.text = status
 		var chip = CHIPS.get(status, [])
 		if view.phase == "complete": chip = ["1c4a40", "a9e6d2"] if won else ["1a262b", "c9d3d1"]
@@ -154,12 +154,12 @@ func update_table(new_view: Dictionary, use_bb: bool, paused: bool = false) -> v
 			node.status.add_theme_stylebox_override("normal", pill)
 			node.status.add_theme_color_override("font_color", Color(chip[1]))
 		# No hidden cards are stored in UI metadata or tooltips.
-		node.panel.tooltip_text = "%s%s\n剩余筹码 %s · 本轮投入 %s" % [seat.name, " · " + seat.get("style", "") if seat.has("style") else "", UI.money(seat.stack, view.big_blind, use_bb), UI.money(seat.street_bet, view.big_blind, use_bb)]
+		node.panel.tooltip_text = "%s%s\nChips left %s · Round bet %s" % [seat.name, " · " + seat.get("style", "") if seat.has("style") else "", UI.money(seat.stack, view.big_blind, use_bb), UI.money(seat.street_bet, view.big_blind, use_bb)]
 		if view.phase == "complete":
-			node.panel.tooltip_text += "\n分得 " + UI.money(view.result.payouts.get(seat.id, 0), view.big_blind, use_bb) + " · " + Outcome.net_text(view, seat.id, use_bb)
-			if view.result.ranks.has(seat.id): node.panel.tooltip_text += "\n牌型：" + view.result.ranks[seat.id].name
-	phase_label.text = {"preflop": "翻牌前", "flop": "翻牌", "turn": "转牌", "river": "河牌", "complete": "本手结束"}.get(view.phase, "")
-	pot_label.caption = "总底池" if view.phase != "complete" else "已分配"
+			node.panel.tooltip_text += "\nWon " + UI.money(view.result.payouts.get(seat.id, 0), view.big_blind, use_bb) + " · " + Outcome.net_text(view, seat.id, use_bb)
+			if view.result.ranks.has(seat.id): node.panel.tooltip_text += "\nHand: " + view.result.ranks[seat.id].name
+	phase_label.text = {"preflop": "Preflop", "flop": "Flop", "turn": "Turn", "river": "River", "complete": "Hand over"}.get(view.phase, "")
+	pot_label.caption = "Total pot" if view.phase != "complete" else "Awarded"
 	var pot_before = pot_label.amount
 	pot_label.set_amount(view.pot if view.phase != "complete" else view.result.pot, view.big_blind, use_bb)
 	if animate and not new_hand and view.phase != "complete" and pot_label.amount > pot_before: UI.pop(pot_label, 1.06)
@@ -273,9 +273,11 @@ func _make_seat() -> Dictionary:
 	var stack = Money.new()
 	row.add_child(stack)
 	var status = UI.label("", 14, UI.MUTED, true)
-	# A short chip, sized to its text; clip_text would collapse it to nothing.
+	# Keep long results from widening a fixed-width seat panel past the board.
 	status.custom_minimum_size.y = 20
-	status.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	status.clip_text = true
+	status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	status.size_flags_horizontal = Control.SIZE_FILL
 	col.add_child(status)
 	# Let a tap anywhere in the seat reach its panel, including labels and cards.
 	_pass_input(col)

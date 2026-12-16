@@ -78,10 +78,10 @@ func run() -> void:
 		verify(not ui.support_center.visible and ui.home.primary.has_focus(), "support restores home focus")
 		_test_review_ui(ui)
 	ui._open_product("academy")
-	ui.learning_center.practice_requested.emit("跟注犹豫")
+	ui.learning_center.practice_requested.emit("Call hesitation")
 	while ui.training.hub.scan_cursor >= 0: await process_frame
 	await process_frame
-	verify(ui.training.visible and not ui.learning_center.visible and ui.training.case_page.visible and ui.training.case_page.queue.all(func(c): return c.topic == "面对下注"), "course hands off straight into a matching topic set")
+	verify(ui.training.visible and not ui.learning_center.visible and ui.training.case_page.visible and ui.training.case_page.queue.all(func(c): return c.topic == "Facing a bet"), "course hands off straight into a matching topic set")
 	ui.training.store.data.session = {}
 	ui.training.hide(); ui._open_home()
 	ui._open_settings(); ui.settings._select_page(1)
@@ -131,7 +131,7 @@ func run() -> void:
 	verify(ui.modals.top() == ui.onboarding and ui.onboarding.pages[0].visible and ui.onboarding.skip_button.visible, "introduction covers home and starts on page one")
 	ui.onboarding.advance()
 	ui.onboarding.advance()
-	verify(ui.onboarding.pages[2].visible and ui.onboarding.next_button.text == "开始使用" and not ui.onboarding.skip_button.visible, "last page offers only the start button")
+	verify(ui.onboarding.pages[2].visible and ui.onboarding.next_button.text == "Get started" and not ui.onboarding.skip_button.visible, "last page offers only the start button")
 	ui.onboarding.advance()
 	verify(not ui.onboarding.visible and ui.home.visible, "finishing returns to home")
 	ui.onboarding.open()
@@ -176,11 +176,11 @@ func _test_review_ui(ui) -> void:
 	var ids = Academy.question_ids()
 	for i in range(7): store.data.get_or_add("academy", {})[ids[i]] = {"correct": true, "tries": 2, "date": "", "missed": true}
 	ui._open_product("academy")
-	verify(ui.learning_center.body.get_children().any(func(c): return c is Button and c.text.begins_with("错题复习 · 7 题")), "overview offers review before courses")
+	verify(ui.learning_center.body.get_children().any(func(c): return c is Button and c.text.begins_with("Review mistakes · 7")), "overview offers review before courses")
 	ui.home.update_learning(store.data)
-	verify(ui.home.learning.text.contains("有 7 道错题待复习"), "home prioritizes pending review count")
+	verify(ui.home.learning.text.contains("7 missed questions to review"), "home prioritizes pending review count")
 	ui.learning_center.start_review()
-	verify(ui.learning_center.review_queue == ids.slice(0, 5) and ui.learning_center.title.text == "错题复习", "review is course-ordered and capped at five")
+	verify(ui.learning_center.review_queue == ids.slice(0, 5) and ui.learning_center.title.text == "Review mistakes", "review is course-ordered and capped at five")
 	verify(root.get_visible_rect().grow(1).encloses(ui.learning_center.next_button.get_global_rect()), "review next remains reachable in portrait")
 	for i in range(5):
 		var l: int = ui.learning_center.lesson
@@ -200,19 +200,19 @@ func _test_review_ui(ui) -> void:
 	for i in range(3):
 		ui.learning_center.choose(Academy.LESSONS[ui.learning_center.lesson].questions[ui.learning_center.question].correct)
 		ui.learning_center._next()
-	verify(Academy.missed(store.data).is_empty() and not ui.learning_center.body.get_children().any(func(c): return c is Button and c.text.begins_with("错题复习")), "short final group clears remaining review and hides entry")
+	verify(Academy.missed(store.data).is_empty() and not ui.learning_center.body.get_children().any(func(c): return c is Button and c.text.begins_with("Review mistakes")), "short final group clears remaining review and hides entry")
 	ui.home.update_learning(store.data)
-	verify(ui.home.learning.text.contains("接着学："), "home restores normal learning suggestion after review")
+	verify(ui.home.learning.text.contains("Up next: "), "home restores normal learning suggestion after review")
 	ui.learning_center.start_lesson(0)
 	for q in range(Academy.LESSONS[0].questions.size()):
 		verify(ui.learning_center.question == q and ui.learning_center.subtitle.text.contains("%d / %d" % [q + 1, Academy.LESSONS[0].questions.size()]), "lesson navigation and counter use actual question count")
 		ui.learning_center.choose(Academy.LESSONS[0].questions[q].correct)
 		ui.learning_center._next()
-	verify(ui.learning_center.title.text == "这一课，掌握了" and ui.learning_center.subtitle.text.contains("%d 个知识点已完成" % Academy.LESSONS[0].questions.size()), "lesson completes after all five decisions")
+	verify(ui.learning_center.title.text == "Lesson complete" and ui.learning_center.subtitle.text.contains("%d concepts completed" % Academy.LESSONS[0].questions.size()), "lesson completes after all five decisions")
 	for l in range(Academy.LESSONS.size()):
 		for q in range(Academy.LESSONS[l].questions.size()): Academy.answer(store, l, q, Academy.LESSONS[l].questions[q].correct)
 	ui.learning_center._overview()
 	ui.home.update_learning(store.data)
-	verify(ui.learning_center.next_button.text == "进入主题训练" and ui.learning_center.body.get_child(0).get_child(0).get_child(1).get_child(0).text == "60/60" and ui.home.learning.text.contains("基础路线已完成"), "fully completed curriculum offers training and completed home copy")
+	verify(ui.learning_center.next_button.text == "Go to topic training" and ui.learning_center.body.get_child(0).get_child(0).get_child(1).get_child(0).text == "60/60" and ui.home.learning.text.contains("Basics complete - review anytime"), "fully completed curriculum offers training and completed home copy")
 	ui.modals.back()
 	ui.learning_center.store = original_store

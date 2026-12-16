@@ -37,8 +37,8 @@ static func information(view: Dictionary) -> Dictionary:
 	for seat in view.seats:
 		# "loose": the player configured this seat as an entry-level bot, shown on its badge.
 		seats.append({"id": seat.id, "stack": seat.stack, "street_bet": seat.street_bet,
-			"total_bet": seat.total_bet, "in_hand": seat.in_hand, "folded": seat.folded, "loose": str(seat.get("style", "")).begins_with("入门"),
-			"charted": str(seat.get("style", "")).begins_with("进阶")})
+			"total_bet": seat.total_bet, "in_hand": seat.in_hand, "folded": seat.folded, "loose": str(seat.get("style", "")).begins_with("Beginner"),
+			"charted": str(seat.get("style", "")).begins_with("Advanced")})
 	return {"seats": seats, "hole": view.seats[0].hole.duplicate(), "board": view.board.duplicate(),
 		"phase": view.phase, "actor": view.actor, "big_blind": view.big_blind, "pot": view.pot,
 		"current_bet": view.current_bet, "legal": view.legal.duplicate(true),
@@ -53,7 +53,7 @@ func _init(view: Dictionary, sample_count: int = 1600, with_solver: bool = true,
 	solve_enabled = with_solver
 	target = maxi(1, sample_count)
 	if state.actor != 0 or state.legal.is_empty() or state.hole.size() != 2 or state.phase == "complete":
-		error = "请选择轮到你行动的决策点"
+		error = "Choose a decision point where it is your turn to act"
 		return
 	rng.seed = JSON.stringify(state).hash()
 	var known = state.hole + state.board
@@ -62,7 +62,7 @@ func _init(view: Dictionary, sample_count: int = 1600, with_solver: bool = true,
 	for seat in state.seats:
 		if seat.id != 0 and seat.in_hand and not seat.folded: opponents.append(seat.id)
 	if opponents.is_empty():
-		error = "没有需要对比的对手"
+		error = "No opponents to compare against"
 		return
 	ranges = Ranges.new(state, opponents, known)
 	cost = state.legal.call_amount
@@ -114,7 +114,7 @@ func step(batch: int = 12) -> void:
 			if not holes.is_empty(): break
 		if holes.is_empty():
 			if attempts > target * 500:
-				error = "范围冲突过多，未得到足够有效样本；本次不提供建议。"
+					error = "Too many range conflicts; not enough valid samples. No advice for this spot."
 			return
 		var used: Array = []
 		for hole in holes: used.append_array(hole)
@@ -152,11 +152,11 @@ func is_done() -> bool:
 	return error != "" or (samples >= target and (not solve_enabled or solver_timed_out or (solver != null and (not solver.supported or solver.iterations >= solver.target))))
 
 func progress_text() -> String:
-	if ranges != null and not ranges.ready: return "正在更新对手范围 · %d / %d 组合" % [ranges.cursor, ranges.combos.size()]
-	if samples < target: return "正在估算范围权益 · %d / %d" % [samples, target]
-	var street = "转牌" if state.board.size() == 4 else "河牌"
-	if solver != null and solver.ready: return "正在求解%s抽象策略 · %d / %d" % [street, solver.iterations, solver.target]
-	return "正在准备%s策略的双方公开范围…" % street
+	if ranges != null and not ranges.ready: return "Updating opponent range · %d / %d combos" % [ranges.cursor, ranges.combos.size()]
+	if samples < target: return "Estimating range equity · %d / %d" % [samples, target]
+	var street = "turn" if state.board.size() == 4 else "river"
+	if solver != null and solver.ready: return "Solving %s abstract strategy · %d / %d" % [street, solver.iterations, solver.target]
+	return "Preparing public ranges for both sides for %s strategy..." % street
 
 func result() -> Dictionary:
 	if error != "": return {"error": error}
@@ -171,36 +171,36 @@ func result() -> Dictionary:
 	var amount: int = 0
 	if cost > 0 and ev < -maxf(uncertainty, state.big_blind * 0.15):
 		action = "fold"
-		reason = "按公开行动推断的对手范围，预计可分回的筹码不足以覆盖跟注成本，倾向弃牌。"
+		reason = "Against the opponent range inferred from public actions, the expected return is not enough to cover the call cost; folding is preferred."
 	elif cost > 0:
-		reason = "跟注成本与预计可分回的筹码相容；先控制投入，留意后续下注压力。"
-		if absf(ev) <= uncertainty: reason = "这是接近临界的决策，模拟误差内难以区分跟注与弃牌；建议控制投入，并结合对手的实际范围判断。"
+		reason = "The call cost is compatible with the expected return; control the investment first and watch for later betting pressure."
+		if absf(ev) <= uncertainty: reason = "This decision is near the margin; within simulation error, calling and folding are hard to tell apart. Control the investment and judge with the opponent's actual range."
 	else:
-		reason = "可以免费继续看牌；牌力优势不足以明确支持价值下注时，过牌控制底池。"
+		reason = "You can see more cards for free; when the strength edge is not clear enough for a value bet, check to control the pot."
 	# Conservative teaching heuristic, NOT a solver or an optimal EV comparison.
 	var strong: bool = equity > maxf(0.60, 1.0 / (opponents.size() + 1) + 0.20)
 	if strong and state.legal.get("raise", false) and ev >= uncertainty:
 		action = "raise"
 		amount = Sizing.from_bb(3.0, state.big_blind, state.legal) if state.phase == "preflop" and state.current_bet <= state.big_blind else Sizing.from_pot(0.5, state)
-		reason = "相对推断范围有牌力优势，可考虑价值下注。此金额是经验档位，仍需考虑对手继续范围；不是加注 EV 的最优解。"
-	var strategy: Dictionary = solver.result() if solver != null else {"supported": false, "reason": "此处使用范围权益与底池赔率教学，未运行均衡求解。"}
+		reason = "This hand has a strength edge over the inferred range, so a value bet is reasonable. This amount is a heuristic size; still consider the opponent's continuing range. It is not the optimal raise EV."
+	var strategy: Dictionary = solver.result() if solver != null else {"supported": false, "reason": "This spot teaches range equity and pot odds; no equilibrium solve was run."}
 	# Precomputed preflop tables replace the heuristic wherever the spot is covered.
 	var short: Dictionary = Pushfold.strategy(state, 0, state.hole)
 	if short.is_empty(): short = Chart.strategy(state, 0, state.hole)
 	if not short.is_empty(): strategy = short
 	if strategy.is_empty() and solver != null:
-		strategy = {"supported": false, "preparing": solver.supported, "precision": precision, "reason": "抽象树仍在准备中，尚无可用策略频率。"}
+		strategy = {"supported": false, "preparing": solver.supported, "precision": precision, "reason": "The abstract tree is still preparing; no strategy frequencies are available yet."}
 	if solver_timed_out:
 		strategy["budget_limited"] = true
 		strategy["converged"] = false
-		strategy["reason"] = "已达本次计算时间预算；当前频率仅供观察，继续精细计算可追加预算。" + strategy.get("reason", "")
+		strategy["reason"] = "This calculation reached its time budget; current frequencies are for observation only. More budget allows a finer calculation. " + strategy.get("reason", "")
 	if strategy.get("supported", false) and strategy.converged:
 		var most = strategy.frequencies[0]
 		for choice in strategy.frequencies:
 			if choice.frequency > most.frequency: most = choice
 		action = most.action
 		amount = most.amount
-		reason = short.reason if not short.is_empty() else "频率来自双方范围的受限博弈：下注既可能获取价值，也可能用弱牌争取弃牌。下方 EV 比较的是你所在牌力档位，不能只按裸胜率决定，也不应每次都选最高频行动。"
+		reason = short.reason if not short.is_empty() else "Frequencies come from a restricted game over both ranges: a bet may gain value or use weak hands to earn folds. The EV below compares your hand-strength bucket; do not decide on raw equity alone, and do not always pick the highest-frequency action."
 	return {"equity": equity, "win": float(wins) / samples, "tie": float(ties) / samples,
 		"pot_equity": expected_return / eligible_pot if eligible_pot > 0 else 0.0,
 		"cost": cost, "eligible_pot": eligible_pot, "odds": float(cost) / eligible_pot if eligible_pot > 0 else 0.0,

@@ -1,12 +1,12 @@
-# 第三批素材提示词
+# Round 3 asset prompts
 
-生成后放到下面写的文件夹里，文件名照抄。我会缩放、裁切后接进游戏。
+After generating, put the files in the folders named below, copying the file names exactly. I will scale and crop them and wire them into the game.
 
-## 一、电脑对手头像（8 张）
+## 1. Computer opponent avatars (8)
 
-放到 `assets/art/source/avatars/`。每张单独生成，都附上 logo（`assets/branding/sleepy-card/previews/logo-mark.png`）和教练图（`assets/art/source/coach.png`）作为参考图。
+Put them in `assets/art/source/avatars/`. Generate each one separately, attaching the logo (`assets/branding/sleepy-card/previews/logo-mark.png`) and the coach image (`assets/art/source/coach.png`) as reference images.
 
-### 共用部分（每张都放在最前面）
+### Shared part (put first in every prompt)
 
 ```
 Use case: game character avatar.
@@ -17,9 +17,9 @@ Style: crisp flat vector illustration, solid fills, clean dark-navy #07111B outl
 Palette: #07111B, #F5EEDF, #227865, #E5C17A plus the single accent colour named below.
 ```
 
-### 每张的单独部分（接在共用部分后面）
+### Per-image part (append after the shared part)
 
-| 文件名 | 单独部分 |
+| File name | Per-image part |
 |---|---|
 | `xiaoxia.png` | `Character: Xiaoxia, cheerful summer player. Accessory: a small straw sun hat with one coral flower. Accent colour coral #F28C6B. Tiny relaxed smile.` |
 | `alan.png` | `Character: Alan, calm and careful. Accessory: a soft knit beanie and a short scarf. Accent colour mist blue #7FA7C9. Neutral calm mouth.` |
@@ -30,11 +30,11 @@ Palette: #07111B, #F5EEDF, #227865, #E5C17A plus the single accent colour named 
 | `ache.png` | `Character: Ache, cool and aggressive. Accessory: dark rounded sunglasses pushed up onto the top edge of the card, eyes still closed crescents below. Accent colour crimson #E0697A. Confident smirk.` |
 | `xingye.png` | `Character: Xingye, night owl. Accessory: a floppy night cap with a small gold star at its tip. Accent colour deep indigo #5B6FC7. Sleepy little yawn mouth.` |
 
-## 二、帮助主题与菜单图标（8 个）
+## 2. Help topic and menu icons (8)
 
-放到 `assets/icons/source/`。共用部分直接复制 `assets/icons/source/generation-prompts.json` 里的 `shared_prompt`（和上一批图标一样），后面接下面的主题。
+Put them in `assets/icons/source/`. For the shared part, copy `shared_prompt` from `assets/icons/source/generation-prompts.json` directly (same as the previous icon batch), then append the subject below.
 
-| 文件名 | 主题 |
+| File name | Subject |
 |---|---|
 | `help-start.png` | `Subject: a rounded playing card with a simple play triangle in its center, the triangle filled solid green.` |
 | `help-table.png` | `Subject: a short stack of two poker chips seen from the side, with a small hand-pointer tapping the top chip; green accent on the chip edge stripes.` |

@@ -77,7 +77,7 @@ func _run() -> void:
 		g.act(g.actor, "check" if l.check else "call")
 	if g.phase == "turn":
 		var multi = Turn.new(Advisor.information(g.view_for(0)), 10)
-		verify(not multi.supported and multi.reason.contains("多名玩家"), "multiway turn is not solved")
+		verify(not multi.supported and multi.reason.contains("Multiple players"), "multiway turn is not solved")
 	# The advisor picks the turn solver on the turn.
 	var spot = turn_spot(11, false)
 	var advisor = Advisor.new(spot.view_for(0), 200, true)

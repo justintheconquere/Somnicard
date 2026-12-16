@@ -6,7 +6,7 @@ const MAX_BYTES = 3 * 1024 * 1024
 
 static func hand_id(record: Dictionary) -> String:
 	# Stable across JSON roundtrips, partial sessions and older records. Not a deck encoding.
-	if not record.get("starting_stacks") is Array or not record.get("deck") is Array: return "待校验"
+	if not record.get("starting_stacks") is Array or not record.get("deck") is Array: return "Pending check"
 	var stacks: Array = []
 	var deck: Array = []
 	for chips in record.get("starting_stacks", []): stacks.append(int(chips) if chips is float or chips is int else str(chips))
@@ -39,32 +39,32 @@ static func files(directory: String = DIRECTORY) -> Array:
 
 static func read_record(path: String) -> Dictionary:
 	var file = FileAccess.open(path, FileAccess.READ)
-	if file == null: return {"error": "无法读取牌局文件"}
-	if file.get_length() > MAX_BYTES: return {"error": "牌局文件过大"}
+	if file == null: return {"error": "Cannot read hand file"}
+	if file.get_length() > MAX_BYTES: return {"error": "Hand file is too large"}
 	var parser = JSON.new()
-	if parser.parse(file.get_as_text()) != OK or not parser.data is Dictionary: return {"error": "记录格式损坏"}
+	if parser.parse(file.get_as_text()) != OK or not parser.data is Dictionary: return {"error": "Record format is corrupt"}
 	return {"record": parser.data}
 
 static func _integer(value, low: int, high: int) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and value == int(value) and value >= low and value <= high
 
 static func replay(record: Dictionary, require_complete: bool = true) -> Dictionary:
-	if record.get("schema_version") != 1: return {"error": "暂不支持此版本的记录"}
+	if record.get("schema_version") != 1: return {"error": "Unsupported record version"}
 	var stacks = record.get("starting_stacks")
 	var deck = record.get("deck")
 	var events = record.get("events")
-	if not stacks is Array or stacks.size() < 2 or stacks.size() > Table.MAX_SEATS: return {"error": "座位数据无效"}
+	if not stacks is Array or stacks.size() < 2 or stacks.size() > Table.MAX_SEATS: return {"error": "Invalid seat data"}
 	for chips in stacks:
-		if not _integer(chips, 0, 100000000): return {"error": "筹码数据无效"}
-	if not _integer(record.get("small_blind"), 1, 1000000) or not _integer(record.get("big_blind"), 1, 1000000): return {"error": "盲注数据无效"}
-	if record.big_blind < record.small_blind: return {"error": "盲注大小无效"}
-	if not _integer(record.get("button"), 0, stacks.size() - 1) or not _integer(record.get("hand"), 1, 100000000): return {"error": "牌局编号无效"}
-	if not deck is Array or deck.size() != 52: return {"error": "牌堆数据无效"}
+		if not _integer(chips, 0, 100000000): return {"error": "Invalid chip data"}
+	if not _integer(record.get("small_blind"), 1, 1000000) or not _integer(record.get("big_blind"), 1, 1000000): return {"error": "Invalid blind data"}
+	if record.big_blind < record.small_blind: return {"error": "Invalid blind sizes"}
+	if not _integer(record.get("button"), 0, stacks.size() - 1) or not _integer(record.get("hand"), 1, 100000000): return {"error": "Invalid hand number"}
+	if not deck is Array or deck.size() != 52: return {"error": "Invalid deck data"}
 	var cards: Array = []
 	for card in deck:
-		if not _integer(card, 0, 51): return {"error": "牌堆数据无效"}
+		if not _integer(card, 0, 51): return {"error": "Invalid deck data"}
 		cards.append(int(card))
-	if not events is Array or events.size() > 1000: return {"error": "操作记录无效"}
+	if not events is Array or events.size() > 1000: return {"error": "Invalid action log"}
 	var game = Table.new(stacks, int(record.small_blind), int(record.big_blind))
 	if record.get("seat_names") is Array:
 		for i in range(mini(stacks.size(), record.seat_names.size())):
@@ -81,17 +81,17 @@ static func replay(record: Dictionary, require_complete: bool = true) -> Diction
 	var err = game.start_hand(int(record.button), cards)
 	if err != "": return {"error": err}
 	for event in events:
-		if not event is Dictionary: return {"error": "操作格式损坏"}
+		if not event is Dictionary: return {"error": "Action format is corrupt"}
 		if event.get("kind") != "action": continue
-		if not _integer(event.get("seat"), 0, stacks.size() - 1) or not _integer(event.get("to"), 0, 900000000): return {"error": "下注格式损坏"}
-		if event.get("action") not in ["fold", "check", "call", "raise"]: return {"error": "未知操作"}
+		if not _integer(event.get("seat"), 0, stacks.size() - 1) or not _integer(event.get("to"), 0, 900000000): return {"error": "Bet format is corrupt"}
+		if event.get("action") not in ["fold", "check", "call", "raise"]: return {"error": "Unknown action"}
 		frames.append({"event": {"kind": "decision", "seat": game.actor}, "view": game.view_for(0), "decision": true})
 		err = game.act(int(event.seat), event.action, int(event.to))
-		if err != "": return {"error": "无法重建牌局：" + err}
+		if err != "": return {"error": "Cannot rebuild hand: " + err}
 	game.event_observer = Callable()
-	if require_complete and game.phase != "complete": return {"error": "记录尚未完成"}
+	if require_complete and game.phase != "complete": return {"error": "Record is not complete"}
 	# JSON normalization makes integer dictionary keys comparable after loading.
 	var actual = JSON.parse_string(JSON.stringify(game.record_state()))
 	var expected = JSON.parse_string(JSON.stringify(record))
-	if actual.events != expected.events or actual.result != expected.get("result"): return {"error": "记录与规则重算结果不一致"}
+	if actual.events != expected.events or actual.result != expected.get("result"): return {"error": "Record does not match rules replay"}
 	return {"frames": frames, "record": record, "net": game.seats[0].stack - int(stacks[0]), "final": game.view_for(0), "game": game}

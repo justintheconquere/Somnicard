@@ -21,7 +21,7 @@ func _ready() -> void:
 	var col = VBoxContainer.new()
 	col.add_theme_constant_override("separation", 20)
 	panel.add_child(col)
-	col.add_child(UI.label("请确认这次操作", 16, UI.GOLD))
+	col.add_child(UI.label("Confirm this action", 16, UI.GOLD))
 	title = UI.label("", 28)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(title)
@@ -32,8 +32,8 @@ func _ready() -> void:
 	row = BoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	col.add_child(row)
-	cancel_button = UI.outline("取消，保留当前状态", cancel, 54)
-	accept_button = UI.button("确认", func(): hide(); accepted.emit(), UI.ACTION_RAISE, 54)
+	cancel_button = UI.outline("Cancel, keep current state", cancel, 54)
+	accept_button = UI.button("Confirm", func(): hide(); accepted.emit(), UI.ACTION_RAISE, 54)
 	for button in [cancel_button, accept_button]:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(button)

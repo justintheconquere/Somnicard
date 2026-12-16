@@ -7,32 +7,32 @@ static func export_file(path: String, store, directory: String) -> String:
 	var hands: Array = []
 	for name in History.files(directory):
 		var read = History.read_record(directory.path_join(name))
-		if read.has("error") or History.replay(read.record).has("error"): return "存在无法校验的牌局，未导出；请先检查历史记录。"
+		if read.has("error") or History.replay(read.record).has("error"): return "Some hands failed validation; nothing exported. Check history first."
 		hands.append(read.record)
 	var payload = JSON.stringify({"format": "somnicard-training", "version": 1, "profile": store.data, "hands": hands})
-	if payload.to_utf8_buffer().size() > MAX_BYTES: return "备份超过 64 MB，请暂时保留本机数据。"
+	if payload.to_utf8_buffer().size() > MAX_BYTES: return "Backup exceeds 64 MB; keep local data for now."
 	var f = FileAccess.open(path, FileAccess.WRITE)
-	if f == null: return "无法写入所选位置。"
+	if f == null: return "Cannot write to the chosen location."
 	f.store_string(payload)
 	f.flush()
 	var err = f.get_error()
 	f.close()
-	return "" if err == OK else "备份写入失败，请检查存储空间。"
+	return "" if err == OK else "Backup write failed; check storage space."
 
 static func import_file(path: String, store, directory: String) -> Dictionary:
 	var f = FileAccess.open(path, FileAccess.READ)
-	if f == null or f.get_length() > MAX_BYTES: return {"error": "无法读取备份，或文件超过 64 MB。"}
+	if f == null or f.get_length() > MAX_BYTES: return {"error": "Cannot read backup, or file exceeds 64 MB."}
 	var payload = JSON.parse_string(f.get_as_text())
 	f.close()
 	if not payload is Dictionary or payload.get("format") != "somnicard-training" or payload.get("version") != 1 or not Store.valid(payload.get("profile")) or not payload.get("hands") is Array:
-		return {"error": "备份格式不受支持，未修改本机记录。"}
-	if payload.hands.size() > 5000: return {"error": "备份牌局数量超过本版导入上限。"}
+		return {"error": "Unsupported backup format; local records unchanged."}
+	if payload.hands.size() > 5000: return {"error": "Backup has more hands than this version can import."}
 	var incoming = {}
 	for r in payload.hands:
-		if not r is Dictionary or History.replay(r).has("error"): return {"error": "备份中的牌局未通过规则校验，未导入。"}
+		if not r is Dictionary or History.replay(r).has("error"): return {"error": "Hands in the backup failed validation; nothing imported."}
 		incoming[History.hand_id(r)] = r
 	for b in payload.profile.branches.values():
-		if History.replay(b.record).has("error"): return {"error": "练习分支未通过校验，未导入。"}
+		if History.replay(b.record).has("error"): return {"error": "Practice branch failed validation; nothing imported."}
 	var merged: Dictionary = store.data.duplicate(true)
 	if not merged.has("academy"): merged["academy"] = {}
 	for key in payload.profile.get("academy", {}):
@@ -60,7 +60,7 @@ static func import_file(path: String, store, directory: String) -> Dictionary:
 			merged.attempts.append(a)
 			ids[a.id] = true
 	# Imported unfinished sessions are intentionally not resumed without reselecting a lesson.
-	if not Store.valid(merged): return {"error": "合并后的档案超过本版容量，未导入。"}
+	if not Store.valid(merged): return {"error": "Merged profile exceeds this version's limits; nothing imported."}
 	var existing = {}
 	for name in History.files(directory):
 		var loaded = History.read_record(directory.path_join(name))
@@ -73,14 +73,14 @@ static func import_file(path: String, store, directory: String) -> Dictionary:
 		var target = directory.path_join(filename)
 		if History.save(incoming[id], filename, directory) != OK:
 			for p in created: DirAccess.remove_absolute(p)
-			return {"error": "存储写入失败，已撤回本次新增文件。"}
+			return {"error": "Storage write failed; new files were rolled back."}
 		created.append(target)
 	var failed_before: bool = store.load_failed
 	if failed_before and not store.path.is_empty():
 		var copy_error = DirAccess.copy_absolute(store.path, store.path + ".corrupt-" + Store.uid())
 		if copy_error != OK:
 			for p in created: DirAccess.remove_absolute(p)
-			return {"error": "无法保留损坏档案的副本，尚未恢复。"}
+			return {"error": "Cannot keep a copy of the corrupt profile; not restored yet."}
 		store.load_failed = false
 	var previous: Dictionary = store.data
 	store.data = merged

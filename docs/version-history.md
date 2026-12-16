@@ -1,220 +1,216 @@
-# 版本记录
+# Version History
 
-以下内容保留历史版本说明，不代表当前发布状态。
+The content below keeps historical version notes and does not represent the current release state.
 
-## 2.2.0（2026-11-04）
+## 2.2.0 (2026-11-04)
 
-- 每桌最多 6 人（破坏性修改）：新建牌桌只能选 2–6 人；旧版 7–9 人的进行中牌桌无法恢复，7–9 人的历史记录不再读取。存档与备份格式不变。
-- 电脑对手 opponent-4：同牌对比（双人 100 BB，各 4 万手）对旧进阶 +16.1 [+9.6, +22.5]、对标准 +41.8 [+33.2, +50.4]、对入门 +143.1 [+131.0, +155.2] BB/100；“设置 → 电脑对手”的实测按 2 / 4 / 6 人桌重测。
-- 修复 Android 上中文标点紧跟英文或数字（如“2.5 BB，轮到你行动”）时显示成方框：界面改用打包的 Noto Sans CJK SC 子集字体（约 0.7 MB，OFL 1.1）。
-- 帮助里“教练的建议是怎么算的”写明了开局表、短筹码表和转牌求解的适用范围。
-- 短筹码全押均衡（≤15 BB）：2–6 人预先求解的全押 / 跟注表，教练和进阶电脑在表内局面直接使用；双人桌是完整的全押博弈均衡，3–6 人假设最多一人跟注。
-- 新建牌桌新增 15 BB 初始筹码，用来练短筹码。
-- 转牌求解：转牌剩两人时教练现场计算转牌 + 河牌的抽象均衡（向量形式 CFR+），复盘可用“精细转牌分析”追加计算时间；没达到目标精度时沿用经验建议。
-- 教练新增“对手可能拿着什么”：翻牌后按强牌 / 中等 / 听牌 / 空气给出比例和最常见的起手牌；面对入门对手放宽范围，面对进阶对手翻牌前按开局表读牌。详细模式显示对本游戏电脑实测的读牌准确度。
-- 复盘回放：逐步前进或自动播放时，下注筹码从座位滑到桌面，换街收进底池，结束时飞向赢家；牌桌上新下注也有同样的动画。
-- 训练结果页：顶部显示完成比例，每题一张卡片，结论用彩色标签。
-- 翻牌前 100 BB 近似均衡（70–140 BB）：开池 / 3-bet / 4-bet / 全押的简化博弈，底池始终两人，翻牌后的价值按胜率兑现假设估算。教练和进阶电脑在表内局面使用；偏激进、偏被动风格在表的基础上调整边缘牌。
+- Up to 6 players per table (breaking change): a new table only allows 2–6 players; in-progress 7–9 player tables from older versions cannot be restored, and 7–9 player history records are no longer read. Save and backup formats are unchanged.
+- Computer opponent opponent-4: same-deal comparison (heads-up 100 BB, 40,000 hands each) gives +16.1 [+9.6, +22.5] BB/100 against the old Advanced level, +41.8 [+33.2, +50.4] against Standard, and +143.1 [+131.0, +155.2] against Beginner; the measurements under Settings → Computer Opponents were re-run for 2 / 4 / 6-handed tables.
+- Fixed Chinese punctuation immediately followed by English letters or digits (for example "2.5 BB, your turn to act") showing as boxes on Android: the UI now uses a bundled Noto Sans CJK SC subset font (about 0.7 MB, OFL 1.1).
+- The help topic "How the coach's advice is calculated" now states the scope of the opening charts, short-stack charts and turn solver.
+- Short-stack all-in equilibrium (≤15 BB): pre-solved all-in / call charts for 2–6 players; the coach and the Advanced computer use them directly in covered spots. Heads-up is a complete all-in game equilibrium; for 3–6 players it assumes at most one caller.
+- New tables add a 15 BB starting stack for short-stack practice.
+- Turn solving: with two players left on the turn, the coach computes an abstract turn + river equilibrium on the spot (vector-form CFR+); review can add compute time with "Deep turn analysis". When the target accuracy is not reached, the heuristic advice is used.
+- New coach section "What the opponent may hold": postflop, it gives proportions for strong / medium / draw / air hands and the most common starting hands; ranges are widened against Beginner opponents, while against Advanced opponents the preflop reading follows the opening chart. Detailed mode shows the reading accuracy measured against the game's computer opponents.
+- Review replay: when stepping forward or auto-playing, bet chips slide from the seat to the table, are swept into the pot on the next street, and fly to the winner at the end; new bets on the table get the same animation.
+- Training result page: completion ratio at the top, one card per question, and a colored label for each verdict.
+- Preflop 100 BB approximate equilibrium (70–140 BB): a simplified open / 3-bet / 4-bet / all-in game, always heads-up pots, with postflop value estimated from an equity-realization assumption. The coach and the Advanced computer use it in covered spots; the aggressive-leaning and passive-leaning styles adjust marginal hands from the chart basis.
 
-## 2.1.3（未单独发布，内容并入 2.2.0）
+## 2.1.3 (not released separately; content merged into 2.2.0)
 
-- 牌桌：
-  - “筹码 / BB”切换移进“更多”菜单，菜单改为带图标的入口。
-  - 加注按钮直接显示最少加到多少。
-  - 下注面板：大号金额配 − / +、加粗滑杆，翻牌后显示约占底池多少，新增 ⅔ 池；去掉数字框的小箭头。
-  - 教练面板：先给结论和两个关键数字（分池份额、回本门槛或胜率），下方是“完整分析”和“教练设置”。
-  - 电脑对手座位加 8 张圆形头像、行动状态标签，轮到谁时描边和光晕更明显；台面增加边缘暗角和内圈高光。
-- 复盘历史：每手显示你的两张底牌、桌型、时间和彩色输赢，牌局编号移到“工具”里；回放顶栏只保留列表、工具和返回；分析面板换成教练面板的样式。
-- 帮助的七个主题各有自己的图标。
-- 按钮规范：主要、次要、线框、文字链接四种层级，三档高度、统一圆角；实心按钮底边加深、按下下沉；返回、收起、取消改为线框；牌桌顶栏改为暂停 / 继续和“更多”图标；弃牌、跟注、加注、全押重新配色；金色焦点框只在键盘或手柄操作后出现。
-- 新建牌桌：2–9 人和初始筹码改为并排选择，列出将要入座的对手头像与难度，底部汇总对手难度构成。
-- 对手配置：头像列表、人物卡（一句人物介绍和当前难度、风格），难度和风格改为并排选择；牌桌上点座位也会显示人物介绍。
-- 历史筛选：8 个下拉框改为“筛选”面板里的一排排标签，搜索框下方显示已选条件，可一键清除。
-- 主界面新增“最近表现”：近 30 手净胜 BB、入池率、训练掌握率和连续练习天数。
-- 牌桌：摊牌时座位显示牌型和输赢，获胜的五张牌加金边；轮到你时提示上一个行动；双人桌公共牌更大，7 人以上按两侧座位间距缩小公共牌。
-- “外观与声音”新增显示大小（小 / 标准 / 大），整体缩放界面。
-- 设置：开关改为滑动开关，两三个选项改为并排选择。
-- 动效：按钮按下轻缩、页面淡入、底池增加和赢家座位轻跳，都跟随“牌局动效”和省电模式。
+- Table:
+  - The "chips / BB" switch moved into the "More" menu, and the menu entries now have icons.
+  - The raise button directly shows the minimum raise-to amount.
+  - Bet panel: a large amount with − / +, a thicker slider, postflop shows the approximate share of the pot, and a ⅔ pot option is added; the small arrows on the number field are removed.
+  - Coach panel: first the verdict and two key figures (pot share, break-even threshold or win rate), with "Full analysis" and "Coach settings" below.
+  - Computer opponent seats get 8 round avatars and an action status label; the outline and glow are stronger for the player to act; the table adds edge vignette and an inner-ring highlight.
+- Review history: each hand shows your two hole cards, table type, time and a colored win/loss; the hand number moved into "Tools"; the replay top bar keeps only list, tools and back; the analysis panel uses the coach panel style.
+- Each of the seven help topics has its own icon.
+- Button spec: four levels (primary, secondary, outline, text link), three heights, unified corner radius; solid buttons have a darker bottom edge and sink when pressed; back, collapse and cancel are now outline style; the table top bar becomes pause / continue and a "More" icon; fold, call, raise and all-in are recolored; the gold focus ring appears only after keyboard or gamepad input.
+- New table: player count (2–9) and starting stack are side-by-side choices, with the avatars and difficulty of the opponents about to sit, and a summary of the opponent difficulty mix at the bottom.
+- Opponent configuration: avatar list, character card (a one-line intro plus current difficulty and style), and difficulty and style are side-by-side choices; tapping a seat at the table also shows the character intro.
+- History filters: 8 drop-downs become rows of tags in a "Filters" panel; selected conditions are shown below the search box and can be cleared in one tap.
+- Home adds "Recent performance": net BB over the last 30 hands, VPIP rate, training mastery rate and practice streak.
+- Table: at showdown seats show hand type and win/loss, and the five winning cards get a gold border; when it is your turn, the previous action is shown; community cards are larger heads-up and shrink for 7+ players according to the gap between the side seats.
+- "Appearance & Sound" adds display size (Small / Standard / Large), scaling the whole interface.
+- Settings: switches become sliders, and choices with two or three options are side-by-side.
+- Motion: a slight shrink on button press, page fade-in, pot increase and a small winner-seat hop all follow "Table animations" and Battery Saver.
 
 ## 2.1.2
 
-- 训练室重做，参照 GTO Wizard 等训练器的做法：首页只有一个“开始练习”按钮和四个主题掌握度；每组 5 题自动挑选（先复习偏离建议的局面，再按最弱主题出新局面，优先用自己的牌局）。
-- 每题作答前只显示局面说明、牌桌和操作；加注先展开金额再确认。作答后显示“好的选择 / 可以接受 / 偏离建议”三档评级、建议操作、受限模型下的 EV 差距与完整理由。偏离建议的局面会自动进入复习，连续两次（隔天）不再偏离后移出。
-- 训练室与学习路线统一为翻前入池、面对下注、主动下注、河牌判断四个主题；旧记录中的“加注尺度”等名称读取时自动归入新主题，存档与备份格式不变。
-- 去掉训练室的标签页、主题与来源下拉框、重打模式选择、“还没理解”开关和统计页；打完这手固定重新发未知牌。真实对局统计移到复盘历史页顶部。
-- 进阶电脑对手去掉“实验”标注；游戏内实测数据按 opponent-3 重新测量。
-- 统一界面规范（四级文字、颜色用途、三种卡片、带图标的入口行），应用到主界面、训练室、设置、学习路线和帮助；新增 17 个图标。规则见 [界面规范](ui-style.md)。
-- 数据可视化：训练室主题掌握度改为进度条，首页增加练题数、近期掌握率和待复习数；结论卡分为结论、关键数字（分池份额、跟注门槛、与模型最优的差距）、为什么和详细理由；本组总结、复盘历史统计和学习路线进度改为数字卡片。
-- 帮助改为七个主题下的可展开问答，内容按问答重写；删除复盘页里已无入口的旧帮助长文；训练主题增加一句“练什么”的说明；建议准确性的说明统一放到“帮助 → 教练与复盘”，其他页面只保留一句指引；学习路线和主界面去掉重复的进度文字。
-- 首次打开引导：新安装时出现三页简介（这是什么、从哪里开始、教练怎么用），可跳过，只出现一次；已有牌局或设置的老用户不会看到。
-- 新插画：教练头像（分析时切换思考姿势）、牌背、主界面主视觉，以及无牌局、无练习记录和本组完成三处空状态插画。
+- Training Room rebuilt, following trainers such as GTO Wizard: the home screen has a single "Start Practice" button and mastery for the four topics; each 5-question set is picked automatically (first review spots where you went off advice, then new spots from the weakest topic, preferring your own hands).
+- Before answering, a question shows only the situation description, the table and the controls; a raise first opens the amount and then confirms. After answering, it shows the three-level rating "Good choice / Acceptable / Off advice", the recommended action, the EV gap under the restricted model and the full reason. Spots that go off advice enter review automatically and leave it after two consecutive non-deviations on different days.
+- Training Room and Learning Path share the same four topics: Preflop entry, Facing a bet, Taking initiative and River decisions; old record names such as "Raise sizing" are mapped to the new topics on load, and save and backup formats are unchanged.
+- Removed the Training Room tab pages, topic and source drop-downs, replay mode choice, "Not understood yet" switch and statistics page; replaying the hand always redeals unknown cards. Real-hand statistics moved to the top of the review history page.
+- The Advanced computer opponent drops the "Experimental" label; in-game measurements are re-measured for opponent-3.
+- Unified UI spec (four text levels, color roles, three card types, entry rows with icons) applied to Home, Training Room, Settings, Learning Path and Help; 17 icons added. Rules in [UI Style](ui-style.md).
+- Data visualization: Training Room topic mastery becomes progress bars; Home adds questions practiced, recent mastery rate and due-review count; the verdict card is split into verdict, key figures (pot share, call threshold, gap to the model optimum), why and detailed reason; the set summary, review history statistics and Learning Path progress become number cards.
+- Help becomes expandable questions and answers under seven topics, with content rewritten as Q&A; removed the old long help text in the review page that had no entry left; each training topic adds a "What you practice" line; advice-accuracy notes are consolidated under "Help → Coach & Review", and other pages keep only one pointer; Learning Path and Home drop repeated progress text.
+- First-run onboarding: a new install shows a three-page intro (what this is, where to start, how the coach works); it can be skipped and appears only once. Existing users with hands or settings do not see it.
+- New illustrations: coach avatar (switches to a thinking pose while analyzing), card back, Home hero art, and empty-state illustrations for no hands, no practice records and set complete.
 
 ## 2.1.1
 
-- 下注金额输入在手机上弹出数字键盘（筹码为整数键盘，BB 带小数点），牌桌与训练室一致。
-- 进阶电脑对手升级为 opponent-3：权益模拟 160 → 320 次，双人桌按钮位开局更宽；同牌对比方法与结果见 [电脑对手](opponents.md)。
-- 训练室拆分为首页与练习两个组件，下注金额、牌桌文字与竖屏布局从 main.gd 拆出；功能不变。
+- Bet amount input opens the numeric keypad on phones (integer keypad for chips, with a decimal point for BB), on both the table and the Training Room.
+- The Advanced computer opponent is upgraded to opponent-3: equity simulation 160 → 320 runs, and the heads-up Button opening range is wider; the same-deal comparison method and results are in [Computer Opponents](opponents.md).
+- The Training Room is split into home and practice components, and bet amounts, table text and the portrait layout are split out of main.gd; features are unchanged.
 
 ## 2.1.0
 
-- 离线化：使用本地电脑对手、教练与分析，移除在线模型服务，记录只保存在本机。
-- 更换 sleepy card logo、启动图与 Android 图标。
-- 设置整理为牌桌与操作、外观与声音、教练与教学、电脑对手、数据与备份五类。
-- 增加发牌、筹码入池与分池动画，支持关闭动效与省电模式。
-- 学习路线扩展为 12 课 60 题，加入错题复习与进度备份。
-- 正式发布采用专用签名与新包名 `com.somnicard.game`，可与试用版并存，通过备份迁移记录。
-- 下载地址迁移至官网 `https://somnicard.nightricecake.com/`，安装包路径为 `/download/<文件名>`；2026-10-31 已发布 [GitHub v2.1.0 Release](https://github.com/mcxddd/Somnicard/releases/tag/v2.1.0)，并按用户决定公开源码。
+- Offline: uses local computer opponents, coach and analysis; the online model service is removed and records are kept only on the device.
+- New sleepy card logo, splash screen and Android icon.
+- Settings organized into five categories: Table & Controls, Appearance & Sound, Coach & Teaching, Computer Opponents, Data & Backup.
+- Added dealing, chip-to-pot and pot-award animations, with support for turning animations off and Battery Saver.
+- Learning Path expanded to 12 lessons with 60 questions, adding mistake review and progress backup.
+- The release build uses a dedicated signing key and the new package name `com.somnicard.game`; it can coexist with the trial build, with records migrated through backup.
+- The download address moved to the official site `https://somnicard.nightricecake.com/`, with install packages at `/download/<file name>`; on 2026-10-31 the [GitHub v2.1.0 Release](https://github.com/mcxddd/Somnicard/releases/tag/v2.1.0) was published, and the source was made public as the user decided.
 
 ## 2.0.x
 
-- 2.0.0 重组首页与学习路线，新增当时的 8 课 24 题、课程进度与学习备份。
-- 2.0.0 增加分层帮助、隐私与许可说明、音效和震动、省电设置，并修复 Android 后台渲染暂停时序。
-- 2.0.0 / 2.0.1 试用包沿用原包名和签名，支持保留数据覆盖安装；正式签名与官网产品页发布延期。
-- 2.0.1 修复 AI 公开观察事实遗漏、过期对白与 CommandCode DeepSeek 参数识别；完成回归、安卓覆盖升级与公网下载核验。
+- 2.0.0 reorganizes Home and the Learning Path and adds the 8 lessons / 24 questions of that time, lesson progress and learning backup.
+- 2.0.0 adds layered help, privacy and license notes, sound effects and vibration, battery settings, and fixes the Android background render pause timing.
+- The 2.0.0 / 2.0.1 trial builds keep the original package name and signing key and support in-place upgrades that keep data; the release signing and the official-site product page were delayed.
+- 2.0.1 fixes missing publicly observed facts for the AI, outdated lines and CommandCode DeepSeek parameter detection; completes regression, Android in-place upgrade and public download checks.
 
-## 2.0 之前的开发记录（历史文档）
+## Development notes before 2.0 (historical document)
 
 # Somnicard
 
-面向安卓的德州扑克练习游戏。支持本地电脑与可配置模型对手，包含逐局复盘和离线教学。
+A Texas Hold'em practice game for Android. Supports local computers and configurable model opponents, with hand-by-hand review and offline teaching.
 
-## 当前版本：1.13.0，触摸选模、对手请求记录与座位气泡
+## Current version: 1.13.0 — touch model selection, opponent request log and seat bubbles
 
-手机浏览器下载：Somnicard 1.13.0 APK（旧地址已失效：`https://mygit.nightricecake.com/downloads/somnicard/somnicard-1.13.0-debug.apk`）。完整功能、测量方法与限制见 1.11.0 说明，发布核验见 服务器下载。
+Phone browser download: Somnicard 1.13.0 APK (the old address is dead: `https://mygit.nightricecake.com/downloads/somnicard/somnicard-1.13.0-debug.apk`). For full features, measurement methods and limits, see the 1.11.0 notes; for release checks, see Server downloads.
 
-1.13.0 修复模型列表不能滑动，增加有次数上限的截断恢复；点 AI 座位查看本桌 API 请求、可见回复、耗时与用量，本手结束后解锁内容。发言以座位旁气泡显示，复盘按原步骤回放。功能和限制见 1.13.0 说明，验证见 本版安卓验收。
+1.13.0 fixes the model list not scrolling and adds truncated recovery with a retry limit; tap an AI seat to see this table's API requests, visible replies, elapsed time and usage; the content unlocks after the hand ends. Speech appears in a bubble next to the seat and review replays it in the original steps. For features and limits, see the 1.13.0 notes; for checks, see Android acceptance for this version.
 
-1.12.0 为本地对手加入默认名字与手动改名，桌边发言围绕当前动作并过滤寒暄 / 模板内容。Android 14 与 16 模拟器验收各 441 项通过，发现并修复安卓返回直接退出和设置输入框被软键盘遮挡。功能见 1.12.0 说明，验证过程与限制见 安卓验收。
+1.12.0 adds default names and manual renaming for local opponents; table talk centers on the current action and filters small talk / template content. Android 14 and 16 emulator acceptance passed 441 checks each, and found and fixed Android Back exiting directly and settings input fields being covered by the soft keyboard. For features, see the 1.12.0 notes; for the check process and limits, see Android acceptance.
 
-1.11.1 完成全游戏回归，修复训练室多人桌下注遮挡。19 个测试套件与启动检查通过，新增 2,795 手连续规则压力测试和跨功能检查。范围与真机 / 真实模型限制见 测试记录。
+1.11.1 completes the full-game regression and fixes Training Room multiway bet occlusion. 19 test suites and the launch check pass, adding a 2,795-hand continuous rules stress test and cross-feature checks. For scope and physical-device / real-model limits, see Test records.
 
-新增多服务 / 多模型档案与逐座位选择、可选系统加密保存密钥、对局与复盘分别开启的 AI 讲解和问答、关键决策回看与同主题新局面练习。离线河牌扩展下注尺度、有效全押和精细分析，支持计算预算与继续计算。设置新增独立牌力评测，提供本地 21,312 手牌实测，在线模型可自行分批测试、暂停恢复和导出。
+New multi-service / multi-model profiles with per-seat selection, optional system-encrypted key storage, AI explanation and Q&A enabled separately for play and review, key-decision review and same-topic new-spot practice. Offline river solving extends bet sizes, effective all-ins and fine analysis, with a compute budget and continued computation. Settings adds an independent hand-strength evaluation with local measurements on 21,312 hands; online models can be tested in batches, paused, resumed and exported. AI setup keeps automatic model discovery from the address and key, search, connection tests, and presets such as CommandCode / DeepSeek, so users do not need to choose JSON or low-level request formats. Coach figures come from local computation; the large model only adds explanations and is given information isolated to the current step. Advanced GTO remains limited to heads-up river abstractions, not a full multiplayer solve.
+1.9 extends river CFR to facing bets and adds minimum / pot reraise; review and training show the action, reference frequency and model EV together, recognize mixed play and close choices within estimation error, and do not score uncovered sizes. Teaching adds hints on the current price and the purpose of a bet. AI services add DeepSeek, OpenAI, SiliconFlow and Alibaba Cloud Bailian presets; opponent names can be typed in or generated as candidates by a model, then chosen and saved. See the 1.9.0 notes.
 
-AI 配置保留地址和密钥自动获取模型、搜索、连接测试及 CommandCode / DeepSeek 等预设，用户无需选择 JSON 或底层请求格式。教练的数值来自本地计算；大模型仅补充解释，按当前步骤隔离信息。高级 GTO 仍限定双人河牌抽象，不是完整多人求解。
-1.9 将河牌 CFR 扩展到面对下注，并加入最小 / 底池再加注；复盘与训练同时展示操作、参考频率和模型 EV，识别混合打法与估算误差内的边缘选择，未覆盖的尺寸不评分。教学增加本手价格和下注目的提示。AI 服务新增 DeepSeek、OpenAI、硅基流动、阿里云百炼预设；对手名字可以手填或请求模型生成候选，再选用并保存。见 1.9.0 说明。
+Settings → AI Services & Sparring: enter a Chat Completions-compatible base URL, model and API key, test the connection and save; Settings → Computer Opponents: enable online AI per seat, choose a name, level and aggression, and mix with local computers. Ordinary identity memory is limited to the current table session and is kept across consecutive hands and table restore; saving as a long-term sparring partner keeps memory across tables. Model output passes rule checks; on failure, retry or let the local computer take over the hand. Speech uses a separate request with public information only. 1.11 can optionally remember the key with system encryption and enable the AI coach separately. Online model levels are targets; real service results must be measured on the evaluation page. See the 1.8.0 usage and technical notes.
 
-设置 → AI 服务与陪练：填写兼容 Chat Completions 的服务前缀地址、模型与 API Key，测试连接并保存；设置 → 电脑对手：逐个座位启用在线 AI、选择名字、档位和激进程度，可混用本地电脑。普通身份记忆限本次开桌，连续下一手和恢复同桌保留；保存为长期陪练后跨桌记忆。模型输出经规则校验，失败允许重试或本手本地接管；发言使用独立公开信息请求。1.11 可选择系统加密记住密钥，并独立启用 AI 教练。在线模型的档位是目标，真实服务成绩需在评测页实测。详见 1.8.0 使用与技术说明。
+A standalone home screen provides start / continue game, Training Room, hand review, Settings and Help. A new table only configures player count, stack and computers; Settings uses a category list and detail pages, and backup moved to "Data & Backup"; Training is split into start practice, practice records and performance statistics. Returning home keeps the current table; settings keep drafts across categories, and cancel does not apply them. For navigation structure and product references, see the 1.7.0 release notes.
 
-独立主界面提供开始 / 继续对局、训练室、牌局复盘、设置与帮助。新建桌只配置人数、筹码和电脑；设置采用分类目录与详情两层，备份移至“数据与备份”；训练分成开始练习、练习记录、表现统计。回主界面保留原桌，设置跨分类保留草稿，取消不会应用。导航结构与产品参考见 1.7.0 发行说明。
+1.6.2 fixes accidental selection when scrolling the range grid: a choice is made only on tap-and-release, and swiping only scrolls; the selected hand type and share stay fixed at the bottom of the coach panel and are shared by play teaching and review, and switching opponents clears old readings. See the 1.6.2 release notes.
 
-1.6.2 修复范围图滑动误选：轻点抬手才选中，滑动只滚动；选中牌型与占比固定显示在教练面板底部，对局教学与复盘共用，切换对手清除旧读数。详见 1.6.2 发行说明。
+1.6.1 fixes duplicate "Configure this opponent" buttons when a seat detail is reopened, old buttons pointing at the old seat, and buttons remaining into your own seat and the action log. See the 1.6.1 release notes.
 
-1.6.1 修复重复打开座位详情时“配置这位对手”按钮叠加、旧按钮指向旧座位，以及按钮残留到自己座位和行动记录的问题。详见 1.6.1 发行说明。
+The three computer levels now use different strategies: Beginner imitates wide calling and weak position awareness; Standard combines position, odds and draws; Advanced adds constrained bet-size comparison. Each computer chooses difficulty and passive-leaning / balanced / aggressive-leaning separately, on the new-table page "Opponents / Settings" or by tapping a seat. Settings can expand the measured hand strength with confidence intervals and scope, and does not map computer results to human ranks. See [Opponent Design and Evaluation](opponents.md) and the 1.6.0 release notes.
 
-三档电脑改为不同策略：入门模拟宽跟注与位置意识不足；标准结合位置、赔率和听牌；进阶增加受约束的下注尺寸比较。每位电脑单独选择难度和偏被动 / 均衡 / 偏激进，开桌页“对手 / 设置”或点座位进入。设置中可展开实测牌力，包含置信区间和适用范围，不把电脑成绩换算成真人段位。见 [对手设计与评测](opponents.md) 和 1.6.0 发行说明。
+The Training Room supports practice sets of up to 5 questions by topic and source, answering first and then seeing advice; it can keep the original cards or resample unknown cards from ranges inferred from public actions, and continue from that decision to play the hand out against the computer. The original hand and branches are saved separately and can be switched in review. Review tools add favorites, tags, notes and key-decision jumps; history adds favorite, due-review and tag filters. Training records, real-hand statistics and local backup import / export are all connected. Details in the 1.5.0 release notes.
 
-训练室支持按主题和来源组成最多 5 题的练习，先作答再看建议；可保留原牌或按公开行动推断的范围重新采样未知牌，从该决策继续与电脑打完。原局与分支独立保存，可切换回放。复盘工具增加收藏、标签、备注和关键决策跳转；历史增加收藏、待复习与标签筛选。训练记录、真实对局统计及本地备份导入 / 导出均已接入。详情见 1.5.0 发行说明。
+1.4.4 fixes two-way scrolling in teaching, adds explanations for specific decisions and combined history filters, and keeps the reading position on back. See the 1.4.4 release notes.
 
-1.4.4 修复教学双向拖动，增加具体决策讲解与历史组合筛选，返回保留阅读位置。见 1.4.4 发行说明。
+1.4.3 gives remaining stack, current bet and pot a unified look: large numbers, small units, warm gold amount plates, and native vector poker chips with edge markings. Large amounts use thousands separators, and the top "chips / BB" dual button switches units directly. See the 1.4.3 release notes.
 
-1.4.3 为剩余筹码、当前下注与底池建立统一视觉样式：大数字、小单位、暖金金额牌，以及带边缘刻纹的原生矢量扑克筹码。大额使用千分位，顶部“筹码 / BB”双按钮直接切换单位。见 1.4.3 发行说明。
+1.4.0 adds the floating avatar coach in the table and its settings, three computer difficulty levels, stable hand IDs, split-pot notices and net win/loss animation; fixes multiway showdown display, six-seat seat layout and history card dragging. Raise shows four common preset sizes by street, and decision analysis compares the expected pot share with the call threshold at a glance. See the 1.4.0 release notes.
 
-1.4.0 新增牌桌内悬浮头像教练及配置、三档电脑难度、稳定牌局 ID、平分提示与净输赢动效；修正多人摊牌展示、六人座位分布和历史卡片拖动。加注按街道显示四个常用档位，决策分析直观比较预计分池份额与跟注门槛。见 1.4.0 发行说明。
+The previous version added weighted range analysis driven by public actions, a 169-class starting-hand range grid, independent teaching switches for play / review, and a CFR abstract solve limited to heads-up river spots. The UI shows reference frequencies, the actual solved range and model exploitability; other spots explicitly use heuristic advice. Computers moved to range-weighted simulation with limited samples and mixed action strategies, and are still not claimed to be GTO opponents. See [Strategy Design and Large-Model Evaluation](strategy.md) and the 1.3.0 release notes.
 
-上一版新增公开行动驱动的加权范围分析、169 类起手牌范围图、独立的对局/复盘教学开关，以及限定双人河牌场景的 CFR 抽象求解。界面展示参考频率、实际求解范围和模型内可利用度；其他场景明确使用经验建议。电脑改为有限样本的范围加权模拟与混合行动策略，仍不宣称是 GTO 对手。见 [策略设计与大模型评估](strategy.md) 和 1.3.0 发行说明。
+Phones and computers use portrait only. Desktop opens a 450×850 window by default; normal launch, Godot F5 and the run script use the same layout. When the window is enlarged or maximized, the game stays centered in the portrait area. Heads-up tables emphasize both players' cards, while 3–9 player tables use compact seats; tap a seat for details. At the bottom of the phone there are only three main actions: fold, call/check and raise; raise opens a panel to choose the amount, then confirm to submit. "More" includes settings, change table, history and log. The orientation switch entry has been removed.
 
-手机和电脑统一只使用竖屏。电脑默认打开 450×850 窗口，普通启动、Godot F5 与运行脚本使用同一布局；放大或最大化窗口时，游戏仍以竖屏区域居中显示。双人桌突出双方手牌，3–9 人桌使用紧凑座位；点座位查看详情。手机底部只有弃牌、跟注/过牌、加注三种主要操作；加注打开面板选择金额，再确认提交。“更多”包含设置、换桌、历史、记录。方向切换入口已移除。
+Portrait history becomes hand cards that open on tap; the review analysis overlay shares the same step as the table, keeping community cards, timeline and replay controls visible. Settings scroll, with cancel and apply fixed at the bottom. Resizing the window does not switch layout or restart the hand; the BB / amount switch keeps the actual chips in the input. See the 1.2.1 release notes. 1.3.0 was installed and tried by the user on a phone; 1.4.3 completed desktop automation and actual render checks in this round, and phone feel still needs user confirmation.
 
-竖屏历史改成点击即可打开的牌局卡；复盘的分析浮层与牌桌共用同一个步骤，公共牌、时间轴和回放操作保持可见。设置可滚动，取消与应用固定在底部。调整窗口不会切换布局或重开牌局；BB / 金额切换保留输入的实际筹码。见 1.2.1 发行说明。1.3.0 已由用户在手机安装并体验；1.4.3 本轮完成桌面自动化与实际渲染检查，仍需用户确认手机触感。
+The table now uses scalable original art: felt texture, multi-layer rails, real card faces and patterned card backs, seat badges and chip decoration. You can choose classic dark green or midnight blue, enable four-color suits, or turn off the light dealing animation. Review highlights the recommended action and equity figures separately.
 
-牌桌现在采用可缩放的原创绘制：绒面纹理、多层桌沿、真正的扑克牌面与纹样牌背、座位徽章和筹码装饰。可以选择经典墨绿或午夜蓝，开启四色花色，或关闭轻量发牌动画。复盘页把推荐操作与权益数字独立突出显示。
+Home "Settings" and table "More → Table Settings" enter the same settings directory, split into game pace, appearance & display, input protection, coach & teaching, computer opponents, data & backup, AI services & sparring, and hand evaluation. The new-table page links directly to per-opponent config. Returning from a settings detail keeps the draft; only save applies, and cancel discards changes. Restarting a table always confirms; all-in confirms by default, and can be turned off in settings. For later priorities, see [Development Roadmap](roadmap.md).
 
-主界面“设置”和牌桌“更多 → 牌桌设置”进入同一设置目录，分为对局节奏、外观与显示、操作保护、教练与教学、电脑对手、数据与备份、AI 服务与陪练、牌力评测。选桌页可直接进入逐个对手配置。设置详情返回分类保留草稿，保存才应用，取消修改会放弃。重开牌桌始终确认；全押默认确认，也可在设置中关闭。后续优先级见 [开发路线](roadmap.md)。
+You can pick heads-up, 6-player or 9-player quick tables, or any count from 2–9; the count includes you and the computer opponents. Starting stacks can be 50, 100 or 200 BB each, blinds 5/10, no ante and no rake. Fully supports blinds, dealing, four betting rounds, fold/check/call/raise/all-in, showdown settlement and consecutive next hands.
 
-可以选择双人、6 人、9 人快捷桌型，或 2–9 人任意人数；人数包含你和电脑对手。初始筹码可选每人 50、100、200 BB，盲注 5/10，无前注、无抽水。完整支持盲注、发牌、四轮下注、弃牌/过牌/跟注/加注/全押、摊牌结算和连续下一手。
+Seats are arranged around the table in order, with you fixed at the bottom. The actor is marked with a gold outline and the winner with green; hole cards, chips and bet/fold/all-in states are shown separately. Each computer can configure decision ability and action style and receives only its own hole cards and public information; aggression is not the same as strength.
 
-座位按顺序环绕牌桌，你固定在下方。行动者用金色边框标记，赢家用绿色标记；底牌、筹码、下注/弃牌/全押状态分别显示。电脑各自可配置决策能力与行动风格，只接收自己的底牌与公开信息；激进程度不等于实力。
+Completed hands save automatically. Tap "Review" to browse history, or "Review this hand" after settlement; supports step-by-step replay, play/pause, timeline, jumps by betting round and "My next decision". Only an actual showdown reveals the hole cards of opponents who have not folded. Valid JSON records from older versions open directly.
 
-完成的牌局自动保存。点击“复盘”浏览历史，或结算后点击“复盘本手”；支持逐步回放、播放/暂停、时间轴、按下注轮次跳转和“我的下个决策”。只有实际摊牌时才揭示未弃牌对手的底牌。旧版有效 JSON 记录可以直接打开。
+Tap the floating coach avatar on your turn to see advice in the table; you can also turn on automatic hints, or tap "Analyze this decision" at a review decision point: the local simulation shows the expected pot share, call threshold, recommended action and reason. Ranges start from a uniform deal prior, update from public position, stack depth and each action, and are sampled while excluding known cards and collisions between opponents. When heads-up on the river with no side pot and a full call possible, it also solves a restricted game with 8 strength buckets, giving reference frequencies and model EV for check, fold, call, 1/3 pot, 1/2 pot, full pot, effective all-in and reraise; fine mode adds 12 buckets, 96 range samples and up to three bets. These are references inside range and action abstractions, not full no-limit Texas Hold'em GTO. Teaching can be turned off at any time; ordinary replay and settlement are unaffected.
 
-轮到你时点击悬浮教练头像，在牌桌内查看建议；也可选择自动提示，或在复盘决策点点击“分析这个决策”：本地模拟显示预计分池份额、跟注门槛、具体推荐操作和理由。范围从均匀发牌先验开始，依据公开位置、筹码深度与逐次行动更新，抽样排除已知牌和对手之间的撞牌。限定剩两人的河牌、无边池且能完整跟注时，额外求解 8 档牌力的受限博弈；提供过牌、弃牌、跟注、三分之一/半池/满池/有效全押及再加注的参考频率和模型 EV；精细模式增加到 12 档、96 个范围样本和最多三次进攻。这是范围和动作抽象中的参考，不是完整无限注德州 GTO。教学可随时关闭，普通回放与结算不受影响。
+The current table saves automatically after actions; after restarting the app you can "Restore last table" from Home, and it stays paused at first. Table menu "Back to Home" keeps current progress, and Home "Continue game" returns to the original table. Background pause, corrupt-save notices, gameplay help and engine license have all been added. For full release notes, see the 1.0 release notes.
 
-当前牌桌在操作后自动保存，重启应用可从主界面“恢复上次牌桌”，恢复后先保持暂停。牌桌菜单“返回主界面”保留当前进度，首页“继续对局”回到原桌。后台暂停、损坏存档提示、玩法帮助和引擎许可均已加入。完整发行说明见 1.0 发行说明。
+Betting supports chips / BB switching, typing amounts and a slider; preflop shows minimum / 2 / 2.5 / 3 BB, postflop shows minimum / 1/3 / 1/2 / pot, plus all-in. Quick actions only fill in the amount; the raise tap submits. Settings separates "game pace" (computer action interval) from "computer difficulty" (Beginner / Standard / Advanced). Fold fast-forward, display and protection options stay saved on the device.
 
-下注支持筹码 / BB 切换、输入金额和滑条；翻前显示最小 / 2 / 2.5 / 3 BB，翻后显示最小 / 1/3 / 1/2 / 满池，另保留全押。快捷操作只填入金额，点击加注才提交。设置将“对局节奏”（电脑行动间隔）与“电脑难度”（入门 / 标准 / 进阶）分开。弃牌快进、显示与保护选项继续保存在本机。
+The rules engine has been tested for main pot, side pot, short-stack all-in, odd-chip splits and multiway action order. Consecutive multiway hands still use simplified practice rules with a moving dealer; full tournament elimination / dead-button rules are not implemented.
 
-规则引擎已测试主池、边池、短码全押、零头分池和多人行动顺序。多人连续牌局仍采用移动庄家的简化练习规则，完整锦标赛淘汰/死庄规则未实现。
+Tech choices: Godot 4.7.2 standard + GDScript + Compatibility renderer. GDScript is Godot's built-in scripting language and needs no separate Python install. Android Studio provides the Android SDK and device tools; game scenes and code are edited in Godot.
 
-技术选择：Godot 4.7.2 标准版 + GDScript + Compatibility 渲染器。GDScript 是 Godot 自带的脚本语言，不需要单独安装 Python。Android Studio 提供 Android SDK 和设备工具，游戏场景与代码在 Godot 中编辑。
+## Getting Started
 
-## 开始使用
-
-在本目录打开 PowerShell：
+Open PowerShell in this directory:
 
 ```powershell
-# 打开编辑器，进入后按 F6 运行当前场景，或按 F5 运行整个项目
+# Open the editor; then press F6 to run the current scene, or F5 to run the whole project
 powershell -ExecutionPolicy Bypass -File .\tools\run.ps1 -Editor
 
-# 直接运行竖屏游戏（不需要额外参数）
+# Run the portrait game directly (no extra arguments needed)
 powershell -ExecutionPolicy Bypass -File .\tools\run.ps1
 
-# 导入资源，运行规则回归测试、UI 集成测试和完整牌局启动检查
+# Import assets, run rule regression tests, UI integration tests and the full-hand launch check
 powershell -ExecutionPolicy Bypass -File .\tools\check.ps1
 
-# 生成调试 APK
+# Build a debug APK
 powershell -ExecutionPolicy Bypass -File .\tools\export-android.ps1
 ```
 
-`-ExecutionPolicy Bypass` 仅作用于这次启动的 PowerShell，不会修改系统执行策略。
+`-ExecutionPolicy Bypass` applies only to this PowerShell launch and does not change the system execution policy.
 
-APK 路径：`builds/android/somnicard-debug.apk`。它用于开发测试，不是商店发布包。
+APK path: `builds/android/somnicard-debug.apk`. It is for development testing, not a store release package.
 
-连接安卓手机：在手机中开启开发者选项与 USB 调试，使用支持数据传输的 USB 线连接，确认手机上的调试授权，然后执行：
+Connect an Android phone: enable developer options and USB debugging on the phone, connect it with a data-capable USB cable, confirm the debugging authorization on the phone, then run:
 
 ```powershell
 adb devices
-# 仅当设备状态显示 device 且只有一台目标设备时执行
+# Run only when the device state shows device and there is exactly one target device
 adb install -r .\builds\android\somnicard-debug.apk
 ```
 
-## 项目结构
+## Project Structure
 
-- `project.godot`：引擎项目入口。
-- `scenes/main.tscn`：启动场景。
-- `scripts/main.gd`：牌桌界面、操作按钮、电脑行动定时器和记录保存。
-- `scripts/ui/home.gd`：竖屏主界面、继续牌桌与主要功能入口。
-- `scripts/ui/data_settings.gd`：设置中的本地备份文件操作与结果反馈。
-- `scripts/ui/table_view.gd`：2–9 人环形座位和自适应牌桌显示。
-- `scripts/ui/bet_sizing.gd`：BB、底池比例与合法下注总额的转换。
-- `scripts/ui/review.gd`：历史列表、回放、建议界面与玩法帮助。
-- `scripts/ui/sheet.gd`：滚动底部面板与软键盘空间处理。
-- `scripts/ui/settings.gd` / `preferences.gd` / `confirm.gd`：设置草稿、偏好迁移/保存与操作确认。
-- `scripts/ui/card_view.gd` / `seat_badge.gd` / `lobby_art.gd`：原创可缩放卡牌、徽章与入座页插画。
-- `scripts/poker/table.gd`：独立的多座位下注状态机和分池结算。
-- `scripts/poker/evaluator.gd`：五至七张牌的最佳五张判定。
-- `scripts/poker/local_bot.gd`：只接收自身信息视图的本地对手。
-- `scripts/poker/history.gd` / `session.gd`：校验记录、确定性重建、原子保存与牌桌恢复。
-- `scripts/poker/advisor.gd` / `fast_rank.gd`：隔离信息的分帧模拟、边池赔率与教学建议。
-- `tests/`：规则、多座位模拟、UI 操作、记录保存与重放验证。
-- `assets/`：图标与后续美术资源。
-- `tools/`：运行、检查与安卓打包命令。
-- `docs/roadmap.md`：分阶段实施计划。
-- `docs/environment.md`：本机工具路径与验证记录。
-- `docs/gameplay.md`：操作方法、规则设计和后续扩展说明。
+- `project.godot`: engine project entry.
+- `scenes/main.tscn`: startup scene.
+- `scripts/main.gd`: table screen, action buttons, computer action timer and record saving.
+- `scripts/ui/home.gd`: portrait home screen, continue table and main feature entries.
+- `scripts/ui/data_settings.gd`: local backup file operations and result feedback in Settings.
+- `scripts/ui/table_view.gd`: 2–9 player ring seats and adaptive table display.
+- `scripts/ui/bet_sizing.gd`: conversion between BB, pot fractions and legal bet totals.
+- `scripts/ui/review.gd`: history list, replay, advice UI and gameplay help.
+- `scripts/ui/sheet.gd`: scrolling bottom sheet and soft-keyboard space handling.
+- `scripts/ui/settings.gd` / `preferences.gd` / `confirm.gd`: settings drafts, preference migration / saving and action confirmation.
+- `scripts/ui/card_view.gd` / `seat_badge.gd` / `lobby_art.gd`: original scalable cards, badges and seating-page art.
+- `scripts/poker/table.gd`: standalone multi-seat betting state machine and pot settlement.
+- `scripts/poker/evaluator.gd`: best-five evaluation from five to seven cards.
+- `scripts/poker/local_bot.gd`: local opponent that receives only its own information view.
+- `scripts/poker/history.gd` / `session.gd`: record validation, deterministic rebuild, atomic saving and table restore.
+- `scripts/poker/advisor.gd` / `fast_rank.gd`: step-isolated framed simulation, side-pot odds and teaching advice.
+- `tests/`: rule, multi-seat simulation, UI operation, record saving and replay checks.
+- `assets/`: icons and later art assets.
+- `tools/`: run, check and Android packaging commands.
+- `docs/roadmap.md`: phased implementation plan.
+- `docs/environment.md`: local tool paths and check records.
+- `docs/gameplay.md`: controls, rules design and later expansion notes.
 
-## 玩第一手
+## Playing the First Hand
 
-1. 在 Godot 按 F5，选择桌型和初始筹码，再点击“开始”。第一手你是庄家。
-2. 轮到你时可以跟注/过牌、弃牌、加注或全押。点击 BB 或底池比例档位会先填入金额，点击加注按钮后才提交。
-3. 顶部可切换筹码/BB和暂停；记录从“更多”进入，速度、快进、配色和全押确认在“设置”中调整。输入框中的“加到”是本轮总额，下方会显示本次额外投入。
-4. 摊牌后在牌桌与记录中查看获胜者、牌型和分池结果。点击“下一手”保留筹码继续。
-5. 你输光或全桌只剩一人有筹码时，“补码重开本桌”按最初选择的筹码深度重开所有座位。
-6. “换桌”会暂停当前牌局；“返回原桌”保持筹码与牌局不变，并丢弃临时人数/深度。只有开桌并确认重置后才替换当前桌。
-7. “教练”打开当前决策分析，不会代替你下注；“复盘”可查看以往完整牌局。教学在设置中分别开关，BB / 筹码切换同步回主牌桌。
-8. 重启后可“恢复上次牌桌”，点击顶部“继续”恢复行动；选择开始新桌则替换当前自动存档，历史完整牌局保留。
+1. Press F5 in Godot, choose the table type and starting stack, then tap "Start". You are the dealer on the first hand.
+2. On your turn you can call/check, fold, raise or go all-in. Tapping BB or a pot-fraction preset first fills in the amount; the raise button submits.
+3. The top bar switches chips/BB and pauses; the log opens from "More", while speed, fast-forward, color scheme and all-in confirmation are adjusted in "Settings". "Raise to" in the input is this round's total; the extra amount for this action is shown below.
+4. After showdown, check the winner, hand type and split results on the table and in the log. Tap "Next hand" to continue with the same stacks.
+5. When you are out of chips or only one player at the table has chips, "Reload and restart table" restarts all seats at the originally chosen stack depth.
+6. "Change table" pauses the current hand; "Back to table" keeps stacks and the hand unchanged and discards temporary player count / depth. The current table is replaced only after starting and confirming the reset.
+7. "Coach" opens the analysis of the current decision and does not bet for you; "Review" shows past complete hands. Teaching is switched separately in settings, and the BB / chips switch stays in sync with the main table.
+8. After a restart you can "Restore last table" and tap "Continue" at the top to resume actions; starting a new table replaces the current autosave, while complete hand history is kept.
 
-桌面快捷键：F 弃牌、空格过牌/跟注、R 聚焦下注输入、P 暂停。输入框内打字时不会触发操作快捷键。
+Table shortcuts: F fold, Space check/call, R focus the bet input, P pause. Shortcuts do not fire while typing in an input field.
 
-Windows 牌局记录保存在 `%APPDATA%\Godot\app_userdata\Somnicard\hands`。完整记录在整手结束后写入，包含重放所需的牌堆和操作；当前牌桌另存于同级的 `session.json`。电脑和建议接口无法访问完整牌堆或他人底牌。数据仅存本机；卸载应用或清除应用数据可能删除记录。
+On Windows, hand records are saved in `%APPDATA%\Godot\app_userdata\Somnicard\hands`. A full record is written when the hand ends and includes the deck and actions needed for replay; the current table is saved separately as `session.json` alongside. The computer and advice interfaces cannot access the full deck or other players' hole cards. Data stays on the device only; uninstalling the app or clearing app data may delete records.
 
-## 开发边界
+## Development Boundaries
 
-第一版采用虚拟筹码和离线 2–9 人无限注德州扑克。引擎、电脑策略和教学解释分开设计。对手只能获取它自己的手牌、公共牌和公开下注记录。复盘建议按当时可知的信息计算，避免用后面发出的牌倒推决策。
+The first version uses virtual chips and offline 2–9 player No-Limit Texas Hold'em. The engine, computer strategies and teaching explanations are designed separately. An opponent can only get its own hole cards, community cards and public betting history. Review advice is computed from what was known at the time, avoiding using later cards to judge a decision.
 
-本地规则策略与胜率估算属于练习辅助，不宣称最优策略或 GTO。未来 API 密钥不写进项目或 APK，正式联网版通过服务端代理接入。
+Local rule strategy and win-rate estimation are practice aids and are not claimed to be optimal strategy or GTO. Future API keys are not written into the project or APK; an official online version would connect through a server-side proxy. Desktop automated tests, portrait and wide-window centering checks and Android debug package builds are complete; as arranged with the user, no physical-device acceptance was done in this round, so touch, Chinese fonts, soft keyboard, background restore and device performance still need real-device checks. The debug package is not a store release.
 
-已完成桌面自动测试、竖屏及宽窗口居中显示检查与安卓调试包构建；本轮按用户安排不做真机验收，触摸、中文字体、软键盘、后台恢复与设备性能仍待后续实测。调试包不是商店上架发行包。
+Official references: [Godot Download](https://godotengine.org/download/windows/), [Android export docs](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html), [Godot License](https://godotengine.org/license/). The in-app "Gameplay Help / About 1.0" includes offline license texts for the engine and third-party components.
 
-官方参考：[Godot 下载](https://godotengine.org/download/windows/)、[安卓导出文档](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html)、[Godot 许可](https://godotengine.org/license/)。应用内“玩法帮助 / 关于 1.0”包含引擎及第三方组件的离线许可文本。
-
-更早的逐版本说明和测试记录可在 git 历史中查看（2026-10-31 清理前的提交）。
+Older version-by-version notes and test records are available in git history (commits before the 2026-10-31 cleanup).

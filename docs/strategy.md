@@ -1,171 +1,172 @@
-# 离线范围、策略与教学
+# Offline ranges, strategy, and teaching
 
-## 2.2.0：预先求解的翻牌前表与转牌求解
+## 2.2.0: pre-solved preflop charts and turn solving
 
-从 2.2.0 起每桌最多 6 人。下面四块都只在各自写明的范围内使用；范围之外教练沿用经验建议，并在状态行写明“此局面未运行 GTO 求解”。
+From 2.2.0 each table seats at most 6 players. The four parts below are used only within their stated scope; outside that scope the coach falls back to heuristic advice and states "GTO solve not run for this spot" in the status line.
 
-| 部分 | 覆盖范围 | 方法 | 精度 / 局限 |
+| Part | Scope | Method | Accuracy / limitations |
 |---|---|---|---|
-| 短筹码全押均衡 | 翻牌前，有效筹码 ≤15 BB，第一个入池或面对唯一一个全押且还没人跟注 | 预先求解：筹码 EV、各家筹码相同、只能全押 / 弃牌（入池者）或跟注 / 弃牌（之后的人），虚拟对弈 5000 轮 | 双人桌是完整的全押博弈均衡；3–6 人假设最多一人跟注。模型内可利用度 ≤0.0013 BB |
-| 翻牌前 100 BB 近似均衡 | 有效筹码 70–140 BB，手牌仍沿着“开池 → 3-bet → 4-bet → 全押”的路线（没有平跟或冷跟） | 预先求解的抽象博弈，CFR+ 3000 轮 | 底池始终两人；翻牌后不展开，按“胜率兑现”假设估值（见下）。模型内可利用度 ≤0.0002 BB，只说明这个抽象博弈接近均衡 |
-| 转牌抽象 CFR | 转牌剩两人、可合法行动、无边池 | 手机上现场计算，向量形式 CFR+ | 转牌 5 档 × 河牌 5 张代表牌 × 4 档（精细：8 张 × 5 档）；每条街过牌 / 三分之二池 / 全押，面对下注可底池加注或全押。可利用度目标为底池的 2% |
-| 河牌抽象 CFR | 同 1.9 / 1.11 | 同下文 | 同下文 |
+| Short-stack all-in equilibrium | Preflop, effective stack ≤15 BB, first to enter the pot or facing a single all-in with no callers yet | Pre-solved: chip EV, equal stacks, only all-in / fold (first entrant) or call / fold (later players), 5000 iterations of fictitious play | Heads-up is a complete all-in game equilibrium; for 3–6 players assumes at most one caller. In-model exploitability ≤0.0013 BB |
+| Preflop 100 BB approximate equilibrium | Effective stack 70–140 BB, hands still follow the "open → 3-bet → 4-bet → all-in" line (no limp or cold call) | Pre-solved abstract game, CFR+ for 3000 iterations | The pot is always heads-up; postflop is not expanded and is valued under a "win-rate realization" assumption (see below). In-model exploitability ≤0.0002 BB; this only says the abstract game is near equilibrium |
+| Turn abstract CFR | Turn with two players left, legal action, no side pots | Computed on-device, vector-form CFR+ | Turn 5 sizes × 5 river representatives × 4 sizes (fine: 8 cards × 5 sizes); each street allows check / two-thirds pot / all-in, facing a bet allows a pot-sized raise or all-in. Exploitability target is 2% of the pot |
+| River abstract CFR | Same as 1.9 / 1.11 | See below | See below |
 
-### 离线求解工具
+### Offline solving tools
 
-`tools/solvers/` 下是 Node.js 脚本，只在开发时运行，不进入安装包：
+Under `tools/solvers/` are Node.js scripts that run only during development and are not included in the app package:
 
-- `poker.mjs`：牌型判定，与 `scripts/poker/fast_rank.gd` 完全一致（`check_rank.gd` 写出 2 万手随机牌、`check_rank.mjs` 逐手核对，0 处不同）。
-- `preflop_equity.mjs`：169 × 169 类起手牌全押胜率，每格 6 万次抽样，单格最大标准误 0.20%。核对值：AA 对 KK 82.0%，AKo 对 22 47.5%，72o 对 AA 11.9%，AKs 对 QQ 46.1%，AKo 对 QQ 43.4%。胜率表只放在 `.local/`，不进入安装包。
-- `pushfold.mjs` → `data/pushfold.json`；`preflop.mjs` → `data/preflop.json`。
+- `poker.mjs`: hand ranking, identical to `scripts/poker/fast_rank.gd` (`check_rank.gd` writes 20,000 random hands and `check_rank.mjs` checks them hand by hand, 0 differences).
+- `preflop_equity.mjs`: all-in equity for 169 × 169 starting-hand classes, 60,000 samples per cell, maximum standard error per cell 0.20%. Check values: AA vs KK 82.0%, AKo vs 22 47.5%, 72o vs AA 11.9%, AKs vs QQ 46.1%, AKo vs QQ 43.4%. The equity table is kept only in `.local/` and is not included in the app package.
+- `pushfold.mjs` → `data/pushfold.json`; `preflop.mjs` → `data/preflop.json`.
 
-### 短筹码表与公开表的对照
+### Short-stack chart compared with published charts
 
-与 PokerStrategy 公布的双人无前注 Nash 全押表对照：小盲全押率 9 BB 60.0%（公开表 58.7%）、10 BB 58.3%（56.6%）、11 BB 54.5%（54.4%）；大盲 9 BB 跟注 40.6%（42.7%）。差异只在边缘牌：公开表跟注 Q5s、Q4s、J7s、T9o、98s，本表弃牌或低频跟注，这些牌跟注与弃牌的 EV 差小于 0.05 BB。可能来源是胜率表的抽样误差与换牌（card removal）处理不同。
+Compared with the heads-up, no-ante Nash push-fold chart published by PokerStrategy: small blind push rate at 9 BB 60.0% (published 58.7%), 10 BB 58.3% (56.6%), 11 BB 54.5% (54.4%); big blind call at 9 BB 40.6% (42.7%). Differences are only in marginal hands: the published chart calls Q5s, Q4s, J7s, T9o, 98s, while this chart folds or calls them at low frequency; for these hands the EV difference between calling and folding is less than 0.05 BB. Possible sources are sampling error in the equity table and different card removal handling.
 
-### 翻牌前表的“胜率兑现”假设
+### The "win-rate realization" assumption in the preflop charts
 
-被跟注的底池不再往下打：在位置一方全押胜率为 e 时，拿走底池的 e^a / (e^a + (1−e)^b)，另一方拿剩下的。单次加注底池 a = 1.15、b = 1.45；3-bet 底池和 4-bet 底池按比例向 1 收缩；全押底池按纯胜率。指数大于 1 表示弱牌兑现得少，b > a 表示位置有优势。
+A called pot is not played any further: when the in-position player's all-in win rate is e, that player takes e^a / (e^a + (1−e)^b) of the pot and the other player takes the rest. For a single-raised pot a = 1.15, b = 1.45; 3-bet and 4-bet pots shrink toward 1 proportionally; all-in pots use raw win rate. An exponent above 1 means weak hands realize less, and b > a means position has an advantage.
 
-这个假设是为了接近公开的兑现率估计而选的，不是求解出来的。最初试过“按胜率分底池 + 少量位置加成”，结果 UTG 开池 40%、紧跟在开池者后面的人从不弃牌，明显失真，已弃用。采用现在的假设后，6 人桌开池率为 UTG 18%、HJ 22%、CO 28%、BTN 39%、SB 46%，大盲面对按钮开池时跟注 45%、3-bet 13%。
+This assumption was chosen to approximate published realization estimates; it is not solved for. An initial attempt used "split the pot by win rate + a small position bonus", which produced UTG opening 40% and the player right after the opener never folding - clearly distorted, and was dropped. With the current assumption, 6-handed opening rates are UTG 18%, HJ 22%, CO 28%, BTN 39%, SB 46%; the big blind calls 45% and 3-bets 13% against a button open.
 
-### 电脑与风格
+### Computer players and styles
 
-进阶电脑在表覆盖的局面里按表的频率行动。偏激进风格在“加注 EV 与最佳选项相差不到 0.25 BB”的牌上提高加注频率，偏被动风格把一部分加注改为跟注（第一个入池时是平跟）；表中明确的加注和明确的弃牌不受风格影响。入门和标准电脑不使用这些表。
+Advanced computer players act at chart frequencies in spots covered by the charts. Aggressive-leaning style raises more often with hands where "raise EV is within 0.25 BB of the best option"; passive-leaning style turns some raises into calls (a limp when first in); clear raises and clear folds in the chart are unaffected by style. Beginner and Standard computer players do not use these charts.
 
-### 读牌按对手难度调整
+### Hand reading adjusted by opponent difficulty
 
-教练会参考座位上显示的难度：
+The coach refers to the difficulty shown on the seat:
 
-- 入门电脑的范围按 p^0.5 放宽。
-- 进阶电脑的翻牌前行动直接读开局表的频率，下限 3%，以容纳风格偏移。
-- 标准电脑不变。
+- Beginner computer ranges are widened by p^0.5.
+- Advanced computer preflop actions are read directly from opening-chart frequencies, with a 3% floor to allow for style drift.
+- Standard computer unchanged.
 
-准确度由 `tools/benchmarks/range_calibration.gd` 测量，对象是本游戏的电脑：在玩家每个翻牌后的决策点，统计对手的真实底牌是否落在模型认为最可能的 50% / 80% 范围里。测量结果写入 `data/range-calibration.json`，教练的详细模式会显示。
+Accuracy is measured by `tools/benchmarks/range_calibration.gd` against this game's computer players: at each postflop decision point for the player, it checks whether the opponent's real hole cards fall within the 50% / 80% ranges the model considers most likely. Results are written to `data/range-calibration.json` and shown in the coach's detailed mode.
 
-2.2.0 的测量结果（每档 1200 手 × 2 人和 6 人桌；“信息量”指比均匀猜测多出的 bit）：
+2.2.0 measurement results (1200 hands per level × 2-handed and 6-handed tables; "information" means bits beyond a uniform guess):
 
-| 被读的电脑 | 调整前：50% / 80% 区间命中 | 调整后：50% / 80% 区间命中 | 调整后的信息量 |
+| Computer read | Before adjustment: 50% / 80% range hit | After adjustment: 50% / 80% range hit | Information after adjustment |
 |---|---|---|---|
-| 入门 | 35–36% / 64–65% | 46–50% / 81–83% | 0.19–0.32 bit |
-| 标准 | 50–54% / 85–90% | 51–53% / 86–89% | 0.76–1.04 bit |
-| 进阶（翻牌前读开局表） | 双人 28% / 62%，6 人 54% / 82% | 66–70% / 90–91% | 1.11–1.90 bit |
+| Beginner | 35–36% / 64–65% | 46–50% / 81–83% | 0.19–0.32 bit |
+| Standard | 50–54% / 85–90% | 51–53% / 86–89% | 0.76–1.04 bit |
+| Advanced (preflop from opening charts) | Heads-up 28% / 62%, 6-handed 54% / 82% | 66–70% / 90–91% | 1.11–1.90 bit |
 
-对进阶电脑现在略偏保守，信息量明显提高。强牌、中等、听牌、空气四类的预测比例与实际出现比例相差都在几个百分点以内。
+Reads on Advanced computer players are now slightly conservative, with clearly more information. Predicted shares for strong, medium, draw, and air hands are all within a few percentage points of actual occurrence.
 
-## 1.11 当前扩展
+## 1.11 current expansion
 
-河牌树新增三分之一、半池、满池和有效全押，覆盖最小 / 半池 / 底池 / 有效全押再加注。普通 8 档、64 范围样本、最多两次进攻；精细 12 档、96 样本、最多三次进攻（含已发生的进攻）。界面限时分段，可主动继续精细计算；达到预算不等于收敛，未收敛时不以频率评错。
+The river tree adds one-third pot, half pot, full pot, and effective all-in, covering min / half-pot / pot / effective all-in reraises. Standard: 8 sizes, 64 range samples, at most two aggressions; fine: 12 sizes, 96 samples, at most three aggressions (including aggressions already made). The interface runs in timed segments and lets you continue fine calculation on demand; reaching the budget is not the same as convergence, and non-converged results are not graded as wrong by frequency.
 
-独立序列式线性规划核对三个固定场景 × 两种精度，最佳反应计算与 CFR 报告的模型内可利用度一致至 1e-6。见 [数据](benchmarks/river-reference-1.11.0.json) 与 [1.11 的方法和边界](version-history.md)。部分场景完整迭代后仍未收敛。对照仅验证相同抽象博弈，不验证经验范围、分桶误差或完整扑克策略。
+An independent sequence-form linear program checks three fixed spots × two precisions; best-response computation agrees with the in-model exploitability reported by CFR to 1e-6. See [data](benchmarks/river-reference-1.11.0.json) and [the 1.11 method and boundaries](version-history.md). Some spots are still not converged after the full iterations. The check validates only the same abstract game, not empirical ranges, bucketing error, or full poker strategy.
 
 
-电脑对战已在 1.6.0 重构，当前实现与客观评测见 [对手设计](opponents.md)。以下保留范围、教学求解器与历次演进说明。
+Computer play was rebuilt in 1.6.0; see [Opponent design](opponents.md) for the current implementation and objective evaluation. The following keeps the notes on ranges, the teaching solver, and earlier evolution.
 
-## 产品边界
+## Product boundaries
 
-用户选择手机离线优先，并明确标注近似与支持范围。这一版提供可验证的范围计算和有限博弈求解基础，不宣称已经做出专业级完整德州 GTO 引擎。
+The user chose an offline-first phone product and requires approximate methods and their support scope to be clearly labeled. This version provides verifiable range computation and a finite-game solving foundation; it does not claim to be a professional-grade full Texas Hold'em GTO engine.
 
-| 能力 | 当前实现 | 不能据此声称的能力 |
+| Capability | Current implementation | What cannot be claimed from it |
 | --- | --- | --- |
-| 2–6 人范围推断 | 每个合法两张牌组合的后验权重；位置、起手深度、公开行动、下注尺度、当时牌面 | 经真人数据校准的准确读牌；跨牌局对手画像 |
-| 范围权益 | 1600 次有效联合发牌；平局与边池资格；抽样误差 | 整手实际 EV、未来下注的权益兑现率 |
-| 河牌策略 | 两位活跃玩家的有限零和博弈，CFR 混合策略及最佳反应可利用度 | 完整 HU NLHE GTO、多人数 Nash 策略 |
-| 电脑对战 | 三档独立策略与逐座位风格；24/72/160 次翻后抽样，进阶比较受限一轮下注响应；低有效样本时收缩 | 真人段位、求解器级对手或长期胜率保证 |
-| 教学 | 计算结果、原因、范围图、历史操作对照，两个独立开关 | 自动判定最优操作或用单手输赢评定实力 |
+| 2–6 player range inference | Posterior weights for each legal two-card combo; position, starting depth, public actions, bet sizes, board at that time | Accurate hand reading calibrated on real-player data; cross-hand opponent profiles |
+| Range equity | 1600 valid joint deals; ties and side-pot eligibility; sampling error | Actual EV for the whole hand, equity realization of future bets |
+| River strategy | Finite zero-sum game between two active players, CFR mixed strategy and best-response exploitability | Full HU NLHE GTO, multi-player Nash strategy |
+| Computer play | Three independent strategy levels and per-seat style; 24/72/160 postflop samples, Advanced compares a limited one-round betting response; shrinks with low effective sample | Human ranks, solver-level opponents, or a long-term win-rate guarantee |
+| Teaching | Computed results, reasons, range grid, comparison with historical actions, two independent switches | Automatically judging the optimal action, or rating skill from single-hand results |
 
-## 范围推断
+## Range inference
 
-实现：`scripts/poker/range_model.gd`。初始发牌是均匀分布；仅仅坐在早位并不意味着玩家更容易拿到好牌。位置影响的是其做出某个行动的似然。
+Implementation: `scripts/poker/range_model.gd`. The initial deal is uniform; merely sitting in an early position does not mean a player is more likely to hold good cards. Position affects the likelihood of taking an action.
 
-针对每位尚未弃牌的对手，对所有不含已知底牌/公共牌的两张组合计算：
+For each opponent who has not folded, for every two-card combo that excludes known hole cards / community cards:
 
-`后验权重 ∝ 均匀先验 × Π P(公开行动 | 假设底牌, 该行动发生时的公开上下文)`。
+`posterior weight ∝ uniform prior × Π P(public action | hypothetical hole cards, public context at the time of that action)`.
 
-上下文逐事件重建，包含行动前底池、跟注成本、加注增量、该轮已有加注次数、当时未弃牌人数。翻牌前使用位置、双方初始有效深度与起手牌强度；翻牌后使用牌型、踢脚、是否依赖公共对子，以及同花/顺子听牌特征。弱牌始终保留小概率，避免一次加注就将诈唬概率置零。
+Context is rebuilt event by event, including pot before the action, call cost, raise increment, number of raises so far on that street, and number of players not folded at that time. Preflop uses position, both players' initial effective depth, and starting hand strength; postflop uses hand type, kickers, whether the hand relies on a board pair, and flush/straight draw features. Weak hands always keep a small probability so one raise never sets bluff probability to zero.
 
-这些似然是**显式经验先验**，尚未通过真实玩家数据库校准。当前只更新本手范围；没有长期玩家画像、精确听牌权益、筹码深度连续演化策略或弃牌者持牌造成的 bunching 修正。模型输出的是一个假设，不是已知真相。
+These likelihoods are **explicit empirical priors**, not yet calibrated on a real-player database. Only the current hand's ranges are updated; there are no long-term player profiles, exact draw equity, continuously evolving stack-depth strategy, or bunching correction for cards held by folded players. The model outputs a hypothesis, not known truth.
 
-范围图展示 169 类牌，s 表示同花、o 表示不同花。类别概率是该类别剩余合法组合的权重之和；颜色是每个剩余合法组合的平均权重。阻断后的合法组合数用于颜色归一化。有效组合数为 `1 / Σp²`，表示集中程度，并非强行删掉弱牌后的剩余数量。
+The range grid shows 169 hand classes, s for suited and o for offsuit. The class probability is the sum of weights of the remaining legal combos in that class; the color is the average weight per remaining legal combo. The post-blocking legal combo count is used for color normalization. The effective combo count is `1 / Σp²`, expressing concentration, not the count left after forcibly deleting weak hands.
 
-## 权益与输入隔离
+## Equity and input isolation
 
-实现：`scripts/poker/advisor.gd`。
+Implementation: `scripts/poker/advisor.gd`.
 
-- 允许输入：自己的两张底牌、当前公共牌、位置、公开筹码与合法动作、当前步骤以前的公开行动。
-- 不允许输入：其他玩家真实底牌、洗好牌堆、之后的行动、之后的公共牌、最后赢家。
-- 公共行动以字段白名单重新构建，若遇到超出当前牌面的新街道即停止；历史回放由规则引擎重建严格的事件前缀。缓存包含模型版本和公开行动，不能复用旧随机范围的结果。
-- 对每个对手**独立**按其范围抽牌。若任何底牌冲突，丢弃整组发牌重新抽样；这样采样的是各范围乘积在不撞牌条件下的联合分布，避免按座位顺序逐个条件抽样的偏差。
-- 对手底牌确定后，均匀抽取未揭示公共牌；每个边池分别判断资格和分池。撞牌过多时明确失败，不用另一种有偏抽样悄悄补齐。
+- Allowed input: your two hole cards, current community cards, position, public chips and legal actions, public actions before the current step.
+- Not allowed: other players' real hole cards, the shuffled deck, later actions, later community cards, the final winner.
+- Public actions are rebuilt from a field whitelist, and stop if a new street beyond the current board is found; history replay rebuilds a strict event prefix with the rules engine. The cache includes the model version and public actions, so results from an old random range cannot be reused.
+- For each opponent, cards are drawn **independently** from that opponent's range. If any hole cards collide, the whole deal is discarded and resampled; this samples the joint distribution of the product of ranges conditioned on no collisions, avoiding the bias of sequential conditional sampling by seat order.
+- Once opponent hole cards are fixed, unrevealed community cards are drawn uniformly; each side pot is evaluated for eligibility and split separately. Excessive collisions fail explicitly rather than being quietly patched with another biased sampling method.
 
-95% 保守抽样误差只描述有限模拟次数，不包含范围模型错误。跟注净值等于“后续不再下注条件下预计可分回金额 − 当前跟注成本”；不是从当前开始整手的最优收益。非求解场景的加注建议是经验档位，未计算完整再加注树或精确弃牌率。
+The 95% conservative sampling error describes only the finite number of simulations and does not include range model error. The call net value equals "expected amount returned assuming no further betting − current call cost"; it is not the optimal return for the whole hand from here. Raise advice in non-solved spots uses heuristic presets and does not compute the full reraise tree or exact fold rates.
 
-## CFR 求解范围
+## CFR solving scope
 
-实现：`scripts/poker/river_cfr.gd`，由本项目编写，没有引入外部 AGPL 求解器。
+Implementation: `scripts/poker/river_cfr.gd`, written for this project; no external AGPL solver is used.
 
-仅在以下条件同时满足时运行：
+It runs only when all of the following hold:
 
-1. 已到河牌，只剩两位未弃牌玩家；本桌最初可有更多座位。
-2. 轮到玩家行动；面对下注时能完整跟注，没有短码跟注产生的权益差。未面对下注时双方仍有筹码且允许下注。
-3. 两位玩家累计投入的差等于本轮待跟注金额，其他座位没有超额贡献；不求解边池。
+1. The river has been reached and only two players have not folded; the table may originally have had more seats.
+2. It is the player's turn; facing a bet, the player can call in full with no equity difference caused by a short-stack call. When not facing a bet, both players still have chips and betting is allowed.
+3. The difference in the two players' cumulative contributions equals the amount to call this street, and other seats have no excess contribution; side pots are not solved.
 
-公开范围移除公共牌，但**不能移除玩家实际底牌**。否则求出的对手策略会暗中知道玩家拿了什么。两方均根据公开历史重建先验，从各自范围按牌力排序做 64 点分层代表采样，排除双方撞牌，形成联合概率和摊牌收益矩阵。当前手牌只在查询最终策略时映射到对应牌力档位。
+The public range removes community cards but **cannot remove the player's actual hole cards**. Otherwise the solved opponent strategy would secretly know what the player holds. Both sides rebuild priors from public history, sample 64 stratified representatives from their ranges ordered by hand strength, exclude collisions between the two sides, and form a joint probability and showdown payoff matrix. The current hand maps to its strength bucket only when querying the final strategy.
 
-抽象采用 8 档公共牌面相对牌力。档内的具体阻断差异被合并；范围样本、档位误差不属于 CFR 收敛误差。若当前档位没有采样覆盖，明确不提供频率。
+The abstraction uses 8 board-relative hand-strength buckets. Specific blocking differences within a bucket are merged; range sampling and bucket error are not part of CFR convergence error. If the current bucket has no sample coverage, no frequencies are provided.
 
-1.9 行动树支持过牌、半池、满池下注，以及面对下注时的弃牌、跟注、最小或底池尺度再加注。每条河牌分支最多一次下注加一次再加注，已发生的进攻动作计入上限；面对已发生的再加注仅比较弃牌 / 跟注。尺寸按最小合法加注和有效筹码上限处理并去重，禁止对已全押对手再加注。若对手已过牌，玩家过牌直接摊牌；若玩家先行动，过牌后对手仍有下注机会。双方策略在自己的信息集内共享，不按对方真实底牌分别行动。
+The 1.9 action tree supports check, half-pot, and full-pot bets, and facing a bet: fold, call, min or pot-sized reraise. Each river branch has at most one bet plus one reraise, counting aggressions already made toward the limit; facing a reraise already made, only fold / call are compared. Sizes are clamped to the minimum legal raise and effective stack cap and deduplicated; reraising an opponent who is already all-in is forbidden. If the opponent has checked, the player checking ends in showdown; if the player acts first, the opponent still gets a chance to bet after a check. Both strategies are shared within their own information sets and do not act separately based on the opponent's real hole cards.
 
-面对既有下注时，以当前底池的一半为零和中心，终局收益再还原到当前决策的筹码净值。因此弃牌 EV 为 0，跟注 EV 为模型权益乘最终底池减去跟注成本。树内新增投入按实际行动者分别记录，避免把对手已经投入的下注算成玩家损失。范围准备中的牌力计算分批执行，求解器版本也进入缓存标识。
-
-每轮 CFR 冻结策略，完整遍历抽象联合牌型后累加反事实遗憾与平均策略。默认 1200 次迭代。求解后对平均策略计算双方最佳反应：在自己的每个信息集中先对不可见对手类型加权求和，再选择动作，避免“知道对方底牌的最佳反应”。
-
-界面显示 `ε = (BR₀ + BR₁) / 2`，单位可切换筹码/BB。目标为当前底池的 1%。仅当 ε 达到这个**模型内**目标时，最高频行动成为主参考；否则主参考沿用经验建议，频率标为未达目标。均衡是混合策略，不是永远选择最高频行动。
-
-行动表同时显示频率与模型 EV。该 EV 对当前牌力档位的联合对手分布求期望，后续双方沿用平均策略；是相对当前决策时点的净值，之前投入视为沉没成本。它不是具体两张底牌的精确 EV，与单独计算的真实底牌范围权益可能不同。递归 EV 计算同样通过独立 Kuhn 收益公式校验。
-
-低 ε 只说明这个小博弈的平均策略接近均衡，不能说明对完整下注树或真实德州同样难以利用。精确组合、更多下注尺度与多轮再加注，乃至翻牌/转牌的连续求解，均尚未完成。
-
-算法依据：[CFR 原始论文](https://poker.cs.ualberta.ca/publications/NIPS07-cfr.pdf)阐述两人零和不完全信息博弈中的反事实遗憾最小化；[Monte Carlo CFR 论文](https://poker.cs.ualberta.ca/publications/NIPS12.pdf)讨论大行动空间与可利用度。当前实现使用有限抽象的完整遍历 CFR，没有把多人场景套入两人零和保证。[CMU 对 Pluribus 的研究介绍](https://www.cs.cmu.edu/news/2019/carnegie-mellon-and-facebook-ai-beats-professionals-six-player-poker)也说明强多人系统需要独立、复杂的研究与验证。
-
-## 教学与 UX
-
-- 设置新增“教学”页：对局教学、复盘教学分别开关，独立持久化，取消草稿不生效。
-- 教学页可即时关闭当前模式，马上停止作业并隐藏已缓存的建议；另一种模式保持不变。复盘关闭后仍可播放、跳街道、看结算。
-- 对局通过“教练”主动揭示信息。关闭状态显示“教学关”，点击直达教学设置，不出现无解释的不可用入口。
-- 复盘先自己判断，再点击分析；展示当时实际操作与当前参考的关系，不按输赢评分。后续实际操作只用于结果文字，不进入算法输入或缓存。
-- 1.9 对收敛的树内操作展示参考频率、模型 EV 和与表中最高值的差；频率至少 5% 的选择标为“参考混合打法”，低频不等于绝对错误。未覆盖尺度、不支持场景、未达求解目标的结果均不给精确损失分数。跟注 / 弃牌差距在估算误差或小额阈值内时，保留“边缘决策”提示。
-- 本手讲解加入具体价格、回本份额、纯诈唬的条件门槛或多人范围提醒；BB / 筹码切换覆盖行动、模型 EV 与比较结果。算法范围放在次要说明，主要位置用于具体操作与原因。
-- 教学页直接显示当时手牌和公共牌。建议、简短理由、权益在前，CFR 支持范围/频率随后；169 类范围图按需展开，切换对手查看。
-- 复盘分析页可直接跳到下个自己的决策。计算分帧执行，显示阶段与进度，可随时取消；换步骤取消旧作业。
-- 继续统一竖屏；下注预设触摸区从 40 增至 56 逻辑像素。所有预设仍只填金额，提交由单独按钮确认。
-
-## 本地教学
-
-规则、范围、权益和河牌 CFR 均在本机计算，教练依据当前可见信息提供建议。所有课程、训练和复盘均可离线使用。
-
-## 验证与未完成项
-
-自动测试包括组合阻断、归一化、再加注收紧范围、缓存随公开行动变化、隐藏牌/未来牌不影响结果、具有解析分布的联合拒绝抽样、CFR 合法频率、行动位置/过牌终局、场景拒绝及两个教学开关的隔离与持久化。
-
-求解器另外用标准 Kuhn Poker 验证：4000 次迭代的博弈价值约 -0.055475，理论值 -1/18 ≈ -0.055556；可利用度约 0.003724。独立枚举两位玩家各 64 个纯信息集策略，得到与求解器最佳反应算法一致的可利用度。这个测试验证算法与信息集实现，不证明真实扑克范围的预测准确性。
-
-1.9 新增 355 项河牌扩展检查，其中 54 条树内终局路径逐一通过真实规则引擎行动并结算，比对行动合法性、次序与收益。覆盖先行动、被过牌、面对下注、已再加注、不同筹码深度、对手全押，并拒绝短码跟注边池；独立跟注公式与弃牌零收益校验通过。
-
-尚需：经验似然校准、与独立专业求解器的固定场景对照、抽象粒度误差研究、低性能安卓上的延迟/帧耗时与温升测试。用户要求暂缓真机验收，本轮只做桌面自动测试、实际竖屏渲染和 APK 静态检查。
+When facing an existing bet, the current pot's half is the zero-sum center, and terminal payoffs are mapped back to chip net value at the current decision. Thus fold EV is 0, and call EV is model equity × final pot minus call cost. New contributions inside the tree are recorded per actual actor, avoiding counting the opponent's existing bet as the player's loss. Hand-strength computation during range preparation runs in batches, and the solver version is part of the cache key.
 
 
-## 1.4.0 教练与电脑难度
+Each CFR iteration freezes the strategy, traverses all abstract joint hand types, and accumulates counterfactual regret and the average strategy. Default is 1200 iterations. After solving, best responses for both sides are computed against the average strategy: within each of a side's information sets, first take the weighted sum over unseen opponent types, then choose an action, avoiding a "best response that knows the opponent's hole cards".
 
-牌桌教练使用同一 Advisor 白名单输入，在浮层中展示当前自己的手牌、操作建议和关键理由，不打开全屏分析页、不替玩家行动。可关闭头像、选择左右位置、自动或手动提示、简洁或详细理由；复盘教学仍独立开关。新决策立即清空上一决策分析，切到后台或打开其它页面取消作业。完整范围与 CFR 细节保留在按需打开的详细分析页。
+The interface shows `ε = (BR₀ + BR₁) / 2`, with units switchable between chips/BB. The target is 1% of the current pot. Only when ε reaches this **in-model** target does the highest-frequency action become the primary reference; otherwise the primary reference keeps heuristic advice and the frequency is marked as not reaching the target. Equilibrium is a mixed strategy, not always choosing the highest-frequency action.
 
-电脑难度独立于行动间隔：入门用 32 次均匀模拟、较大的估计噪声和偏宽的跟注；标准保留 96 次范围加权模拟；进阶用 256 次范围加权模拟和较小的行动噪声。三个档位均仅访问本座位已知信息，仍为启发式混合策略。难度差异是实现设计，尚未通过长期对战或职业策略基准验证其胜率等级，不宣称进阶是 GTO。
+The action table shows both frequency and model EV. That EV is expected over the joint opponent distribution at the current hand-strength bucket, with both sides following the average strategy afterwards; it is net value relative to the current decision point, with earlier contributions treated as sunk cost. It is not the exact EV of specific two hole cards, and may differ from separately computed real-hole-card range equity. Recursive EV computation is also checked against an independent Kuhn payoff formula.
+
+Low ε only shows that the average strategy of this small game is close to equilibrium; it does not show that the full betting tree or real Texas Hold'em is similarly hard to exploit. Exact combos, more bet sizes and multiple reraises, and even continuous solving for the flop/turn are not done yet.
+
+Algorithm references: [the CFR paper](https://poker.cs.ualberta.ca/publications/NIPS07-cfr.pdf) explains counterfactual regret minimization in two-player zero-sum imperfect-information games; [the Monte Carlo CFR paper](https://poker.cs.ualberta.ca/publications/NIPS12.pdf) discusses large action spaces and exploitability. The current implementation uses full-traversal CFR over a finite abstraction, without applying two-player zero-sum guarantees to multi-player spots. [CMU's introduction to its Pluribus research](https://www.cs.cmu.edu/news/2019/carnegie-mellon-and-facebook-ai-beats-professionals-six-player-poker) also shows that strong multi-player systems need separate, complex research and validation.
+
+## Teaching and UX
+
+- Settings adds a "Teaching" page: in-game teaching and review teaching have separate switches, persist independently, and cancelling a draft does not apply.
+- The Teaching page can turn off the current mode immediately, stopping work and hiding cached advice right away; the other mode stays unchanged. With review teaching off, you can still play, jump streets, and see settlements.
+- In a hand, information is revealed on demand through "Coach". When off, it shows "Teaching off"; tapping goes straight to Teaching settings, with no unexplained disabled entry.
+- In review, judge first yourself, then tap Analyze; it shows how the actual action relates to the current reference, without grading by win or loss. Later actual actions are used only for result text, never in algorithm input or cache.
+- 1.9 shows reference frequencies, model EV, and the gap to the highest value in the table for converged in-tree actions; choices with at least 5% frequency are marked "Matches mixed strategy", and low frequency does not mean definitely wrong. Uncovered sizes, unsupported spots, and results that miss the solving target are not given exact loss scores. When the call/fold gap is within estimation error or a small threshold, the "Close decision" note is kept.
+- In-hand explanations add specific prices, break-even share, conditional thresholds for pure bluffs, or multi-player range reminders; BB / chip switching covers actions, model EV, and comparison results. Algorithm scope goes in secondary notes; the main area is for concrete actions and reasons.
+- The teaching page directly shows the current hole cards and community cards. Advice, a short reason, and equity come first, followed by CFR support range/frequencies; the 169-class range grid expands on demand, with opponent switching.
+- The review analysis page can jump directly to your next decision. Computation runs in frames, shows stage and progress, and can be cancelled at any time; changing steps cancels the old job.
+- Portrait remains unified; the bet preset touch target grows from 40 to 56 logical pixels. All presets still only fill the amount; submission is confirmed by a separate button.
+
+## Local teaching
+
+Rules, ranges, equity, and river CFR are all computed on-device; the coach gives advice based on currently visible information. All lessons, training, and reviews work offline.
+
+## Verification and open items
+
+Automated tests cover combo blocking, normalization, reraise range tightening, cache changes with public actions, hidden/future cards not affecting results, joint rejection sampling with an analytic distribution, CFR legal frequencies, action positions / check terminal, spot rejection, and isolation and persistence of the two teaching switches.
+
+The solver is also checked with standard Kuhn Poker: game value after 4000 iterations is about -0.055475 vs the theoretical -1/18 ≈ -0.055556; exploitability is about 0.003724. Independently enumerating both players' 64 pure information-set strategies gives exploitability that matches the solver's best-response algorithm. This test validates the algorithm and information-set implementation, not the predictive accuracy of real poker ranges.
+
+1.9 adds 355 river-extension checks, of which 54 in-tree terminal paths are played action by action and settled through the real rules engine, comparing action legality, order, and payoffs. Coverage includes acting first, being checked to, facing a bet, after a reraise, different stack depths, opponent all-in, and rejection of short-stack call side pots; independent call formula and fold zero-payoff checks pass.
+
+Still needed: empirical likelihood calibration, fixed-spot comparison with an independent professional solver, abstraction granularity error study, and latency/frame-time and temperature tests on low-performance Android devices. The user asked to defer device acceptance, so this round does only desktop automated tests, actual portrait rendering, and APK static checks.
 
 
-## 1.5：为何不承诺完整多人 GTO
+## 1.4.0 Coach and computer difficulty
 
-完整范围、各筹码深度、任意合法下注和 2–6 人的后续树，计算与验证规模远大于当前手机实时预算。双人零和 CFR 的均衡收敛保证不能直接套到多人桌；策略在某个抽象模型内表现稳定，也不说明真实完整游戏已经求解。
+The table coach uses the same Advisor whitelist input and shows your current hole cards, action advice, and key reasons in an overlay; it does not open a full-screen analysis page or act for the player. You can turn the avatar off, choose left/right position, automatic or manual prompts, and brief or detailed reasons; review teaching still has its own switch. A new decision immediately clears the previous decision's analysis, and switching to the background or opening another page cancels the job. Full ranges and CFR details remain in the on-demand detailed analysis page.
 
-2019 年 Pluribus 在六人无限注德州中表现超过顶尖人类对手，但作者说明其多人算法没有纳什均衡收敛保证，并使用行动与信息抽象。这里需要区分实战强度、模型内近似均衡和完整游戏求解。[Brown 与 Sandholm 原始论文](https://noambrown.github.io/papers/19-Science-Superhuman.pdf)。
+Computer difficulty is independent of action interval: Beginner uses 32 uniform simulations, larger estimation noise, and looser calls; Standard keeps 96 range-weighted simulations; Advanced uses 256 range-weighted simulations and less action noise. All three levels access only this seat's known information and remain heuristic mixed strategies. Difficulty differences are a design choice; win-rate tiers have not been validated by long-term play or professional strategy benchmarks, and Advanced is not claimed to be GTO.
 
-后续路线可以是电脑预计算的限定策略包；仍需写明筹码深度、人数、动作树、范围和误差。当前 1.5 的重打与报告不声称精确动作 EV、专业标注答案或完整多人 GTO。
+
+## 1.5: Why we do not promise full multi-player GTO
+
+Full ranges, all stack depths, arbitrary legal bets, and the continuation tree for 2–6 players are far larger in computation and verification than the current on-phone real-time budget. The equilibrium convergence guarantee of two-player zero-sum CFR does not directly transfer to multi-player tables; a strategy that performs stably inside an abstract model does not mean the real full game has been solved.
+
+In 2019 Pluribus outperformed top human opponents in six-player No-Limit Texas Hold'em, but the authors state its multi-player algorithm has no Nash equilibrium convergence guarantee and uses action and information abstractions. Here one must distinguish practical strength, in-model approximate equilibrium, and full-game solving. [Brown and Sandholm's original paper](https://noambrown.github.io/papers/19-Science-Superhuman.pdf).
+
+A future path could be precomputed limited strategy packages on computer; they still must state stack depth, player count, action tree, ranges, and error. The current 1.5 replay and reports do not claim exact action EV, professionally labeled answers, or full multi-player GTO.

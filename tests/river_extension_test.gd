@@ -86,14 +86,14 @@ func run() -> void:
 	var view = river(1).view_for(0)
 	var analysis = {"cost": 0, "call_ev": 0.0, "ev_error": 0.0, "action": "raise", "amount": 10, "strategy": {"supported": true, "converged": true, "frequencies": [{"action": "check", "amount": 0, "frequency": 0.4, "ev": 5.0}, {"action": "raise", "amount": 10, "frequency": 0.6, "ev": 5.1}]}}
 	var mixed = Feedback.compare(view, analysis, "check", 0)
-	verify(mixed.label == "参考混合打法" and mixed.scored and absf(mixed.loss - 0.1) < 0.00001, "mixed action not incorrectly marked as wrong")
-	verify(Feedback.compare(view, analysis, "raise", 11).label == "未覆盖此尺度", "off-tree size cannot be scored")
+	verify(mixed.label == "Matches mixed strategy" and mixed.scored and absf(mixed.loss - 0.1) < 0.00001, "mixed action not incorrectly marked as wrong")
+	verify(Feedback.compare(view, analysis, "raise", 11).label == "Size not covered", "off-tree size cannot be scored")
 	analysis.strategy.converged = false
 	verify(not Feedback.compare(view, analysis, "check", 0).scored, "unconverged strategy never assigns precise loss")
 	analysis.cost = 5
 	analysis.call_ev = 0.1
 	analysis.ev_error = 0.3
-	verify(Feedback.compare(view, analysis, "fold", 0).label == "边缘决策", "uncertainty respects competing decisions")
+	verify(Feedback.compare(view, analysis, "fold", 0).label == "Close decision", "uncertainty respects competing decisions")
 	var game = river(0, [25, 100])
 	game.act(1, "raise", 40)
 	verify(not ready_solver(game).supported, "short-call side-pot scenario explicitly excluded")

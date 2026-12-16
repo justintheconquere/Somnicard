@@ -19,7 +19,7 @@ func quick_bb(bb_amount: float) -> void:
 	if game == null or game.actor != 0: return
 	var requested = roundi(bb_amount * game.big_blind)
 	set_target(Sizing.from_bb(bb_amount, game.big_blind, game.legal_actions(0)))
-	if selected_raise != requested: host.screen.amount_note.text += " · 已调整至合法范围"
+	if selected_raise != requested: host.screen.amount_note.text += " · Adjusted to a legal amount"
 
 func quick_minimum() -> void:
 	var game = host.game
@@ -35,7 +35,7 @@ func quick_pot(fraction: float) -> void:
 	var view = game.view_for(0)
 	var requested = view.current_bet + roundi((view.pot + view.legal.to_call) * fraction)
 	set_target(Sizing.from_pot(fraction, view))
-	if selected_raise != requested: host.screen.amount_note.text += " · 已调整至合法范围"
+	if selected_raise != requested: host.screen.amount_note.text += " · Adjusted to a legal amount"
 
 func set_target(requested: int) -> void:
 	var game = host.game
@@ -44,7 +44,7 @@ func set_target(requested: int) -> void:
 	if target == 0: return
 	selected_raise = target
 	sync_amount()
-	if requested != target: host.screen.amount_note.text += " · 已调整至合法范围"
+	if requested != target: host.screen.amount_note.text += " · Adjusted to a legal amount"
 
 func amount_changed(value: float) -> void:
 	var game = host.game
@@ -76,14 +76,14 @@ func sync_amount() -> void:
 	screen.amount_slider.step = 1
 	screen.amount_slider.value = selected_raise
 	screen.amount_slider.set_block_signals(false)
-	screen.raise_button.text = ("下注 " if game.current_bet == 0 else "加注到 ") + host._money(selected_raise)
-	screen.amount_note.text = "本次再投入 " + host._money(maxi(0, selected_raise - game.seats[0].street_bet))
+	screen.raise_button.text = ("Bet " if game.current_bet == 0 else "Raise to ") + host._money(selected_raise)
+	screen.amount_note.text = "This adds " + host._money(maxi(0, selected_raise - game.seats[0].street_bet))
 	# After the flop, sizes are thought of as a share of the pot (counted after calling).
 	var view = game.view_for(0)
 	var base = view.pot + legal.get("to_call", 0)
 	if not view.board.is_empty() and base > 0:
-		screen.amount_note.text += " · 约底池的 %d%%" % roundi(100.0 * (selected_raise - view.current_bet) / base)
+		screen.amount_note.text += " · ~%d%% of pot" % roundi(100.0 * (selected_raise - view.current_bet) / base)
 	if not legal.raise:
-		screen.amount_note.text = "当前不可加注；请跟注、过牌或弃牌。"
-		screen.raise_button.text = "不可加注"
-	elif legal.max_raise_to < legal.min_raise_to: screen.amount_note.text = "筹码不足最小加注，仅可全押到 " + host._money(legal.max_raise_to)
+		screen.amount_note.text = "Cannot raise now; call, check or fold."
+		screen.raise_button.text = "No raise"
+	elif legal.max_raise_to < legal.min_raise_to: screen.amount_note.text = "Not enough chips for a minimum raise; only all-in to " + host._money(legal.max_raise_to)

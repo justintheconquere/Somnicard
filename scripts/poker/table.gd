@@ -49,23 +49,23 @@ func _init(stacks: Array = [1000, 1000], sb: int = 5, bb: int = 10, random_seed:
 
 func start_hand(requested_button: int = -1, ordered_deck: Array = []) -> String:
 	if phase != "idle" and phase != "complete":
-		return "当前牌局尚未结束"
+		return "Current hand is not finished"
 	var funded = []
 	for seat in seats:
 		if seat.stack > 0:
 			funded.append(seat.id)
 	if funded.size() < 2:
-		return "至少需要两名有筹码的玩家"
+		return "At least two players need chips"
 	if requested_button != -1 and requested_button not in funded:
-		return "庄家座位无效"
+		return "Invalid button seat"
 	if not ordered_deck.is_empty():
 		var unique = {}
 		for card in ordered_deck:
 			if not card is int or card < 0 or card > 51 or unique.has(card):
-				return "牌堆必须包含 52 张不同的有效牌"
+				return "Deck must contain 52 distinct valid cards"
 			unique[card] = true
 		if unique.size() != 52:
-			return "牌堆必须包含 52 张不同的有效牌"
+			return "Deck must contain 52 distinct valid cards"
 	var previous_bb = big_blind_seat
 	if requested_button >= 0:
 		button = requested_button
@@ -132,23 +132,23 @@ func legal_actions(seat_id: int) -> Dictionary:
 func act(seat_id: int, action: String, raise_to: int = 0) -> String:
 	var legal = legal_actions(seat_id)
 	if legal.is_empty():
-		return "尚未轮到该玩家行动"
+		return "Not this player's turn yet"
 	var seat = seats[seat_id]
 	var chosen = action
 	if action == "all_in":
 		if not legal.all_in:
-			return "当前不能全押加注"
+			return "Cannot raise all-in now"
 		chosen = "call" if legal.max_raise_to <= current_bet else "raise"
 		raise_to = legal.max_raise_to
 	if chosen not in ["fold", "check", "call", "raise"]:
-		return "未知操作"
+		return "Unknown action"
 	if not legal.get(chosen, false):
-		return "当前不允许该操作"
+		return "Action not allowed now"
 	if chosen == "raise":
 		if raise_to <= current_bet or raise_to > legal.max_raise_to:
-			return "加注总额超出范围"
+			return "Raise total is out of range"
 		if raise_to < legal.min_raise_to and raise_to != legal.max_raise_to:
-			return "不足最小加注；只有全押可例外"
+			return "Below minimum raise; only all-in is exempt"
 	var paid = 0
 	var full_raise = false
 	_pending.erase(seat_id)

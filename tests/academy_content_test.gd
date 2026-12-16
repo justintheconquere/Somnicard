@@ -66,10 +66,10 @@ func _test_hands() -> void:
 	var board = [card(13, 0), card(9, 2), card(5, 3), card(2, 1), card(2, 2)]
 	var a = Evaluator.evaluate(board + [card(13, 1), card(12, 3)])
 	var b = Evaluator.evaluate(board + [card(13, 2), card(11, 1)])
-	verify(a.category == 2 and b.category == 2 and a.score > b.score and correct_text("start:3") == "甲赢，Q 踢脚大于 J", "start:3 evaluator awards two-pair kicker to player A")
+	verify(a.category == 2 and b.category == 2 and a.score > b.score and correct_text("start:3") == "Player A wins: Q kicker beats J", "start:3 evaluator awards two-pair kicker to player A")
 	var flush = Evaluator.evaluate([card(14, 0), card(11, 0), card(8, 0), card(5, 0), card(2, 0), card(3, 1), card(4, 2)])
 	var straight = Evaluator.evaluate([card(9, 0), card(8, 1), card(7, 2), card(6, 3), card(5, 0), card(2, 1), card(3, 2)])
-	verify(flush.category == 5 and straight.category == 4 and flush.score > straight.score and correct_text("start:4") == "同花更大", "start:4 evaluator ranks flush over straight")
+	verify(flush.category == 5 and straight.category == 4 and flush.score > straight.score and correct_text("start:4") == "A flush is stronger", "start:4 evaluator ranks flush over straight")
 
 func _test_prices() -> void:
 	ratio("price:3", 50.0 / (100 + 50 + 50), 0.25, "25%")
@@ -100,7 +100,7 @@ func _test_draws() -> void:
 	var probability = float(hits) / total
 	verify(total == 47 * 46 / 2 and absf(probability - (1.0 - 39.0 / 47 * 38.0 / 46)) < 0.000001, "draw:3 exhausts every unordered runout and matches complement formula")
 	verify(absf(probability * 100 - 31.5) < 0.1 and correct_text("draw:3").contains("31.5%"), "draw:3 enumerated probability matches correct option within 0.1 percentage points")
-	verify(9 * 2 == 18 and absf(9.0 / 46 * 100 - 19.6) < 0.1 and correct_text("draw:4").contains("近似快速估计"), "draw:4 rule of two is approximate, not exact turn probability")
+	verify(9 * 2 == 18 and absf(9.0 / 46 * 100 - 19.6) < 0.1 and correct_text("draw:4").contains("quick approximation"), "draw:4 rule of two is approximate, not exact turn probability")
 
 func _test_combinations() -> void:
 	var aa = 0
@@ -118,14 +118,14 @@ func _test_combinations() -> void:
 			if (ra == 14 and rb == 13) or (ra == 13 and rb == 14):
 				if int(a / 13) == int(b / 13): suited_ak += 1
 				else: offsuit_ak += 1
-	verify(aa == 6 and correct_text("range:3").contains("6 种"), "range:3 enumerated AA count equals correct option")
-	verify(suited_ak == 4 and offsuit_ak == 12 and item("range:3").reason.contains("4 种") and item("range:3").reason.contains("12 种"), "range:3 enumerated suited and offsuit AK counts match explanation")
-	verify(blocked_aa == 3 and correct_text("range:4").contains("3 种"), "range:4 board ace reduces AA combinations to three")
+	verify(aa == 6 and correct_text("range:3") == "6", "range:3 enumerated AA count equals correct option")
+	verify(suited_ak == 4 and offsuit_ak == 12 and item("range:3").reason.contains("4 total") and item("range:3").reason.contains("= 12"), "range:3 enumerated suited and offsuit AK counts match explanation")
+	verify(blocked_aa == 3 and correct_text("range:4") == "3", "range:4 board ace reduces AA combinations to three")
 	var board = [card(8, 0), card(8, 2), card(3, 3)]
 	var remaining_eights = 0
 	for c in range(52):
 		if c not in board and c % 13 + 2 == 8: remaining_eights += 1
-	verify(remaining_eights == 2 and correct_text("texture:3") == "2 张", "texture:3 enumeration leaves two unknown eights")
+	verify(remaining_eights == 2 and correct_text("texture:3") == "2", "texture:3 enumeration leaves two unknown eights")
 
 func _test_table() -> void:
 	var table = Table.new([1000, 1000, 1000, 1000, 1000, 1000], 5, 10, 42)
@@ -142,7 +142,7 @@ func _test_table() -> void:
 	while position_table.phase == "flop":
 		last_actor = position_table.actor
 		position_table.act(last_actor, "check")
-	verify(last_actor == position_table.button and correct_text("position:3") == "庄家（按钮位）", "position:3 button acts last in a six-player flop")
+	verify(last_actor == position_table.button and correct_text("position:3") == "The dealer (button)", "position:3 button acts last in a six-player flop")
 
 func _test_missed() -> void:
 	var store = Store.new("")

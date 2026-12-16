@@ -20,7 +20,7 @@ static func prefix(record: Dictionary, count: int, deck: Array = []) -> Dictiona
 	var err = g.start_hand(int(record.button), cards)
 	if not err.is_empty(): return {"error": err}
 	var actions = record.events.filter(func(e): return e.kind == "action")
-	if count < 0 or count > actions.size(): return {"error": "决策序号无效"}
+	if count < 0 or count > actions.size(): return {"error": "Invalid decision index"}
 	for e in actions.slice(0, count):
 		err = g.act(int(e.seat), e.action, int(e.to))
 		if not err.is_empty(): return {"error": err}
@@ -42,13 +42,13 @@ func _init(record: Dictionary, action_index: int, kind: String, seed_value: int 
 		return
 	game = built.game
 	if game.actor != 0 or game.phase == "complete":
-		error = "请选择自己的行动时刻"
+		error = "Pick a moment when it is your turn"
 		return
 	if kind == "original":
 		ready = true
 		return
 	if kind != "sampled":
-		error = "未知练习模式"
+		error = "Unknown practice mode"
 		return
 	var view = game.view_for(0)
 	var ids: Array = []
@@ -66,7 +66,7 @@ func step() -> void:
 		dealt = model.draw_joint(rng)
 		if not dealt.is_empty(): break
 	if dealt.is_empty():
-		error = "此次范围采样未成功，请重试。"
+		error = "Range sampling failed this time. Try again."
 		return
 	var deck: Array = source.deck.map(func(c): return int(c))
 	var fixed = {}
@@ -90,9 +90,9 @@ func step() -> void:
 		ready = true
 
 static func topic(view: Dictionary) -> String:
-	if view.phase == "preflop": return "翻前入池"
-	if view.phase == "river": return "河牌判断"
-	return "面对下注" if view.legal.get("call_amount", 0) > 0 else "主动下注"
+	if view.phase == "preflop": return "Preflop entry"
+	if view.phase == "river": return "River decisions"
+	return "Facing a bet" if view.legal.get("call_amount", 0) > 0 else "Taking initiative"
 
 static func points(rebuilt: Dictionary) -> Array:
 	var found: Array = []
@@ -103,9 +103,9 @@ static func points(rebuilt: Dictionary) -> Array:
 		if frame.view.actor == 0:
 			var event: Dictionary = rebuilt.frames[i + 1].event
 			var tags: Array = []
-			if event.get("all_in", false): tags.append("全押")
-			if event.get("amount", 0) >= frame.view.big_blind * 10: tags.append("大额投入")
-			if event.get("action") == "raise": tags.append("加注尺度")
+			if event.get("all_in", false): tags.append("All-in")
+			if event.get("amount", 0) >= frame.view.big_blind * 10: tags.append("Large commitment")
+			if event.get("action") == "raise": tags.append("Raise sizing")
 			found.append({"frame": i, "point": count, "topic": topic(frame.view), "tags": tags, "view": frame.view})
 		count += 1
 	return found
@@ -115,9 +115,9 @@ static func feedback(view: Dictionary, analysis: Dictionary, action: String, amo
 
 static func reliability(analysis: Dictionary) -> String:
 	var s: Dictionary = analysis.get("strategy", {})
-	if s.get("supported", false) and s.get("converged", false): return "受限双人河牌参考 · 抽象范围与有限下注树"
-	if analysis.cost > 0 and absf(analysis.call_ev) <= analysis.ev_error: return "边缘判断 · 抽样误差内难以区分"
-	return "经验建议 · 范围推断与跟注价格，未比较完整后续策略"
+	if s.get("supported", false) and s.get("converged", false): return "Limited heads-up river reference · abstract ranges and finite bet tree"
+	if analysis.cost > 0 and absf(analysis.call_ev) <= analysis.ev_error: return "Marginal spot · indistinguishable within sampling error"
+	return "Heuristic advice · range estimate and call price, full future play not compared"
 
 static func fixtures() -> Array:
 	var out: Array = []
@@ -135,6 +135,6 @@ static func fixtures() -> Array:
 			else: g.act(g.actor, "check" if legal.check else "call")
 		var r = g.completed_record()
 		r["fixture"] = true
-		r["saved_at"] = "固定练习"
+		r["saved_at"] = "Fixed practice"
 		out.append(r)
 	return out

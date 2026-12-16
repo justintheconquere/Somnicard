@@ -1,29 +1,29 @@
-# 产品路线
+# Product Roadmap
 
-## 当前：2.2.0（2026-11-04）
+## Current: 2.2.0 (2026-11-04)
 
-定位是可长期使用的个人扑克练习室。核心循环为开桌 → 做决定 → 桌内解释 → 复盘 → 同主题训练 → 回到牌桌；电脑对手、教练、复盘与学习均在本机完成。2.1.0 已移除在线模型服务，不需要账号，记录只保存在本机。
+The product is a personal poker practice room made for long-term use. The core loop is: open a table → make a decision → in-table explanation → review → same-topic training → back to the table. Computer opponents, the coach, review and learning all run on the device. 2.1.0 removed the online model service; no account is needed and records stay on the device only.
 
-| 维度 | 本次工作 | 状态 |
+| Area | Work in this version | Status |
 |---|---|---|
-| 核心玩法 | 2–6 人规则（2.2.0 起，原为 2–9 人）、分池、存档与复盘 | 已发布；正式包模拟器开桌、发牌、下注通过 |
-| 学习内容 | 12 课 / 60 题、错题复习、进度与训练衔接 | 已发布 |
-| 训练室 | 一键开始、自动挑题、三档评级与完整理由、偏离局面间隔复习 | 2.1.2 已发布 |
-| 策略与教练 | 短筹码全押表、100 BB 近似开局表、转牌 / 河牌抽象 CFR、按难度调整的读牌 | 2.2.0 已发布；手机上的转牌求解耗时待真机测量 |
-| 导航与帮助 | 五类设置、分层帮助、诊断摘要、备份说明 | 已发布；官网按钮已更新 |
-| 表现 | sleepy card 品牌、发牌与筹码动画、5 种音效、震动 | 已发布；真机音效、震动与 GPU 兼容性待验 |
-| 稳定与性能 | Android 后台暂停、停音与恢复、30 / 60 FPS | 保留已有实现；2.1.0 完整真机验收待做 |
-| 隐私与安全 | 完全离线、备份边界、许可归属 | 已发布；正式 APK 仅声明震动权限 |
-| 分发 | 专用签名、新包名、非调试 APK、静态核验 | 官网与 GitHub Release 已发布；后续必须沿用正式签名 |
-| 官网 | 下载、迁移说明、版本校验、源码入口 | 已上线；由服务器管理工作区维护 |
-| 质量 | 桌面回归与正式包模拟器验收 | 2.2.0 打包前 26 套测试通过；完整真机验收仍待完成 |
+| Core gameplay | 2–6 player rules (since 2.2.0, formerly 2–9 players), split pots, saving and review | Released; table start, dealing and betting pass in the release-build emulator |
+| Learning content | 12 lessons / 60 questions, mistake review, progress linked to training | Released |
+| Training Room | One-tap start, automatic question picking, three-level rating with full reasons, spaced review of off-advice spots | Released in 2.1.2 |
+| Strategy and coach | Short-stack all-in chart, 100 BB approximate opening chart, turn / river abstract CFR, difficulty-adjusted hand reading | Released in 2.2.0; turn-solve time on phones still to be measured on physical devices |
+| Navigation and help | Five settings categories, layered help, diagnostic summary, backup notes | Released; official-site button updated |
+| Presentation | sleepy card brand, dealing and chip animations, 5 sound effects, vibration | Released; on-device sound, vibration and GPU compatibility still to check |
+| Stability and performance | Android background pause, sound stop and restore, 30 / 60 FPS | Existing implementation kept; full physical-device acceptance for 2.1.0 still to do |
+| Privacy and security | Fully offline, backup boundaries, license attribution | Released; release APK requests only the vibration permission |
+| Distribution | Dedicated signing key, new package name, non-debug APK, static checks | Published on the official site and GitHub Release; the release signing key must be kept for future builds |
+| Official site | Download, migration notes, version checks, source entry | Live; maintained in the server admin workspace |
+| Quality | Desktop regression and release-build emulator acceptance | 26 test suites passed before the 2.2.0 build; full physical-device acceptance still to finish |
 
-详情见 [版本记录](version-history.md) 和 [发布工程](release-engineering.md)，逐版本测试记录可在 Git 历史中查看。已发布状态不代表完成全部设备验收；备份迁移、系统文件选择、后台恢复、震动与不同手机 GPU 仍需真机验证。
+For details see [Version History](version-history.md) and [Release Engineering](release-engineering.md); version-by-version test records are in git history. Released status does not mean all device acceptance is complete; backup migration, system file picker, background restore, vibration and different phone GPUs still need physical-device checks.
 
-## 发布后优先顺序
+## Priorities After Release
 
-1. 收集物理手机上的渲染、键盘、音量、震动、续航和系统安装反馈，按可重复证据修复兼容性。
-2. 继续以可重复的离线对局评测改进本地对手；不将难度档位直接等同于真人水平。
-3. 扩展经过审核的教学局面；训练室已按弱项与复习自动挑题，后续可增加更多内置局面，避免将输赢直接等同于决策好坏。
-4. 逐步增加离线策略抽象覆盖，并持续显示范围、计算预算与误差；完整多人 GTO 另作研究与计算架构评估。
-5. 新的大功能另行确认范围，不将未实现模块放进现有导航占位，也不把已移除的在线服务列作当前能力。
+1. Collect feedback from physical phones on rendering, keyboard, volume, vibration, battery life and system installation, and fix compatibility issues based on reproducible evidence.
+2. Keep improving local opponents with reproducible offline match evaluations; do not equate difficulty levels with human skill.
+3. Expand reviewed teaching spots; the Training Room already picks questions automatically by weak topics and review, and more built-in spots can be added later, avoiding equating wins and losses directly with good or bad decisions.
+4. Gradually increase offline strategy abstraction coverage while always showing the range, compute budget and error; full multiplayer GTO needs separate research and a compute-architecture assessment.
+5. New major features get their scope confirmed separately; unimplemented modules are not placed in the current navigation as placeholders, and removed online services are not listed as current capabilities.

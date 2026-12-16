@@ -32,7 +32,7 @@ func run() -> void:
 		ui._select_count(6)
 		ui.screen.depth_picker.select(3)
 		ui.screen.depth_picker.item_selected.emit(3)
-		verify(ui.screen.lobby_note.text.contains("6 人桌") and ui.screen.lobby_note.text.contains("200 BB"), "table summary reflects count and depth")
+		verify(ui.screen.lobby_note.text.contains("6-handed table") and ui.screen.lobby_note.text.contains("200 BB"), "table summary reflects count and depth")
 		fits(ui.screen.start_button, "table start remains visible ")
 		fits(ui.screen.cancel_button, "table back remains visible ")
 		ui.modals.back()
@@ -71,7 +71,7 @@ func run() -> void:
 		if route == "training":
 			while ui.training.hub.scan_cursor >= 0: await process_frame
 			verify(ui.training.hub.home_page.visible and not ui.training.hub.records_page.visible and not ui.training.hub.start_button.disabled, "training opens on its single home page")
-		elif route == "history": verify(ui.review.close_button.text == "返回主界面", "review destination labels its origin")
+		elif route == "history": verify(ui.review.close_button.text == "Back to Home", "review destination labels its origin")
 		ui.modals.back()
 		verify(ui.home.visible and not ui.training.visible and not ui.review.visible, "destination returns home")
 	# Returning home keeps the actual hand and blocks all table actions.
@@ -79,7 +79,7 @@ func run() -> void:
 	var before = ui.game.record_state()
 	ui._open_menu()
 	ui.screen.menu_sheet.content.get_child(6).pressed.emit()
-	verify(ui.home.visible and ui.home.primary.text.contains("继续") and ui.home.new_table.visible, "table menu returns to resumable home")
+	verify(ui.home.visible and ui.home.primary.text.contains("Resume") and ui.home.new_table.visible, "table menu returns to resumable home")
 	ui._bot_step()
 	ui._human_action("fold")
 	verify(ui.game.record_state() == before and ui.bot_timer.is_stopped(), "home freezes table without losing progress")
@@ -103,15 +103,15 @@ func run() -> void:
 	data.history_directory = temp
 	data.writing = true
 	data.file_selected(temp.path_join("backup.json"))
-	verify(FileAccess.file_exists(temp.path_join("backup.json")) and data.status.text == "备份已导出。", "data settings export a real backup file")
+	verify(FileAccess.file_exists(temp.path_join("backup.json")) and data.status.text == "Backup exported.", "data settings export a real backup file")
 	data.writing = false
 	data.file_selected(temp.path_join("backup.json"))
-	verify(data.status.text.contains("已合并"), "data settings import accepted backup")
+	verify(data.status.text.contains("Merged"), "data settings import accepted backup")
 	var invalid = FileAccess.open(temp.path_join("bad.json"), FileAccess.WRITE)
 	invalid.store_string("{}")
 	invalid.close()
 	data.file_selected(temp.path_join("bad.json"))
-	verify(not data.status.text.contains("已合并"), "data settings show invalid backup error")
+	verify(not data.status.text.contains("Merged"), "data settings show invalid backup error")
 	for name in DirAccess.get_files_at(temp): DirAccess.remove_absolute(temp.path_join(name))
 	DirAccess.remove_absolute(temp)
 	ui._open_home()

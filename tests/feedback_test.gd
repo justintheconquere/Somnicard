@@ -43,7 +43,7 @@ func _run() -> void:
 	ui.game = tie
 	ui._refresh()
 	await settle()
-	verify(ui.screen.table_view.result_label.text.contains("平分底池"), "tied pot explicitly shown")
+	verify(ui.screen.table_view.result_label.text.contains("Split Pot"), "tied pot explicitly shown")
 	verify(Outcome.net(tie.view_for(0), 0) == 2, "odd-chip split net deducts contribution")
 	verify(ui.screen.table_view.seat_nodes[2].cards.all(func(c): return c.visible and c.card_id >= 0), "opponent showdown cards visible")
 	verify(ui.screen.table_view.seat_nodes[1].cards.all(func(c): return not c.visible and c.card_id == -1), "folded hole cards remain hidden")
@@ -55,7 +55,7 @@ func _run() -> void:
 	side.act(side.actor, "all_in")
 	side.act(side.actor, "all_in")
 	side.act(side.actor, "call")
-	verify(not Outcome.summary(side.view_for(0)).contains("平分"), "different main and side-pot winners are not a tie")
+	verify(not Outcome.summary(side.view_for(0)).contains("Split"), "different main and side-pot winners are not a tie")
 	ui.screen.table_view.set_preferences(0, false, false)
 	verify(ui.screen.table_view.result_label.modulate.a == 1.0, "disabled animations still show result")
 	ui._start_table(2)
@@ -112,7 +112,7 @@ func _run() -> void:
 	UI.clear(ui.review.history_page.history_cards)
 	var clicks = [0]
 	for i in range(30):
-		var card = UI.button("测试历史 %d" % i, func():
+		var card = UI.button("Test history %d" % i, func():
 			if ui.review.history_page.history_scroll.can_activate(): clicks[0] += 1, UI.GREEN, 130)
 		card.mouse_filter = Control.MOUSE_FILTER_PASS
 		ui.review.history_page.history_cards.add_child(card)

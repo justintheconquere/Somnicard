@@ -54,7 +54,7 @@ func _run() -> void:
 				verify(not rect.intersects(text_rect), "%d bet %d avoids pot number" % [count, id])
 				for other in range(id + 1, count): verify(not rect.intersects(table.seat_nodes[other].bet.get_global_rect()), "%d bet markers separate" % count)
 			ui.screen.table_view.update_table(snapshot, false)
-			verify(table.seat_nodes[0].bet.value_label.text == "125" and table.seat_nodes[0].bet.unit_label.text == "筹码", "bet amount switches to exact chips")
+			verify(table.seat_nodes[0].bet.value_label.text == "125" and table.seat_nodes[0].bet.unit_label.text == "Chips", "bet amount switches to exact chips")
 			# Small blind fractions and the full nine-player bankroll remain exact and legible.
 			for chips in [0, 5, 18000]:
 				for bb_mode in [false, true]:

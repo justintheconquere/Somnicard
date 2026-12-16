@@ -138,7 +138,7 @@ func _ready() -> void:
 		var seat = repeat % 2 + 1
 		await tap(ui.screen.table_view.seat_nodes[seat].panel, "open seat %d iteration %d" % [seat, repeat])
 		verify(ui.screen.info_sheet.visible and ui.info_opponent_id == seat, "details selects intended seat")
-		verify(ui.screen.info_sheet.content.get_children().filter(func(c): return c is Button and c.text == "配置这位对手").size() == 1, "exactly one configure button")
+		verify(ui.screen.info_sheet.content.get_children().filter(func(c): return c is Button and c.text == "Configure this opponent").size() == 1, "exactly one configure button")
 		await tap(ui.screen.info_opponent_button, "configure selected opponent")
 		verify(ui.settings.visible and ui.settings.current_page == 3 and ui.settings.opponent_editor.selected == seat, "editor targets same opponent")
 		await tap(ui.settings.cancel_button, "cancel opponent edit")

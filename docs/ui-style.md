@@ -1,101 +1,101 @@
-# 界面规范
+# UI style
 
-所有界面组件都在 `scripts/ui/style.gd` 里，新页面直接用这些函数，不再单独写字号和颜色。
+All UI components live in `scripts/ui/style.gd`; new pages use these functions directly instead of writing their own font sizes and colors.
 
-## 文字层级
+## Text hierarchy
 
-| 函数 | 字号 | 颜色 | 用途 |
+| Function | Size | Color | Use |
 | --- | --- | --- | --- |
-| `UI.title()` | 28 | 正文色 | 页面或主卡片的大标题，一屏最多一个 |
-| `UI.heading()` | 21 | 金色 | 分区标题 |
-| `UI.body()` | 19 | 正文色 | 正文 |
-| `UI.caption()` | 15 | 灰色 | 说明、注释、次要信息 |
+| `UI.title()` | 28 | Text color | Large title for a page or main card, at most one per screen |
+| `UI.heading()` | 21 | Gold | Section heading |
+| `UI.body()` | 19 | Text color | Body text |
+| `UI.caption()` | 15 | Gray | Notes, captions, secondary information |
 
-以上都会自动换行。
+All of these wrap automatically.
 
-## 颜色用途
+## Color use
 
-- 正文色 `TEXT`：内容本身。
-- 灰色 `MUTED`：辅助说明。
-- 金色 `GOLD`：只用于分区标题和一张卡片里最重要的那个数字，不用来强调普通文字。
-- 绿色 `GREEN`：只用于一屏里最主要的那个操作按钮。
-- 评级：好的选择 `SUCCESS`（绿）、可以接受（金）、偏离建议 `DANGER`（红）。
+- Text color `TEXT`: the content itself.
+- Gray `MUTED`: supporting notes.
+- Gold `GOLD`: only for section headings and the single most important number in a card, not for emphasizing ordinary text.
+- Green `GREEN`: only for the one main action button per screen.
+- Ratings: good choice `SUCCESS` (green), acceptable (gold), diverges from advice `DANGER` (red).
 
-## 卡片
+## Cards
 
-`UI.card(kind)`：
+`UI.card(kind)`:
 
-- `"hero"`：一屏里最主要的那张卡片（主界面开局卡、训练室“今天 · 5 题”）。
-- `"card"`：普通分组。
-- `"inset"`：嵌在其他卡片里的内容块，没有阴影。
+- `"hero"`: the main card of a screen (the start card on Home, "Today · 5 questions" in the Training Room).
+- `"card"`: ordinary group.
+- `"inset"`: content block nested inside another card, no shadow.
 
-## 按钮与入口
+## Buttons and entries
 
-- 层级：
-  - `UI.primary()`：主要操作，绿色实心，一屏只放一个。
-  - `UI.secondary()` / `UI.button(文字, 回调, 颜色)`：实心次要操作。浅色填充（如加注金色）自动配深色字。
-  - `UI.outline()`：透明底细边框，用于返回、收起、取消。
-  - `UI.link()`：只有文字（绿色），用于“完整分析 ›”这类行内入口。
-  - `UI.icon_button(图形, 名称, 回调)`：代码绘制的方形图标按钮，图形有 `pause`、`play`、`more`、`close`、`back`；`text` 保留名称供提示和测试。
-- 尺寸：任何高度都会归到 44 / 50 / 58 三档（64 以上的牌桌操作按钮除外），圆角统一 12。
-- 质感：实心按钮底边 3 像素深色，按下时变 1 像素并让文字下移 2 像素；禁用时与背景混合变淡。
-- 焦点框：所有按钮共用一个金色焦点框，只在键盘或手柄输入后显示，点按或鼠标点击后隐藏（`UI.show_focus()`）。
-- 牌桌操作配色：弃牌用线框，跟注 `ACTION_CALL`（亮绿），加注 `ACTION_RAISE`（浅金配深色字），全押 `ACTION_ALL_IN`（红）。
-- `UI.entry(标题, 说明, 回调, 图标名, 竖排)`：导航入口。左侧图标，右侧大标题加一行灰色说明，横排时最右边有箭头。按钮的 `text` 保留“标题 + 换行 + 说明”的纯文字，供无障碍和测试读取；需要更新内容时用 `set_lines()`。入口里的文字不自动换行，要分行就在说明里写换行符，过长时以省略号结尾；入口高度会随行数和进度条自动增加。
+- Hierarchy:
+  - `UI.primary()`: main action, solid green, only one per screen.
+  - `UI.secondary()` / `UI.button(label, callback, color)`: solid secondary action. Light fills (such as gold for Raise) automatically get dark text.
+  - `UI.outline()`: transparent with a thin border, for Back, Collapse and Cancel.
+  - `UI.link()`: text only (green), for inline entries such as "Full analysis ›".
+  - `UI.icon_button(glyph, name, callback)`: square icon button drawn in code; glyphs are `pause`, `play`, `more`, `close`, `back`; `text` keeps the name for tooltips and tests.
+- Sizes: any height snaps to the 44 / 50 / 58 tiers (except table action buttons at 64 and above); corner radius is always 12.
+- Feel: solid buttons have a 3-pixel darker bottom edge; on press it becomes 1 pixel and the text moves down 2 pixels; when disabled they blend with the background and fade.
+- Focus ring: all buttons share one gold focus ring; it shows only after keyboard or gamepad input and hides after touch or mouse click (`UI.show_focus()`).
+- Table action colors: Fold is outlined; Call uses `ACTION_CALL` (bright green), Raise `ACTION_RAISE` (light gold with dark text), All-in `ACTION_ALL_IN` (red).
+- `UI.entry(title, caption, callback, icon name, vertical)`: navigation entry. Icon on the left, large title plus one gray caption line on the right, and an arrow on the far right in horizontal mode. The button's `text` keeps plain "title + newline + caption" for accessibility and tests; use `set_lines()` to update the content. Text inside entries does not wrap automatically; add newline characters in the caption to break lines, and long captions end with an ellipsis; entry height grows automatically with line count and progress bar.
 
-## 选择与开关
+## Choices and switches
 
-- 两到三个短选项用 `scripts/ui/segmented.gd`（并排的分段按钮），不用下拉框。它提供和下拉框相同的 `add_item`、`select`、`selected`、`item_selected`。
-- 开关用 `CheckButton` 配 `UI.switch_icon(开/关)`，放在文字右侧，竖屏时也不换行。
-- 设置仍然是“改好后点保存”：对手难度等改动会影响正在进行的牌桌，一次性保存才能让牌局记录里的对手变化只记一次。
+- Use `scripts/ui/segmented.gd` (side-by-side segmented buttons) for two or three short options instead of a dropdown. It provides the same `add_item`, `select`, `selected`, `item_selected` as a dropdown.
+- Switches use `CheckButton` with `UI.switch_icon(on/off)`, placed to the right of the label so they never wrap in portrait.
+- Settings still save on "Save": changes such as opponent difficulty affect the table in progress, and saving all at once ensures opponent changes are recorded only once in the hand record.
 
-## 显示大小
+## Display size
 
-“外观与声音 → 显示大小”通过窗口的内容缩放实现：小 590×1049、标准 540×960、大 510×907 的逻辑画布。界面整体放大或缩小，布局代码不需要区分字号。牌桌最多 6 人，大号下公共牌也不会被座位挡住。
+"Appearance & Sound → Display size" works by scaling the window content: Small 590×1049, Standard 540×960, Large 510×907 logical canvas. The whole UI scales up or down; layout code does not need to know the font size. Tables have at most 6 players, so the community cards are not hidden by seats at the Large size.
 
-## 动效
+## Motion
 
-`UI.motion` 控制界面动效，跟随“牌局动效”设置，省电模式、无头测试和截图时关闭。
+`UI.motion` controls UI motion; it follows the "Table animations" setting and is off in Battery Saver, headless tests and screenshots.
 
-- `UI.button()` 和入口行按下时缩小到 96%（`UI.press_feedback()`）。
-- 设置、复盘、训练室、学习路线、帮助和新建牌桌打开时淡入（`UI.fade_in()`）。
-- 底池增加、摊牌赢下底池时，底池数字和赢家座位轻跳一下（`UI.pop()`）。
-- 牌桌筹码：新下注从座位滑到下注标记，换街收进底池，结束时飞向赢家（`table_motion.gd`）。复盘只在逐步前进和自动播放时播放，拖动、跳转和后退时直接切换。
+- `UI.button()` and entry rows shrink to 96% on press (`UI.press_feedback()`).
+- Settings, Review, Training Room, Learning Path, Help and New Table fade in when opened (`UI.fade_in()`).
+- When the pot grows or the pot is won at showdown, the pot number and the winner's seat bounce lightly (`UI.pop()`).
+- Table chips: new bets slide from the seat to the bet marker, collect into the pot on the next street, and fly to the winner at the end (`table_motion.gd`). Review plays them only on step forward and autoplay; dragging, jumping and stepping back switch instantly.
 
-## 数据展示
+## Data display
 
-- `UI.stat(数值, 标签, 颜色)`：一个大数字加一行小标签。
-- `UI.stat_row([[数值, 标签, 颜色?], ...])`：等宽的一排数字，放在嵌套卡片里。用于训练室概览、本组总结、复盘历史统计、学习路线进度和结论卡的关键数字。
-- `UI.progress(比例)`：细进度条，绿色填充。入口行可用 `set_progress(比例)` 在说明下方显示，比例为负时隐藏。
-- 结论标签：彩色文字配同色 14% 底和 45% 细边框，放在卡片右侧（训练本组总结的每题结论）。
-- 教练读牌：每位对手一行，“强牌 / 中等 / 听牌 / 空气”的比例加最常见的三类起手牌；翻牌前改为“范围集中在约 X% 的起手牌”。
-- 颜色：盈利、好的选择用 `SUCCESS`，亏损、偏离和待复习用 `DANGER`，每排最重要的一个数用金色。
+- `UI.stat(value, label, color)`: one big number with a small caption line.
+- `UI.stat_row([[value, label, color?], ...])`: a row of equal-width numbers inside an inset card. Used for the Training Room overview, set summary, review history stats, Learning Path progress and key numbers on the result card.
+- `UI.progress(ratio)`: thin progress bar with green fill. Entry rows can show it below the caption with `set_progress(ratio)`; hidden when the ratio is negative.
+- Result tags: colored text with a matching 14% fill and 45% thin border, placed on the right of the card (the per-question result in the training set summary).
+- Coach hand reading: one row per opponent, with the share of "Strong / Medium / Draw / Air" plus the three most common starting hands; before the flop it changes to "Range is concentrated in about X% of starting hands".
+- Colors: profit and good choices use `SUCCESS`; losses, divergences and due reviews use `DANGER`; the most important number in each row is gold.
 
-## 说明文字
+## Explanatory text
 
-- 帮助只放在“帮助与关于”一处，按七个主题分组，每个主题下是可展开的问答卡片。牌桌菜单里的“玩法帮助”直接打开“牌桌与操作”。
-- 建议准确性的说明只写在“帮助 → 教练与复盘”，其他页面用一句话指向那里，不再重复整段免责说明。
-- 写法：先说结论，再给一个例子；一个回答只回答一个问题。
+- Help lives in one place only, "Help & About", grouped into seven topics, each with expandable Q&A cards. "Help with play" in the table menu opens "Table & Controls" directly.
+- Accuracy notes on advice are written only in "Help → Coach & Review"; other pages point there in one sentence instead of repeating the whole disclaimer.
+- Style: state the conclusion first, then give an example; one answer answers one question.
 
-## 首次打开引导
+## First-run onboarding
 
-`scripts/ui/onboarding.gd`：新安装时在主界面上方显示三页简介，可以跳过，返回键也会跳过。看完或跳过后写入 `user://onboarded`，之后不再出现；这个标记文件不在偏好设置和备份里。已有牌局记录或偏好设置的老用户启动时直接视为已看过。自动测试和截图默认不显示，截图可用 `--onboarding --onboarding-page=N` 查看指定页。
+`scripts/ui/onboarding.gd`: on a fresh install, a three-page introduction shows above Home; it can be skipped, and the Back button also skips it. Finishing or skipping writes `user://onboarded`, and it never shows again; this marker file is not in preferences or backups. Existing users with hand records or preferences are treated as already onboarded at startup. Automated tests and screenshots hide it by default; screenshots can pass `--onboarding --onboarding-page=N` to view a given page.
 
-## 图标
+## Icons
 
-图标放在 `assets/icons/<名称>.png`，128×128 透明背景（512 像素原图在 `assets/icons/source/`）。`UI.icon(名称, 尺寸)` 找不到文件时返回空，入口里就不显示图标，所以图标可以分批补上。当前用到的名称：
+Icons live in `assets/icons/<name>.png`, 128×128 with a transparent background (512-pixel originals in `assets/icons/source/`). `UI.icon(name, size)` returns empty when the file is missing, so entries just show no icon; icons can therefore be added in batches. Names currently used:
 
-| 名称 | 位置 |
+| Name | Location |
 | --- | --- |
-| `learn`、`train`、`review` | 主界面的学习路线、训练室、牌局复盘 |
-| `topic-preflop`、`topic-facing`、`topic-betting`、`topic-river` | 训练室四个主题 |
-| `history` | 训练室练习记录 |
-| `settings-table`、`settings-look`、`settings-coach`、`settings-opponents`、`settings-data` | 设置的五个分类 |
-| `review-mistakes`、`lesson`、`lesson-done` | 学习路线的错题复习、未完成课程、已完成课程 |
-| `help` | 帮助与关于的问题列表（主题图标缺失时的替代） |
-| `help-start`、`help-table`、`help-coach`、`help-opponents`、`help-privacy`、`help-install`、`help-about` | 帮助的七个主题 |
-| `home` | 牌桌菜单的“返回主界面”（待生成） |
+| `learn`, `train`, `review` | Learning Path, Training Room and Hand Review on Home |
+| `topic-preflop`, `topic-facing`, `topic-betting`, `topic-river` | The Training Room's four topics |
+| `history` | Training Room practice history |
+| `settings-table`, `settings-look`, `settings-coach`, `settings-opponents`, `settings-data` | Settings' five categories |
+| `review-mistakes`, `lesson`, `lesson-done` | Learning Path mistake review, unfinished lesson, completed lesson |
+| `help` | Question list in Help & About (fallback when a topic icon is missing) |
+| `help-start`, `help-table`, `help-coach`, `help-opponents`, `help-privacy`, `help-install`, `help-about` | Help's seven topics |
+| `home` | "Back to Home" in the table menu (pending generation) |
 
-## 电脑对手头像
+## Computer opponent avatars
 
-`scripts/ui/seat_avatar.gd`：座位 1–8 依次读取 `assets/art/avatars/` 下的 `xiaoxia`、`alan`、`milo`、`qinghe`、`noah`、`chengzi`、`ache`、`xingye`（.png），画在带各自主题色的圆环里（双人桌 44 像素，多人桌 28 像素）；轮到该座位时圆环变金色。文件不存在时显示名字的第一个字。运行时图片由 `tools/prepare_round3_art.py` 从 512 像素原图生成。提示词见 `assets/art/source/round-3-prompts.md`。
+`scripts/ui/seat_avatar.gd`: seats 1–8 read `xiaoxia`, `alan`, `milo`, `qinghe`, `noah`, `chengzi`, `ache`, `xingye` (.png) from `assets/art/avatars/` in order, drawn inside a ring of their theme color (44 pixels at a 2-player table, 28 pixels at multiplayer tables); the ring turns gold on that seat's turn. If the file is missing, the first letter of the name shows. Runtime images are generated from the 512-pixel originals by `tools/prepare_round3_art.py`. Prompts are in `assets/art/source/round-3-prompts.md`.
